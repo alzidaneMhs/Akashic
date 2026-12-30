@@ -32,3 +32,8 @@ call `BlockBreakEvent`.
 
 Items carry the string `akashic:weapon` in their persistent data, for example `akashic:echo_saber`. Name
 and lore do not matter.
+
+## Together with BurCore
+
+If BurCore is installed, Akashic announces `AkashicApi` in the version 1.0.0 and tells BurCore which weapon has hit. Other
+plugins can then use both without checking for Akashic themselves. It does not change damage through BurCore.

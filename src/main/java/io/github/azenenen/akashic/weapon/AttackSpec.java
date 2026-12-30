@@ -16,5 +16,6 @@ public record AttackSpec(String text, Params params) {
             "pull", "heal", "lifesteal-percent", "max-heal", "max-absorption", "undead-damage", "execute-percent",
             "execute-damage", "bleed-damage", "bleed-piercing-damage", "bleed-hits", "delayed-damage", "delay",
             "combo", "combo-damage", "splash-damage", "splash-radius", "chain-damage", "chain-radius",
-            "chain-targets");
+            "chain-targets", "lance-damage", "lance-length", "speed-damage", "max-speed-damage", "mark",
+            "mark-damage");
 }

@@ -7,15 +7,16 @@ Mythical weapons with special abilities for Paper and Purpur servers.
 > **Status: in testing.** The first build was tried on a Paper 1.21.11 server. What changed since then is
 > only covered by automated tests on a simulated server. Use a test server first.
 
-- 36 weapons: 13 swords, 5 scythes, 3 great axes, 2 axes, a trident, 6 bows and 6 pickaxes. Each has its own
-  ability, animated texture and recipe.
+- 39 weapons: 13 swords, 5 scythes, 3 great axes, 2 axes, 3 spears, a trident, 6 bows and 6 pickaxes. Each has
+  its own ability, animated texture and recipe. Spears need Minecraft 1.21.11 or later.
 - All except the pickaxes also have their own effect on ordinary hits and give their owner a title.
 - Axes and great axes fell whole trees.
-- Swords, scythes, axes and bows exist once per server. The first player who crafts one owns it, everybody
+- Swords, scythes, axes, spears and bows exist once per server. The first player who crafts one owns it, everybody
   hears about it, and nobody else can take, use or craft it. `/ak owners` shows who has what.
 - Damage, range, cooldown, sounds, particles, recipes and texts are all in YAML files.
 - Works together with [BurEnchant](https://github.com/alzidaneMhs/BurEnchant): its enchantments go on
   the weapons, and the plugins do not set each other off. BurEnchant is optional.
+- With BurCore, which is optional too, other plugins know which weapon takes part in a hit.
 - Abilities respect protection plugins, PvP settings, teams, pets and walls.
 
 ## Quick start
@@ -25,7 +26,8 @@ Mythical weapons with special abilities for Paper and Purpur servers.
    work but look like netherite items. To have the server send it, upload the file somewhere with a
    direct download link and set `resource-pack.url` in `config.yml`.
 3. `/ak` opens the catalog. Click a weapon to see its recipe. `/ak give <player> echo_saber` gives a weapon.
-4. Right-click to use an ability. Bows: sneak and shoot a fully drawn arrow. Trident: sneak and right-click.
+4. Right-click to use an ability. Bows: sneak and shoot a fully drawn arrow. Trident and spears: sneak and
+   right-click.
 
 ## Requirements
 

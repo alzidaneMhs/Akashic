@@ -22,7 +22,7 @@ A boss from another plugin that must not be pulled, rooted or slowed needs the t
 
 | Category | Weapons | Exists once | Limit per player |
 |---|---|---|---|
-| Close weapons | swords, scythes, great axes, axes | yes | 1 (`close`) |
+| Close weapons | swords, scythes, great axes, axes, spears | yes | 1 (`close`) |
 | Range weapons | bows | yes | 1 (`range`) |
 | Trident | Leviathan | no | none |
 | Pickaxes | pickaxes | no | none |
@@ -54,10 +54,11 @@ and what they carry gets no owner. `enabled: false` turns all of this off.
 Files of an older version are updated when the server starts:
 
 - `config.yml` keeps your values and gets the new settings. `carry-limit` is replaced by `ownership`.
-- `weapons.yml` gets the weapons it lacks: Paradox, and before `version: 5` also the scythes, axes and the trident.
-  Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new texts, sounds and
-  particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of these swords, copy
-  them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons
+- `weapons.yml` gets the weapons it lacks: the spears, before `version: 6` also Paradox, and before `version: 5` the
+  scythes, axes and the trident. A file with `version: 6` gets nothing else.
+- Before `version: 6`, Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new
+  texts, sounds and particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of
+  these swords, copy them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons
   become mythical. Everything else stays. A file from before that is replaced.
 - `messages.yml` gets the new texts.
 

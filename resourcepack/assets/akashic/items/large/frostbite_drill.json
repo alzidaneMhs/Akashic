@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/frostbite_drill"
+  },
+  "oversized_in_gui": true
+}

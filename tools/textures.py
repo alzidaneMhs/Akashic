@@ -43,6 +43,10 @@ RAMPS = {name: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in colors.sp
     "autumn": "3a1008 6f2410 a8421a d96d22 f5a03a ffd06e fff0bf",
     "abyss": "061a33 0b3057 12508a 1a7fb0 3fc6cf 9ff0e4 effffb",
     "time": "062622 0c4a43 167a70 2fb6a8 78dccb c8f6ea f4fffb",
+    "sky": "16304f 285b90 468fcc 7fc2f0 bfe6ff f2fbff ffffff",
+    "cloud": "52687f 8299b3 b4c8dc dbe8f4 f7fcff ffffff",
+    "flame": "4a0d08 8f1d0c d13d12 f5761c ffb23a ffe27a fffbd8",
+    "moon": "1b1846 38347e 625fbd 9896e6 cbccff f3f2ff ffffff",
     # Lights: no outline.
     "*sun": "c8341a f0622a ff9530 ffc94a fff09a ffffff",
     "*void": "5c22a8 8a4dff b98cff e6d4ff ffffff",
@@ -60,6 +64,8 @@ RAMPS = {name: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in colors.sp
     "*dragon": "8a2be0 c04cff f09bff fff0ff",
     "*time": "2fb6a8 78dccb c8f6ea ffffff",
     "*sand": "eda936 ffd25e fff0a8 ffffff",
+    "*sky": "4f9dff 8fcbff d0eeff ffffff",
+    "*moon": "8580f0 b9b8ff e4e4ff ffffff",
     # The colors in the finished pictures, darkest first.
     "rose": "4d0f33 8a1c4e c4356e f0628f ff97b3 ffd5df fff4f6",
     "water": "0a1f4d 0f3a78 14609a 1c8fb5 35bfc6 76e3d4 b8f7e4 f4fffb",
@@ -1125,7 +1131,7 @@ def bloodhowl(u, v, p):
 PRONG = Curve((40, 1), (40, 9.5), (46, 9), (55, 6.4))
 
 
-def leviathan(u, v, p):
+def leviathan_head(u, v, p):
     P = 2 * pi * p
     a = abs(v)
     s = ball(u, v, 41, 0, 3.0)
@@ -1146,12 +1152,141 @@ def leviathan(u, v, p):
     for i, (cu, side) in enumerate(((36, 1), (36, -1))):               # fins that move with the water
         found = leaf_shape(u, v, cu, side * 1.4, side * (2.2 + .15 * sin(P)), 8)
         if found: return "*water", .2 + .6 * found
-    # A serpent winds around the handle.
-    if 8 <= u <= 36:
-        c = 2.3 * sin(u * .5 - P)
-        if cos(u * .5 - P) > -.25 and abs(v - c) < 1.0: return "abyss", .8 if (u * 1.4) % 2 < 1.2 else .6
+    return None
+
+
+def serpent(u, v, p, width, thick):
+    """It winds around the handle."""
+    q = u * .5 - 2 * pi * p
+    if cos(q) > -.25 and abs(v - width * sin(q)) < thick: return "abyss", .8 if (u * 1.4) % 2 < 1.2 else .6
+    return None
+
+
+def leviathan(u, v, p):
+    found = leviathan_head(u, v, p)
+    if found: return found
+    found = serpent(u, v, p, 2.3, 1) if 8 <= u <= 36 else None
+    if found: return found
+    a = abs(v)
     if 2 <= u < 6 and a <= (u - 2) * .6 + .3: return "gold", .8 - .1 * v
     return shaft(u, v, 6.5, 38, "black", "abyss", "gold", 1.5, ((13, 25),))
+
+
+def leviathan_in_hand(u, v, p):
+    """The head is smaller and the handle thinner, so that the whole trident can be longer without getting plump."""
+    size = .7
+    found = leviathan_head(62.6 - (62.6 - u) / size, v / size, p)
+    if found: return found
+    found = serpent(u, v, p, 1.9, .8) if 6 <= u <= 20 or 34 <= u <= 45 else None
+    if found: return found
+    a = abs(v)
+    if .8 <= u < 4 and a <= (u - .8) * .55 + .2: return "gold", .8 - .1 * v
+    if 4 <= u < 5 and a <= 1.9: return "gold", .9 - .12 * v
+    if not 5 <= u <= 48 or a > 1.3: return None
+    if 21.5 <= u < 32.5: return grip(u, v, 21.5, 32.5, "abyss", "gold", 1.3)
+    if 20 <= u < 21.5 or 32.5 <= u < 34 or 45.5 <= u: return "gold", .8 - .2 * v
+    return "black", rod(v, 1.3)
+
+
+# ------------------------------------------------------------------ spears
+
+def sky_head(h, v, p):
+    """The heads of the spears: h runs from the end of the shaft to the tip."""
+    P = 2 * pi * p
+    a = abs(v)
+    s = ball(h, v, 1, 0, 2.4)
+    if s is not None: return "*sky", .35 + .64 * s
+    if hypot(h - 1, v) <= 3.7: return "gold", .78 - .1 * v
+    if 3 <= h <= 27.2:
+        t = (h - 3) / 24.2
+        w = 1.7 + 3.1 * (t / .3) if t < .3 else 4.8 * (1 - (t - .3) / .7) ** .8 + .15
+        if a <= w:
+            if a < .75 and .06 < t < .74: return "*sky", .25 + .74 * wave(t - p, .3)
+            if w - a < 1.1: return "sky", .97 if v < 0 else .62
+            return "sky", (.72 if v < 0 else .4) + .2 * wave(t - p, .16)
+    x = (a - 2.2) / 14.5
+    if 0 <= x <= 1:                                                    # wings of a swallow
+        top = 2.2 + 25 * x * (1 - x) - 3 * x + .6 * sin(P) * x
+        low = top - (2.6 + 6.2 * (1 - x) ** .7 * (.6 + .4 * abs(sin(x * 11)))) * (1 - x ** 5)
+        if low <= h <= top: return "cloud", (.97 if top - h < 1.4 else .74 if (x * 4) % 1 > .25 else .46) - (.1 if v > 0 else 0)
+    for k in (0, 1):                                                   # wind goes around the blade
+        c = 6.6 * sin(h * .34 - P + k * pi)
+        if 5 <= h <= 23 and cos(h * .34 - P + k * pi) > -.15 and abs(v - c) < .62 * (1 - abs(h - 14) / 11): return "*sky", .55 + .4 * cos(h * .34 - P + k * pi)
+    return None
+
+
+def phoenix_head(h, v, p):
+    P = 2 * pi * p
+    a = abs(v)
+    s = ball(h, v, .6, 0, 2.3)
+    if s is not None: return "*sun", .45 + .54 * s
+    if hypot(h - .6, v) <= 3.5: return "gold", .8 - .1 * v
+    if 2.5 <= h <= 27.2:                                               # the blade is a flame
+        t = (h - 2.5) / 24.7
+        c = 1.0 * sin(h * .42 - P) * sin(pi * t)
+        w = (5.0 * sin(pi * (t * .78 + .2)) ** .9 + .55 * sin(h * 1.15 - 2 * P) * sin(pi * t)) * (1 if t < .8 else (1 - t) / .2 * .85 + .15)
+        r = abs(v - c)
+        if r <= w:
+            if r < w * .34 and t < .9: return "*sun", .99 - .45 * t
+            return "flame", max(.12, .86 - .55 * r / w - .18 * t + (.06 if v < c else -.06))
+    for i in range(5):                                                 # wings of burning feathers
+        lean = .55 + i * .27 + .07 * sin(P - i * .8)
+        length = 15.5 - i * 1.9
+        along = (h + .5) * cos(lean) + (a - 1.6) * sin(lean)
+        off = -(h + .5) * sin(lean) + (a - 1.6) * cos(lean)
+        w = 1.55 * min(1, (length - along) / 3.2) if along <= length else -1
+        if along >= 0 and abs(off) <= w: return "flame", max(.15, min(.95, .95 - .62 * along / length + (.08 if off < 0 else -.08) + .14 * wave(along / length * .6 - p, .2)))
+    for k in (-1, 1):                                                  # tail
+        d = -h
+        c = k * (2.1 + .55 * d * .35 + .8 * sin(d * .45 + P) * d / 13)
+        if 0 < d <= 14 and abs(v - c) < 1.25 * (1 - d / 14) + .25: return "flame", .85 - .5 * d / 14
+    return None
+
+
+def moon_head(h, v, p):
+    P = 2 * pi * p
+    a = abs(v)
+    if 1 <= h <= 27.2:
+        t = (h - 1) / 26.2
+        w = 1.2 + 2.6 * sin(pi * min(1, t * .95 + .05)) ** 1.6 if t < .62 else (1.2 + 2.6 * sin(pi * .639) ** 1.6) * (1 - (t - .62) / .38) ** .9 + .1
+        if a <= w:
+            if a < .6 and t > .3 and t < .9: return "*moon", .3 + .69 * wave(t - p, .25)
+            return "moon", (.95 if v < 0 else .5) if w - a > 1 else (.8 if v < 0 else .36)
+    outer, inner = hypot(h - 7, v), hypot(h - 10.6, v)
+    if outer <= 10.4 and inner > 8.1:                                  # the moon, and light that runs from tip to tip
+        q = math.atan2(v, -(h - 7)) / pi * .5
+        g = wave(q - p, .16)
+        if inner < 9.1: return "*moon", .55 + .44 * g
+        for ch, cv, size in ((-1.6, 2.6, .9), (-.4, -4.6, 1.1), (3.2, 8.2, .8)):
+            if hypot(h - ch, v - cv) < size: return "moon", .42
+        return "moon", min(.99, .86 - .05 * (outer - 6) - .02 * v + .2 * g)
+    s = ball(h, v, -4.6, 0, 1.9)
+    if s is not None: return "*moon", .4 + .59 * s
+    if hypot(h + 4.6, v) <= 3: return "steel", .8 - .12 * v
+    for i in range(3):                                                 # stars around it
+        ch, cv = ((19, 9.5), (24, -7), (15.5, -13))[i]
+        glow = .5 + .5 * sin(P + i * 2.1)
+        x, y = (h - ch + v - cv) * .7071, (h - ch - v + cv) * .7071
+        if min(abs(x), abs(y)) < .5 and max(abs(x), abs(y)) < .6 + 1.6 * glow: return "*moon", .99 if max(abs(x), abs(y)) < .6 else .35 + .4 * glow
+    return None
+
+
+def spear(head, wood, wrap, metal, in_hand):
+    """The hand needs a picture of its own, in which the shaft is thinner and the whole spear longer."""
+    base, size = (45.5, .68) if in_hand else (35.4, 1)
+
+    def shape(u, v, p):
+        found = head((u - base) / size, v / size, p)
+        if found: return found
+        if not in_hand: return shaft(u, v, 3.6, base, wood, wrap, metal, 1.7, ((9, 19),))
+        s = ball(u, v, 2.4, 0, 1.9)
+        if s is not None: return metal, s
+        if not 2 <= u <= base or abs(v) > 1.35: return None
+        if 21 <= u < 34: return grip(u, v, 21, 34, wrap, metal, 1.35)
+        if 19.6 <= u < 21 or 34 <= u < 35.4 or 42 <= u: return metal, .8 - .2 * v
+        return wood, rod(v, 1.35)
+
+    return shape
 
 
 # ------------------------------------------------------------------ list
@@ -1184,8 +1319,13 @@ AXES = {
     "elderwood": (elderwood, lambda p: drift(p, "*jade", 8, 26, 54, 5, 8)),
     "bloodhowl": (bloodhowl, lambda p: drift(p, "*blood", 6, 30, 50, 6, 6)),
 }
+SPEARS = {
+    "skypiercer": (sky_head, "cloud", "sky", "gold", lambda p: drift(p, "*sky", 9, 30, 58, 7, 8)),
+    "phoenix_lance": (phoenix_head, "black", "blood", "gold", lambda p: drift(p, "*sun", 11, 26, 56, 8, 9)),
+    "lunaris": (moon_head, "black", "moon", "steel", lambda p: drift(p, "*moon", 8, 28, 58, 9, 7)),
+}
 TRIDENTS = {
-    "leviathan": (leviathan, lambda p: drift(p, "*water", 9, 36, 58, 7, 8)),
+    "leviathan": (leviathan, leviathan_in_hand, lambda p: drift(p, "*water", 9, 36, 58, 7, 8)),
 }
 BOWS = {
     "solstice_bow": bow(solstice_limb, "*sun"), "phantom_string": bow(phantom_limb, "*void", "void"),
@@ -1229,8 +1369,20 @@ def model(name, parent, overrides=None):
 
 # How large a weapon is in the hand of others and in the own view, and where on its handle the hand is.
 HELD = {
-    "scythe": (1.45, .92, 21), "double_scythe": (1.45, .86, 26), "great_axe": (1.4, .92, 17),
-    "axe": (1.1, .8, 13), "trident": (1.35, .88, 24),
+    "great_axe": (1.4, .92, 17), "axe": (1.1, .8, 13),
+}
+# Tridents have a picture of their own for the hand, in which they are longer.
+TRIDENT = (2.2, 1.2, 27)
+
+# Scythes are held upright beside the body, the double one across it. For others and for the own view: where the
+# handle points, where the blade points (outward from the body, up, forward), the size, where on the handle the
+# hand is, and the place of the hand. In the own view, all three points of a trident can be seen as well.
+TRIDENT_VIEW = ((-.1, 1, .5), (-1, 0, .3), 1.2, 24, (5, -2, -1))
+POSES = {
+    "scythe": (((0, 1, .2), (.8, 0, 1), 2.05, 19.5, (1.5, -1.83, 1.53)),
+               ((-.1, 1, .5), (-1, 0, .3), 1.15, 21.5, (3.5, -2, -1))),
+    "double_scythe": (((-.15, .5, .85), (-1, -.9, .3), 2.1, 31, (.6, -1.83, 1.53)),
+                      ((-.25, 1, .45), (-1, 0, .3), 1.1, 25.5, (3.5, -2, -1))),
 }
 
 
@@ -1250,25 +1402,90 @@ def hands(third, first, at, throwing=False):
     return {f"{view}_{name}": value for view, both in places.items() for name, value in both.items()}
 
 
+def unit(v):
+    length = math.sqrt(sum(x * x for x in v))
+    return [x / length for x in v]
+
+
+def posed(shaft, blade, size, at, place, first, left):
+    """The values for one hand with which the game shows a weapon in one of the POSES."""
+    side = -1 if left else 1
+    if first:
+        shaft, blade = ([side * x, y, -z] for x, y, z in (shaft, blade))
+    else:
+        # In the hand of others, y points forward and z up the arm, which hangs 18 degrees forward.
+        c, s = cos(pi / 10), sin(pi / 10)
+        shaft, blade = ([side * x, y * s + z * c, y * c - z * s] for x, y, z in (shaft, blade))
+    shaft = unit(shaft)
+    along = sum(a * b for a, b in zip(shaft, blade))
+    blade = unit([b - along * a for a, b in zip(shaft, blade)])
+    # In the picture the handle goes to the upper right and the blade to the upper left.
+    right = [(a - b) * math.sqrt(.5) for a, b in zip(shaft, blade)]
+    up = [(a + b) * math.sqrt(.5) for a, b in zip(shaft, blade)]
+    front = [right[1] * up[2] - right[2] * up[1], right[2] * up[0] - right[0] * up[2],
+             right[0] * up[1] - right[1] * up[0]]
+    turn = [math.degrees(x) for x in (math.atan2(-front[1], front[2]), math.asin(max(-1, min(1, front[0]))),
+                                      math.atan2(-up[0], right[0]))]
+    grip = 16 * size * (at / 63 - .5)
+    move = [p * (side if i == 0 else 1) - grip * (right[i] + up[i]) for i, p in enumerate(place)]
+    # The game mirrors these for the left hand.
+    return {"rotation": [round(turn[0], 2), round(turn[1] * side, 2), round(turn[2] * side, 2)],
+            "translation": [round(move[0] * side, 2), round(move[1], 2), round(move[2], 2)], "scale": [size] * 3}
+
+
 def write_held_models():
+    for name, views in POSES.items():
+        write_json(f"assets/akashic/models/item/held_{name}.json", {
+            "parent": "minecraft:item/generated",
+            "display": {f"{view}_{hand}": posed(*values, view == "firstperson", hand == "lefthand")
+                        for view, values in zip(("thirdperson", "firstperson"), views)
+                        for hand in ("righthand", "lefthand")}})
+    # The same as minecraft:item/spear_in_hand, which clients before 1.21.11 do not have.
+    write_json("assets/akashic/models/item/held_spear.json", {
+        "parent": "minecraft:item/generated", "gui_light": "front",
+        "display": {"thirdperson_righthand": {"rotation": [5, 270, -40], "translation": [0, 2, 2], "scale": [1.7, 1.7, .85]},
+                    "thirdperson_lefthand": {"rotation": [5, -270, 40], "translation": [0, 2, 2], "scale": [1.7, 1.7, .85]},
+                    "firstperson_righthand": {"rotation": [-20, 90, -35], "translation": [3.13, 2, .13],
+                                              "scale": [1.36, 1.36, .68]},
+                    "firstperson_lefthand": {"rotation": [-20, -90, 35], "translation": [3.13, 2, .13],
+                                             "scale": [1.36, 1.36, .68]}}})
     for name, sizes in HELD.items():
         write_json(f"assets/akashic/models/item/held_{name}.json",
                    {"parent": "minecraft:item/generated", "display": hands(*sizes)})
-    write_json("assets/akashic/models/item/thrown_trident.json",
-               {"parent": "minecraft:item/generated", "display": hands(*HELD["trident"], throwing=True)})
+    held = {**hands(*TRIDENT), **{f"firstperson_{hand}": posed(*TRIDENT_VIEW, True, hand == "lefthand")
+                                  for hand in ("righthand", "lefthand")}}
+    for name, display in (("held", held), ("thrown", hands(*TRIDENT, throwing=True))):
+        for place in display.values():
+            # A picture this large would be as thick as a beam.
+            place["scale"] = [*place["scale"][:2], place["scale"][2] / 2]
+        write_json(f"assets/akashic/models/item/{name}_trident.json",
+                   {"parent": "minecraft:item/generated", "display": display})
 
 
 def held_parent(name):
+    if name.endswith("_in_hand"):
+        return "akashic:item/held_" + ("spear" if name.removesuffix("_in_hand") in SPEARS else "trident")
+    if name in SPEARS: return "minecraft:item/generated"
     if name == "eclipse_twinblade": return "akashic:item/held_double_scythe"
     if name in SCYTHES: return "akashic:item/held_scythe"
-    if name in TRIDENTS: return "akashic:item/held_trident"
     if name in AXES: return "akashic:item/held_" + ("axe" if name in ("elderwood", "bloodhowl") else "great_axe")
     return "minecraft:item/handheld"
 
 
 def drawn(name):
     """All pictures of a weapon that is not a bow. Runs in a process of its own."""
-    drawing = {**SWORDS, **PICKAXES, **SCYTHES, **AXES, **TRIDENTS}[name]
+    in_hand = name.endswith("_in_hand")
+    if name.removesuffix("_in_hand") in TRIDENTS:
+        inventory, hand, sparks = TRIDENTS[name.removesuffix("_in_hand")]
+        return draw(hand if in_hand else inventory, sparks)
+    if in_hand or name in SPEARS:
+        *parts, sparks = SPEARS[name.removesuffix("_in_hand")]
+        if not in_hand:
+            return draw(spear(*parts, False), sparks)
+        # In the hand, the game expects the tip in the upper left corner.
+        near = draw(spear(*parts, True), lambda p: [s for s in sparks(p) if s[0] > 44 and abs(s[1]) < 12])
+        return [frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in near]
+    drawing = {**SWORDS, **PICKAXES, **SCYTHES, **AXES}[name]
     if drawing:
         return recolor(name, *drawing) if isinstance(drawing[0], str) else draw(*drawing)
     strip = Image.open(TEXTURES / f"{name}.png").convert("RGBA")
@@ -1279,23 +1496,35 @@ def plain(name):
     return {"type": "minecraft:model", "model": f"akashic:item/{name}"}
 
 
+def in_hands(name, held):
+    """Another model in the hands than in the inventory, in item frames and on the ground."""
+    both = [f"{view}_{hand}" for view in ("firstperson", "thirdperson") for hand in ("righthand", "lefthand")]
+    return {"type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": both, "model": held}], "fallback": plain(name)}
+
+
 def main():
     TEXTURES.mkdir(parents=True, exist_ok=True)
     write_held_models()
-    names = [*SWORDS, *SCYTHES, *AXES, *TRIDENTS, *PICKAXES]
+    in_hand = [f"{name}_in_hand" for name in (*SPEARS, *TRIDENTS)]
+    names = [*SWORDS, *SCYTHES, *AXES, *SPEARS, *in_hand, *TRIDENTS, *PICKAXES]
     with ProcessPoolExecutor() as pool:
         preview = dict(zip(names, pool.map(drawn, names)))
     for name in names:
         if name not in SWORDS or SWORDS[name]:
             save(name, preview[name])
         model(name, held_parent(name))
-        write_json(f"assets/akashic/items/{name}.json", {"model": plain(name)})
+        if name not in in_hand:
+            write_json(f"assets/akashic/items/{name}.json", {"model": plain(name)})
+    for name in SPEARS:
+        write_json(f"assets/akashic/items/{name}.json", {
+            "model": in_hands(name, plain(f"{name}_in_hand")), "swap_animation_scale": 1.95})
     for name in TRIDENTS:
         write_json(f"assets/akashic/models/item/{name}_throwing.json", {
-            "parent": "akashic:item/thrown_trident", "textures": {"layer0": f"akashic:item/{name}"}})
-        write_json(f"assets/akashic/items/{name}.json", {"model": {
-            "type": "minecraft:condition", "property": "minecraft:using_item", "on_false": plain(name),
-            "on_true": plain(f"{name}_throwing")}})
+            "parent": "akashic:item/thrown_trident", "textures": {"layer0": f"akashic:item/{name}_in_hand"}})
+        write_json(f"assets/akashic/items/{name}.json", {"model": in_hands(name, {
+            "type": "minecraft:condition", "property": "minecraft:using_item",
+            "on_false": plain(f"{name}_in_hand"), "on_true": plain(f"{name}_throwing")})})
     for name, shape in BOWS.items():
         for pull in PULLS:
             preview[name + pull] = draw(shape(pull))

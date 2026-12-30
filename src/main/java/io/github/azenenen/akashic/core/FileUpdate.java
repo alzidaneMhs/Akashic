@@ -22,13 +22,15 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 final class FileUpdate {
 
-    private static final int CONFIG_VERSION = 3;
+    /** Version 3 brought the ownership of weapons, version 4 only announces spears as well. */
+    private static final int CONFIG_VERSION = 4;
     /**
      * Version 2 changed almost every number, versions 3 and 4 the recipes, version 4 also the rarity. Version 5
-     * added types of weapons and remade two abilities, version 6 added a sword and remade three.
+     * added types of weapons and remade two abilities, version 6 added a sword and remade three. Version 7 added spears.
      */
-    private static final int WEAPONS_VERSION = 6;
+    private static final int WEAPONS_VERSION = 7;
     private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
+    private static final Set<String> TYPES_OF_VERSION_7 = Set.of("SPEAR");
     private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");
     private static final List<String> ADDED_IN_VERSION_6 = List.of("paradox");
     private static final List<String> REMADE_IN_VERSION_6 = List.of("blood_oath", "void_reaver", "seraphim");
@@ -36,6 +38,9 @@ final class FileUpdate {
     private static final List<String> FIRST_PROTECTED =
             List.of("VILLAGER", "WANDERING_TRADER", "IRON_GOLEM", "SNOW_GOLEM", "ALLAY");
     private static final String ANNOUNCED = "announcements.types";
+    /** What versions 1 to 3 announced, unless somebody changed it. */
+    private static final Set<List<String>> FIRST_ANNOUNCED = Set.of(List.of("SWORD", "BOW"),
+            List.of("SWORD", "SCYTHE", "GREAT_AXE", "AXE", "BOW", "TRIDENT"));
     private static final String PROTECTED = "abilities.protected-entities";
 
     private FileUpdate() {
@@ -62,15 +67,17 @@ final class FileUpdate {
                 updated.set(key, old.get(key));
             }
         }
-        // Weapons belong to somebody now, instead of only being limited while they are carried.
-        updated.set("ownership.enabled", old.getBoolean("carry-limit.enabled", true));
-        updated.set("ownership.close", old.getInt("carry-limit.mythical", 1));
-        updated.set("ownership.range", old.getInt("carry-limit.mythical", 1));
-        if (old.getStringList(ANNOUNCED).equals(List.of("SWORD", "BOW"))) {
-            updated.set(ANNOUNCED, included(plugin, "config.yml").getStringList(ANNOUNCED));
+        if (old.getInt("version", 1) < 3) {
+            // Weapons belong to somebody now, instead of only being limited while they are carried.
+            updated.set("ownership.enabled", old.getBoolean("carry-limit.enabled", true));
+            updated.set("ownership.close", old.getInt("carry-limit.mythical", 1));
+            updated.set("ownership.range", old.getInt("carry-limit.mythical", 1));
+            if (old.getStringList(PROTECTED).equals(FIRST_PROTECTED)) {
+                updated.set(PROTECTED, List.of());
+            }
         }
-        if (old.getStringList(PROTECTED).equals(FIRST_PROTECTED)) {
-            updated.set(PROTECTED, List.of());
+        if (FIRST_ANNOUNCED.contains(old.getStringList(ANNOUNCED))) {
+            updated.set(ANNOUNCED, included(plugin, "config.yml").getStringList(ANNOUNCED));
         }
         updated.set("version", CONFIG_VERSION);
         Path backup = backUp(file);
@@ -102,18 +109,27 @@ final class FileUpdate {
         }
         List<String> remade = new ArrayList<>();
         if (version < 5) {
-            add(old, included, key -> TYPES_OF_VERSION_5.contains(included.getString("weapons." + key + ".type")));
+            addTypes(old, included, TYPES_OF_VERSION_5);
             remake(old, included, REMADE_IN_VERSION_5, List.of("description", "ability", "sounds", "particles"));
             remade.addAll(REMADE_IN_VERSION_5);
         }
-        add(old, included, ADDED_IN_VERSION_6::contains);
-        remake(old, included, REMADE_IN_VERSION_6, List.of("description", "attack", "ability", "sounds", "particles"));
-        remade.addAll(REMADE_IN_VERSION_6);
+        if (version < 6) {
+            add(old, included, ADDED_IN_VERSION_6::contains);
+            remake(old, included, REMADE_IN_VERSION_6,
+                    List.of("description", "attack", "ability", "sounds", "particles"));
+            remade.addAll(REMADE_IN_VERSION_6);
+        }
+        addTypes(old, included, TYPES_OF_VERSION_7);
         old.options().setHeader(included.options().getHeader());
         old.set("version", WEAPONS_VERSION);
         old.save(file);
-        plugin.getLogger().warning("weapons.yml has the new weapons now, and the abilities of "
-                + String.join(", ", remade) + " were remade. The previous file is " + backup.getFileName() + ".");
+        plugin.getLogger().warning("weapons.yml has the new weapons now"
+                + (remade.isEmpty() ? "" : ", and the abilities of " + String.join(", ", remade) + " were remade")
+                + ". The previous file is " + backup.getFileName() + ".");
+    }
+
+    private static void addTypes(YamlConfiguration weapons, YamlConfiguration included, Set<String> types) {
+        add(weapons, included, key -> types.contains(included.getString("weapons." + key + ".type")));
     }
 
     private static void add(YamlConfiguration weapons, YamlConfiguration included, Predicate<String> isNew) {

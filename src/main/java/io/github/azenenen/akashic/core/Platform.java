@@ -84,4 +84,7 @@ public interface Platform {
 
     /** Gives the item its own model, if this Minecraft version supports that. */
     void itemModel(ItemMeta meta, NamespacedKey model);
+
+    /** Gives the item its own frame around the tooltip, if this Minecraft version supports that. */
+    void tooltipStyle(ItemMeta meta, NamespacedKey style);
 }

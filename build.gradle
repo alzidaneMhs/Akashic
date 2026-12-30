@@ -14,6 +14,8 @@ dependencies {
     compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
     // Optional at runtime. Replace the file in libs/ when the BurEnchant API changes.
     compileOnly files('libs/BurEnchant-0.1.0.jar')
+    // Optional at runtime, and never packaged.
+    compileOnly files('libs/burcore-api-1.0.0.jar')
 
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -86,7 +88,7 @@ def compatibilityTasks = compatibilityApis.collect { suffix, apiVersion ->
         description = "Compiles the main sources against Paper API ${apiVersion}."
         group = 'verification'
         source = sourceSets.main.java
-        classpath = api + files('libs/BurEnchant-0.1.0.jar')
+        classpath = api + files('libs/BurEnchant-0.1.0.jar', 'libs/burcore-api-1.0.0.jar')
         destinationDirectory = layout.buildDirectory.dir("compatibility/${suffix}")
     }
 }

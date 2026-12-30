@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/autumns_end"
+  },
+  "oversized_in_gui": true
+}

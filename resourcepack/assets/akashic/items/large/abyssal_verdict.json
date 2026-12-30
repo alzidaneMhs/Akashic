@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/abyssal_verdict"
+  },
+  "oversized_in_gui": true
+}

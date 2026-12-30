@@ -9,6 +9,10 @@
 
 The plugin only uses the Paper API, which Purpur includes. Folia is not supported.
 
+Spears came with Minecraft 1.21.11. On older servers the plugin leaves them out, and everything else works. The
+simulated server has no spears either: there the tests give their abilities and hits to another item. How the game
+stabs and charges has not been tested.
+
 ## Resource pack
 
 | Minecraft | How a weapon gets its model |
@@ -28,7 +32,7 @@ Two limits of Minecraft concern Leviathan:
 
 ## BurEnchant
 
-Swords and scythes are netherite swords. Axes, bows, pickaxes and the trident are the items they look like. Every
+Swords and scythes are netherite swords. Axes, spears, bows, pickaxes and the trident are the items they look like. Every
 enchantment that fits those items can be put on them. Both plugins mark items with their own data and only
 touch their own lines of text.
 

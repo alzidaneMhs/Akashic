@@ -124,6 +124,20 @@ public final class WeaponItems {
         return item;
     }
 
+    /**
+     * Makes an item look like part of a menu.
+     *
+     * @param picture a model of the resource pack, or {@code null} to keep the one the item has
+     */
+    public void decorate(ItemStack item, String picture) {
+        ItemMeta meta = item.getItemMeta();
+        platform.tooltipStyle(meta, new NamespacedKey(Weapon.NAMESPACE, "menu"));
+        if (picture != null) {
+            platform.itemModel(meta, new NamespacedKey(Weapon.NAMESPACE, picture));
+        }
+        item.setItemMeta(meta);
+    }
+
     private static void modifier(ItemMeta meta, String name, double amount) {
         Attribute attribute = PaperPlatform.attribute(name, "generic.");
         meta.addAttributeModifier(attribute, new AttributeModifier(NamespacedKey.minecraft("base_" + name), amount,

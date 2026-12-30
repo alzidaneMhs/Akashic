@@ -1,7 +1,7 @@
 # Weapons
 
 The values are the defaults from `weapons.yml`. All weapons are mythical. Abilities start with a right-click,
-except those of bows (sneak and shoot a fully drawn arrow) and the trident (sneak and right-click).
+except those of bows (sneak and shoot a fully drawn arrow), the trident and spears (sneak and right-click).
 
 ## Swords
 
@@ -54,6 +54,22 @@ single log.
 | Elderwood | `elderwood` | Ancient Treefall | 16 s | An ancient tree grows in an instant and falls on everybody in front of you. |
 | Bloodhowl | `bloodhowl` | Blood Hunt | 14 s | Throws the axe. It jumps to up to six enemies and brings their blood back to you. |
 
+## Spears
+
+Spears need Minecraft 1.21.11 or later. On older servers the plugin leaves them out.
+
+| Weapon | ID | Ability | Cooldown | Effect |
+|---|---|---|---|---|
+| Skypiercer | `skypiercer` | Sky Dive | 15 s | Throws you high into the sky. From there you dive where you look and fling everybody away where you land. |
+| Phoenix Lance | `phoenix_lance` | Phoenix Flight | 15 s | You rush forward as a phoenix, through everybody in your way. The air behind you keeps burning for three seconds. |
+| Lunaris | `lunaris` | Moonfall | 16 s | Spears of moonlight fall in a line towards the place you look at, and the last one is giant. |
+
+They move like every spear: a left click stabs, and holding the right mouse button charges. That is why their
+abilities need sneaking and a right-click. The damage of a charge comes from the game and grows with your speed.
+The effects below are added to it, at most every 0.75 seconds for each enemy.
+
+A player has room for one close weapon, so a spear takes the place of a sword, scythe or axe.
+
 ## Trident
 
 | Weapon | ID | Ability | Cooldown | Effect |
@@ -104,6 +120,9 @@ fully charged. For bows the arrow has to be fully drawn, shot without sneaking. 
 | Ragnarok | Harbinger of Ragnarok | Lightning jumps from your hits to other enemies. |
 | Elderwood | Voice of the Forest | Roots grab whom you hit, and the forest heals you. |
 | Bloodhowl | The Berserker | Hits steal life, and are fatal for the wounded. |
+| Skypiercer | Herald of the Sky | Wind follows every stab and pierces whoever stands behind. |
+| Phoenix Lance | Heir of the Phoenix | Hits burn, and hurt more the faster you move. |
+| Lunaris | Keeper of the Moon | Hits mark an enemy. The next one ignores its armor. |
 | Leviathan | Sovereign of the Deep | Hits and throws carry lightning and the weight of the sea. |
 | Solstice Bow | Archer of the Sun | Arrows set enemies on fire. The flames leap to others. |
 | Phantom String | Phantom Archer | Arrows are followed by a phantom that ignores armor. |
@@ -163,6 +182,9 @@ Every recipe has the same layout. No item is needed more than twice.
 | Ragnarok | netherite axe | bolt armor trim | ominous trial key | goat horn |
 | Elderwood | netherite axe | sniffer egg | totem of undying | spore blossom |
 | Bloodhowl | netherite axe | raiser armor trim | wolf armor | wither rose |
+| Skypiercer | netherite spear | elytra | breeze rod | ominous trial key |
+| Phoenix Lance | netherite spear | beacon | totem of undying | ghast tear |
+| Lunaris | netherite spear | heart of the sea | echo shard | phantom membrane |
 | Leviathan | trident | conduit | heart of the sea | nautilus shell |
 | Solstice Bow | bow | beacon | ancient debris | phantom membrane |
 | Phantom String | bow | elytra | phantom membrane | echo shard |

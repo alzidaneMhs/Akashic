@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "akashic:item/wyrmcleaver"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        3,
+        3,
+        3
+      ]
+    }
+  }
+}

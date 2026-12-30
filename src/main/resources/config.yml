@@ -2,7 +2,7 @@
 # Apply changes with /ak reload. If a file cannot be read, nothing changes.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 3
+version: 4
 
 abilities:
   # Worlds in which abilities do nothing.
@@ -44,7 +44,7 @@ crafting:
 # A message to everybody when a player crafts a weapon.
 announcements:
   enabled: true
-  types: [SWORD, SCYTHE, GREAT_AXE, AXE, BOW, TRIDENT]
+  types: [SWORD, SCYTHE, GREAT_AXE, AXE, SPEAR, BOW, TRIDENT]
   # Everybody hears this. Empty: no sound.
   sound: "minecraft:ui.toast.challenge_complete"
 
@@ -58,7 +58,7 @@ titles:
   # are in a team of another plugin do not get it there.
   above-head: true
 
-# Close weapons (swords, scythes, great axes and axes) and range weapons (bows) exist
+# Close weapons (swords, scythes, all axes and spears) and range weapons (bows) exist
 # only once on the whole server. Whoever crafts one owns it: nobody else can craft
 # it, pick it up, take it out of a chest or use it. Tridents and pickaxes are not
 # limited. /ak owners shows who owns what, /ak release frees a weapon.

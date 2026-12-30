@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/void_reaver"
+  },
+  "oversized_in_gui": true
+}

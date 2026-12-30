@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/paradox"
+  },
+  "oversized_in_gui": true
+}

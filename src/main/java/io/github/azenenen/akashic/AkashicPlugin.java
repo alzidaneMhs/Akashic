@@ -8,6 +8,7 @@ import io.github.azenenen.akashic.core.Configuration;
 import io.github.azenenen.akashic.core.PaperPlatform;
 import io.github.azenenen.akashic.core.Platform;
 import io.github.azenenen.akashic.gui.CatalogMenu;
+import io.github.azenenen.akashic.hook.BurCoreHook;
 import io.github.azenenen.akashic.hook.BurEnchantHook;
 import io.github.azenenen.akashic.item.Announcements;
 import io.github.azenenen.akashic.item.ApiImplementation;
@@ -21,6 +22,7 @@ import io.github.azenenen.akashic.item.WeaponProtection;
 import io.github.azenenen.akashic.weapon.CatalogLoader;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.logging.Level;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -86,8 +88,9 @@ public class AkashicPlugin extends JavaPlugin {
         });
         command.setExecutor(executor);
         command.setTabCompleter(executor);
-        getServer().getServicesManager().register(AkashicApi.class, 
-                new ApiImplementation(configuration, items, binding), this, ServicePriority.Normal);
+        AkashicApi api = new ApiImplementation(configuration, items, binding);
+        getServer().getServicesManager().register(AkashicApi.class, api, this, ServicePriority.Normal);
+        connectBurCore(api);
         connectBurEnchant(configuration);
         getLogger().info("Loaded " + configuration.catalog().all().size() + " weapons.");
     }
@@ -104,6 +107,21 @@ public class AkashicPlugin extends JavaPlugin {
         }
         if (tick % SAVE_TICKS == 0) {
             owners.saveIfChanged();
+        }
+    }
+
+    private void connectBurCore(AkashicApi api) {
+        if (!getServer().getPluginManager().isPluginEnabled("BurCore")) {
+            return;
+        }
+        try {
+            if (BurCoreHook.connect(this, api)) {
+                getLogger().info("Connected to BurCore.");
+            } else {
+                getLogger().warning("This version of BurCore does not fit. Akashic works without it.");
+            }
+        } catch (LinkageError | RuntimeException error) {
+            getLogger().log(Level.WARNING, "Could not connect to BurCore. Akashic works without it.", error);
         }
     }
 

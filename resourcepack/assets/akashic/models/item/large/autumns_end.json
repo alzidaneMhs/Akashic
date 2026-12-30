@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "akashic:item/autumns_end"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        3,
+        3,
+        3
+      ]
+    }
+  }
+}

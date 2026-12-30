@@ -61,6 +61,7 @@ public final class AbilityService implements Listener {
     private final Map<UUID, Long> lastUse = new HashMap<>();
     private final BiPredicate<Player, Weapon> owns;
     private final Timber timber;
+    private final SpearAbilities spears;
 
     /** @param owns whether the player may use a weapon, or whether it belongs to somebody else */
     public AbilityService(Plugin plugin, Configuration configuration, Platform platform, Cooldowns cooldowns,
@@ -84,6 +85,8 @@ public final class AbilityService implements Listener {
         active.putAll(new ScytheAbilities(combat, timeline, platform, moves).all());
         active.putAll(new AxeAbilities(combat, timeline, platform, moves).all());
         active.putAll(new TridentAbilities(combat, timeline, platform, moves).all());
+        this.spears = new SpearAbilities(combat, timeline, platform, moves);
+        active.putAll(spears.all());
         active.putAll(mining.all());
         this.timber = new Timber(combat, timeline, platform, configuration::settings, this::basicAttack);
         bows = new BowAbilities(combat, timeline, platform, moves, AbilityService::tag).all();
@@ -99,6 +102,7 @@ public final class AbilityService implements Listener {
                         "eclipse_waltz"),
                 WeaponType.GREAT_AXE, List.of("world_rend", "twin_wyrms", "rain_of_axes"),
                 WeaponType.AXE, List.of("ancient_treefall", "blood_hunt"),
+                WeaponType.SPEAR, List.of("sky_dive", "phoenix_flight", "moonfall"),
                 WeaponType.BOW, List.of("solar_arrow", "phantom_shot", "vine_snare", "frost_barrage", "blood_piercer",
                         "thunder_volley"),
                 WeaponType.TRIDENT, List.of("maelstrom"),
@@ -111,6 +115,7 @@ public final class AbilityService implements Listener {
     /** Must be called in every tick. */
     public void nextTick() {
         visuals.nextTick();
+        basic.nextTick(plugin.getServer().getOnlinePlayers());
     }
 
     public Combat combat() {
@@ -123,7 +128,7 @@ public final class AbilityService implements Listener {
 
     /** Everything that needs to receive events. */
     public Listener[] listeners() {
-        return new Listener[] {this, combat, mining, basic, timber};
+        return new Listener[] {this, combat, mining, basic, timber, spears};
     }
 
     private static String held(Player player) {
@@ -146,11 +151,11 @@ public final class AbilityService implements Listener {
         if (weapon == null || weapon.type() == WeaponType.BOW || opensBlock(event)) {
             return;
         }
-        if (weapon.type() == WeaponType.TRIDENT && !player.isSneaking()) {
-            return; // It is thrown as usual.
+        if (weapon.type().needsSneaking() && !player.isSneaking()) {
+            return; // It is thrown, or held forward for a charge, as usual.
         }
-        if (weapon.type() == WeaponType.TRIDENT || weapon.type().fells()) {
-            // Otherwise the trident would be thrown as well, and an axe would strip the log in front of it.
+        if (weapon.type().needsSneaking() || weapon.type().fells()) {
+            // Otherwise that would happen as well, and an axe would strip the log in front of it.
             event.setUseItemInHand(Event.Result.DENY);
         }
         if (isRepeated(player)) {
@@ -314,6 +319,7 @@ public final class AbilityService implements Listener {
     public void onDeath(PlayerDeathEvent event) {
         mining.stop(event.getEntity());
         basic.forget(event.getEntity());
+        spears.forget(event.getEntity());
         combat.forget(event.getEntity());
     }
 
@@ -326,6 +332,7 @@ public final class AbilityService implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         mining.stop(event.getPlayer());
         basic.forget(event.getPlayer());
+        spears.forget(event.getPlayer());
         combat.forget(event.getPlayer());
         cooldowns.forget(event.getPlayer());
         lastUse.remove(event.getPlayer().getUniqueId());

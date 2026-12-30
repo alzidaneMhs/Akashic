@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
@@ -308,7 +311,7 @@ class ScytheAndAxeTest extends PluginTestBase {
     }
 
     @Test
-    void theLimitOfLogsHolds() throws java.io.IOException {
+    void theLimitOfLogsHolds() throws IOException {
         change("config.yml", "max-logs: 160", "max-logs: 3");
         player.setOp(true);
         run("ak reload");
@@ -317,5 +320,26 @@ class ScytheAndAxeTest extends PluginTestBase {
         player.breakBlock(logs.get(2));
         seconds(3);
         assertEquals(3, left(logs), "the broken one and two others");
+    }
+
+    /** The picture of the inventory looks short and plump in the hand, so there is another one, also for throwing. */
+    @Test
+    void theTridentHasAPictureForTheHand() throws IOException {
+        Path pack = Path.of("resourcepack/assets/akashic");
+        String item = Files.readString(pack.resolve("items/leviathan.json")).replaceAll("\\s", "");
+        for (String view : List.of("firstperson", "thirdperson")) {
+            assertTrue(item.contains(view + "_righthand") && item.contains(view + "_lefthand"), item);
+        }
+        assertTrue(item.contains("\"on_false\":{\"type\":\"minecraft:model\",\"model\":\"akashic:item/leviathan_in_hand\""));
+        assertTrue(item.contains("\"on_true\":{\"type\":\"minecraft:model\",\"model\":\"akashic:item/leviathan_throwing\""));
+        assertTrue(item.contains("\"fallback\":{\"type\":\"minecraft:model\",\"model\":\"akashic:item/leviathan\""));
+        for (String model : List.of("leviathan_in_hand", "leviathan_throwing")) {
+            assertTrue(Files.readString(pack.resolve("models/item/" + model + ".json"))
+                    .contains("\"layer0\": \"akashic:item/leviathan_in_hand\""), model);
+        }
+        java.awt.image.BufferedImage frames =
+                javax.imageio.ImageIO.read(pack.resolve("textures/item/leviathan_in_hand.png").toFile());
+        assertEquals(64, frames.getWidth());
+        assertEquals(64 * 24, frames.getHeight());
     }
 }

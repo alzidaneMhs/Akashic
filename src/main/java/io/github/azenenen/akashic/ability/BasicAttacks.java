@@ -5,9 +5,14 @@ import io.github.azenenen.akashic.item.WeaponItems;
 import io.github.azenenen.akashic.weapon.AttackSpec;
 import io.github.azenenen.akashic.weapon.Params;
 import io.github.azenenen.akashic.weapon.Weapon;
+import io.github.azenenen.akashic.weapon.WeaponType;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.DoubleSupplier;
@@ -22,6 +27,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
@@ -43,9 +49,26 @@ final class BasicAttacks implements Listener {
     private static final int SHIELD_TICKS = 200;
     /** Between two hits of a combo there may be this much time. */
     private static final long COMBO_NANOS = 4_000_000_000L;
+    /** The speed of a player is measured over so many ticks. */
+    private static final int SPEED_TICKS = 3;
 
     /** Hits in a row on the same target. */
     private record Combo(UUID target, int hits, long nanos) {
+    }
+
+    /**
+     * What can only be known at the moment of the hit.
+     *
+     * @param dealt     damage that reached the target
+     * @param heldBack  damage that its armor kept away
+     * @param speed     of the player, in blocks per second
+     * @param direction where the player looked
+     */
+    private record Hit(double dealt, double heldBack, double speed, Vector direction) {
+    }
+
+    /** One stab of a spear hits everybody in its way in the same tick. */
+    private record Stab(int tick, Set<UUID> targets) {
     }
 
     private final Combat combat;
@@ -54,6 +77,16 @@ final class BasicAttacks implements Listener {
     private final BiFunction<Player, String, Cast> casts;
     private final DoubleSupplier random;
     private final Map<UUID, Combo> combos = new HashMap<>();
+    /** Where players with a weapon were in the last ticks, the newest place first. */
+    private final Map<UUID, Deque<Vector>> ways = new HashMap<>();
+    private final Map<UUID, Stab> stabs = new HashMap<>();
+    /** The targets of a spear, with the tick of the last hit that counted. */
+    private final Map<UUID, Map<UUID, Integer>> stabbed = new HashMap<>();
+    /** The tick in which a stab was last shown. */
+    private final Map<UUID, Integer> shown = new HashMap<>();
+    /** The marks a player left on targets, with the tick in which they end. */
+    private final Map<UUID, Map<UUID, Integer>> marks = new HashMap<>();
+    private int tick;
     private boolean mirrored;
 
     /** @param casts finds a weapon by its key if the player may use it now, or returns {@code null} */
@@ -67,11 +100,37 @@ final class BasicAttacks implements Listener {
     }
 
     void forget(Player player) {
-        combos.remove(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        List.of(combos, ways, stabs, stabbed, shown, marks).forEach(map -> map.remove(id));
+    }
+
+    /** Must be called in every tick. */
+    void nextTick(Iterable<? extends Player> players) {
+        tick++;
+        for (Player player : players) {
+            if (!WeaponType.isPossible(player.getInventory().getItemInMainHand().getType())) {
+                ways.remove(player.getUniqueId());
+                continue;
+            }
+            Deque<Vector> way = ways.computeIfAbsent(player.getUniqueId(), id -> new ArrayDeque<>());
+            way.addFirst(player.getLocation().toVector());
+            if (way.size() > SPEED_TICKS + 1) {
+                way.removeLast();
+            }
+        }
+    }
+
+    /** In blocks per second. The server itself only knows how a player was pushed, not how they walk. */
+    private double speed(Player player) {
+        Deque<Vector> way = ways.get(player.getUniqueId());
+        return way == null || way.size() < 2 ? 0
+                : way.getFirst().distance(way.getLast()) / (way.size() - 1) * 20;
     }
 
     private Cast charged(Player player, ItemStack item) {
-        if (platform.attackStrength(player) < CHARGED) {
+        // The game only lets a spear stab when it is ready, and forgets that before the swing arrives here.
+        boolean spear = item != null && item.getType() == WeaponType.SPEAR.material();
+        if (!spear && platform.attackStrength(player) < CHARGED) {
             return null;
         }
         Cast cast = casts.apply(player, WeaponItems.key(item));
@@ -79,6 +138,14 @@ final class BasicAttacks implements Listener {
     }
 
     private void slash(Cast cast) {
+        if (cast.weapon().type() == WeaponType.SPEAR) {
+            // Hitting several targets, and the swing after that, is still one stab.
+            Integer last = shown.get(cast.player().getUniqueId());
+            if (last != null && tick - last < pause(cast.weapon())) {
+                return;
+            }
+            shown.put(cast.player().getUniqueId(), tick);
+        }
         mirrored = !mirrored;
         cast.effects().slash(cast.weapon(), cast.player(), mirrored);
     }
@@ -109,13 +176,36 @@ final class BasicAttacks implements Listener {
         } else if (event.getDamager() instanceof AbstractArrow arrow && arrow.getShooter() instanceof Player player) {
             cast = casts.apply(player, arrow.getPersistentDataContainer().get(PLAIN, PersistentDataType.STRING));
         }
-        if (cast == null) {
+        if (cast == null || cast.weapon().type() == WeaponType.SPEAR && !countsAsStab(cast, target)) {
             return;
         }
         Cast attack = cast;
-        double dealt = event.getFinalDamage();
+        Hit hit = new Hit(event.getFinalDamage(), heldBack(event), speed(cast.player()),
+                cast.player().getEyeLocation().getDirection());
         // Later, so that this hit is finished first.
-        timeline.later(cast.player(), 1, () -> affect(attack, target, dealt));
+        timeline.later(cast.player(), 1, () -> affect(attack, target, hit));
+        lance(attack, target, hit.direction());
+    }
+
+    /**
+     * The ticks between two stabs, a little less because of lag. Somebody who charges with a spear touches the same
+     * target every half second, which is faster than most spears can stab.
+     */
+    private static int pause(Weapon weapon) {
+        double speed = weapon.attackSpeed() > 0 ? weapon.attackSpeed() : 1.6;
+        return Math.max(1, (int) (20 / speed) - 3);
+    }
+
+    private boolean countsAsStab(Cast cast, LivingEntity target) {
+        int pause = pause(cast.weapon());
+        Map<UUID, Integer> last = stabbed.computeIfAbsent(cast.player().getUniqueId(), id -> new HashMap<>());
+        last.values().removeIf(hit -> tick - hit >= pause);
+        return last.putIfAbsent(target.getUniqueId(), tick) == null;
+    }
+
+    @SuppressWarnings({"deprecation", "removal"}) // Nothing has replaced it in any version.
+    private static double heldBack(EntityDamageByEntityEvent event) {
+        return Math.max(0, -event.getDamage(DamageModifier.ARMOR));
     }
 
     /** Marks an arrow that was shot without the ability, and lets it fly with a trail. */
@@ -141,7 +231,7 @@ final class BasicAttacks implements Listener {
         }, () -> { });
     }
 
-    private void affect(Cast cast, LivingEntity target, double dealt) {
+    private void affect(Cast cast, LivingEntity target, Hit hit) {
         AttackSpec attack = cast.weapon().attack();
         if (attack == null) {
             return;
@@ -154,12 +244,13 @@ final class BasicAttacks implements Listener {
         Location middle = Cast.middle(target);
         cast.visuals().draw(cast.weapon(), middle, Shapes.sphere(0.5 + target.getWidth() / 2, 16), 1.2, 4);
         Combat.healOrShield(player, Math.min(params.number("max-heal", 2), params.number("heal", 0)
-                + dealt * params.number("lifesteal-percent", 0) / 100), params.number("max-absorption", 0), SHIELD_TICKS);
+                + hit.dealt() * params.number("lifesteal-percent", 0) / 100), params.number("max-absorption", 0), SHIELD_TICKS);
         potion(player, PotionEffectType.REGENERATION, params.ticks("regeneration", 0), 1);
         if (combat.canTarget(player, target)) {
             condition(params, player, target);
-            hurt(cast, params, target);
+            hurt(cast, params, target, hit);
             combo(cast, params, target);
+            mark(cast, params, target, hit);
         }
         // These also work when the hit killed its target.
         splash(cast, params, target, middle);
@@ -195,13 +286,17 @@ final class BasicAttacks implements Listener {
     }
 
     @SuppressWarnings("deprecation") // The replacement for getMaxHealth has a different name in every version.
-    private void hurt(Cast cast, Params params, LivingEntity target) {
+    private void hurt(Cast cast, Params params, LivingEntity target, Hit hit) {
         Player player = cast.player();
         double extra = platform.isUndead(target)
                 ? params.number("undead-damage", 0) : 0;
         if (target.getHealth() < target.getMaxHealth() * params.number("execute-percent", 0) / 100) {
             extra += params.number("execute-damage", 0);
             cast.effects().cross(cast.weapon(), Cast.middle(target), player.getLocation().getDirection(), 1.1);
+        }
+        double rush = Math.min(params.number("max-speed-damage", 6), params.number("speed-damage", 0) * hit.speed());
+        if (combat.pierce(player, target, rush) && rush > 2) {
+            cast.effects().sonic(cast.weapon(), Cast.middle(target), hit.direction(), 0.5 + rush / 4);
         }
         if (extra > 0) {
             combat.hit(player, target, extra);
@@ -256,6 +351,74 @@ final class BasicAttacks implements Listener {
             cast.effects().cross(cast.weapon(), Cast.middle(target), cast.player().getLocation().getDirection(), 1.4);
             cast.effects().nova(cast.weapon(), Cast.middle(target), 1.4);
         }
+    }
+
+    /** The first hit leaves a mark. The next one on the same target also deals what the armor held back. */
+    private void mark(Cast cast, Params params, LivingEntity target, Hit hit) {
+        int ticks = params.ticks("mark", 0);
+        if (ticks <= 0) {
+            return;
+        }
+        Player player = cast.player();
+        UUID id = target.getUniqueId();
+        Map<UUID, Integer> marked = marks.computeIfAbsent(player.getUniqueId(), key -> new HashMap<>());
+        marked.values().removeIf(end -> end < tick);
+        if (marked.remove(id) == null) {
+            Integer end = tick + ticks;
+            marked.put(id, end);
+            Vector way = hit.direction().clone().setY(0);
+            Vector facing = way.lengthSquared() < 0.01 ? new Vector(0, 0, 1) : way.normalize();
+            // Shown above the head until it is used.
+            timeline.repeat(player, 0, 4, ticks / 4, step -> {
+                if (!target.isValid() || !end.equals(marked.get(id))) {
+                    return false;
+                }
+                cast.visuals().draw(cast.weapon(), target.getLocation().add(0, target.getHeight() + 0.7, 0),
+                        Shapes.crescent(facing, 0.4, 14), 0.9, step % 3 == 0 ? 7 : 0);
+                return true;
+            }, () -> { });
+            return;
+        }
+        if (combat.pierce(player, target, hit.heldBack() + params.number("mark-damage", 0))) {
+            Location middle = Cast.middle(target);
+            cast.effects().sonic(cast.weapon(), middle, hit.direction(), 1.6);
+            cast.visuals().draw(cast.weapon(), middle.clone().subtract(hit.direction().clone().multiply(1.5)),
+                    Shapes.line(new Vector(), hit.direction().clone().multiply(3.5), 0.15), 1.7, 4);
+            cast.effects().nova(cast.weapon(), middle, 1);
+        }
+    }
+
+    /** What a stab sends on behind its target. Nobody is hit twice by the same stab. */
+    private void lance(Cast cast, LivingEntity target, Vector way) {
+        AttackSpec attack = cast.weapon().attack();
+        if (attack == null || attack.params().number("lance-damage", 0) <= 0) {
+            return;
+        }
+        Player player = cast.player();
+        Stab running = stabs.get(player.getUniqueId());
+        if (running != null && running.tick() == tick) {
+            running.targets().add(target.getUniqueId());
+            return;
+        }
+        Stab stab = new Stab(tick, new HashSet<>(Set.of(target.getUniqueId())));
+        stabs.put(player.getUniqueId(), stab);
+        Location from = Cast.middle(target);
+        timeline.later(player, 1, () -> {
+            double length = attack.params().number("lance-length", 6);
+            double reached = 0;
+            while (reached < length && !platform.isSolid(from.clone().add(way.clone().multiply(reached + 1)))) {
+                reached++;
+                for (LivingEntity other : combat.around(player, from.clone().add(way.clone().multiply(reached)), 1)) {
+                    if (stab.targets().add(other.getUniqueId())
+                            && combat.hit(player, other, attack.params().number("lance-damage", 0))) {
+                        combat.push(other, way.clone().setY(0).lengthSquared() < 0.01
+                                ? SharedMoves.flatDirection(player) : way, 0.5);
+                        cast.burst(Cast.middle(other), 0.3);
+                    }
+                }
+            }
+            cast.effects().gust(cast.weapon(), from, way, reached);
+        });
     }
 
     private void splash(Cast cast, Params params, LivingEntity target, Location center) {

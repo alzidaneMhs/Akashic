@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/verdant_fang"
+  },
+  "oversized_in_gui": true
+}

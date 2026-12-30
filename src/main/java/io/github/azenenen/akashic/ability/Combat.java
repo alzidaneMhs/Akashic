@@ -274,6 +274,16 @@ public final class Combat implements Listener {
         }
     }
 
+    /** Throws the target far away from the center. */
+    void fling(LivingEntity target, Location center, double out, double up) {
+        double part = control(target);
+        if (part > 0) {
+            Vector way = target.getLocation().toVector().subtract(center.toVector()).setY(0);
+            way = way.lengthSquared() < 0.01 ? new Vector() : way.normalize().multiply(out * part);
+            target.setVelocity(way.setY(up * part));
+        }
+    }
+
     public void ignite(LivingEntity target, int ticks) {
         target.setFireTicks(Math.max(target.getFireTicks(), ticks));
     }

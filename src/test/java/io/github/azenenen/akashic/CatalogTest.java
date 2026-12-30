@@ -201,7 +201,7 @@ class CatalogTest extends PluginTestBase {
         assertEquals(Material.NETHERITE_SWORD, shown(20));
         assertEquals(Material.NETHER_STAR, shown(19));
         assertEquals(Material.NETHERITE_BLOCK, shown(29));
-        assertEquals(Material.BLACK_STAINED_GLASS_PANE, shown(44), "no button to take one");
+        assertNull(shown(44), "no button to take one");
         click(11, ClickType.LEFT);
         assertTrue(player.getInventory().isEmpty());
         click(36, ClickType.LEFT);
@@ -336,7 +336,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("35 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(6, weapons.getInt("version"));
+        assertEquals(7, weapons.getInt("version"));
         assertEquals("time_stop", weapons.getString("weapons.paradox.ability.id"));
         assertEquals(8, weapons.getInt("weapons.void_reaver.ability.rifts"));
         assertFalse(weapons.contains("weapons.void_reaver.ability.duration"), "no longer has a meaning");
@@ -395,7 +395,7 @@ class CatalogTest extends PluginTestBase {
         assertEquals("DIRT", weapons.getString("weapons.echo_saber.recipe.ingredients.T"), "changed by the owner");
         assertEquals(5, weapons.getInt("weapons.sunbreaker.ability.damage"), "changed by the owner");
         assertEquals("SCYTHE", weapons.getString("weapons.soulreaper.type"));
-        assertTrue(Files.readString(file("weapons.yml")).contains("GREAT_AXE, AXE, BOW, TRIDENT"), "new header");
+        assertTrue(Files.readString(file("weapons.yml")).contains("GREAT_AXE, AXE, SPEAR, BOW, TRIDENT"), "new header");
         config = YamlConfiguration.loadConfiguration(file("config.yml").toFile());
         assertFalse(config.contains("carry-limit"));
         assertEquals(2, config.getInt("ownership.close"));
@@ -410,6 +410,74 @@ class CatalogTest extends PluginTestBase {
             assertTrue(Files.exists(file(name + "-old.yml")), name);
             assertFalse(Files.exists(file(name + "-old-2.yml")), name + " only once");
         }
+    }
+
+    /** Version 6 had no spears, and its settings did not announce them. */
+    @Test
+    void filesOfVersionSixOnlyGetTheSpears() throws IOException {
+        YamlConfiguration weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        weapons.set("version", 6);
+        weapons.set("weapons.skypiercer", null);
+        weapons.set("weapons.phoenix_lance", null);
+        weapons.set("weapons.lunaris", null);
+        weapons.set("weapons.paradox", null);
+        weapons.set("weapons.void_reaver.ability.rifts", 3);
+        weapons.set("weapons.leviathan.recipe.ingredients.T", "DIRT");
+        weapons.save(file("weapons.yml").toFile());
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(file("config.yml").toFile());
+        config.set("version", 3);
+        config.set("ownership.close", 3);
+        config.set("ownership.enabled", false);
+        config.set("announcements.types", List.of("SWORD", "SCYTHE", "GREAT_AXE", "AXE", "BOW", "TRIDENT"));
+        config.save(file("config.yml").toFile());
+
+        player.setOp(true);
+        String answer = run("ak reload");
+        assertTrue(answer.contains("35 weapons"), "this server is older than spears: " + answer);
+        assertFalse(answer.contains("problems"), answer);
+        weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        assertEquals(7, weapons.getInt("version"));
+        assertEquals("sky_dive", weapons.getString("weapons.skypiercer.ability.id"));
+        assertEquals("phoenix_flight", weapons.getString("weapons.phoenix_lance.ability.id"));
+        assertEquals("moonfall", weapons.getString("weapons.lunaris.ability.id"));
+        assertFalse(weapons.contains("weapons.paradox"), "removed by the owner");
+        assertEquals(3, weapons.getInt("weapons.void_reaver.ability.rifts"), "changed by the owner");
+        assertEquals("DIRT", weapons.getString("weapons.leviathan.recipe.ingredients.T"), "changed by the owner");
+        config = YamlConfiguration.loadConfiguration(file("config.yml").toFile());
+        assertEquals(4, config.getInt("version"));
+        assertEquals(3, config.getInt("ownership.close"), "changed by the owner");
+        assertFalse(config.getBoolean("ownership.enabled"), "changed by the owner");
+        assertTrue(config.getStringList("announcements.types").contains("SPEAR"));
+        run("ak reload");
+        assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
+        assertFalse(Files.exists(file("config-old-2.yml")), "only once");
+    }
+
+    /** Before Minecraft 1.21.11 there is no item for them. */
+    @Test
+    void serversWithoutSpearsDoNotShowThem() throws IOException {
+        assertTrue(Files.readString(file("weapons.yml")).contains("NETHERITE_SPEAR"));
+        assertFalse(WeaponType.SPEAR.isAvailable());
+        assertEquals(List.of(), severe);
+        player.setOp(true);
+        assertTrue(run("ak give " + player.getName() + " skypiercer").contains("Unknown weapon"));
+        assertFalse(run("ak list").contains("Skypiercer"));
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource(delimiter = '|', value = {
+        "13,5,3,2 | 0,18,27,36", // Every type in its own row.
+        "13,5,3,2,3 | 0,18,27,31,36", // Six rows are too many, so both kinds of axes share one.
+        "9,9,9,9,9 | 0,9,18,27,36",
+        "9,9,9,9,8,1 | 0,9,18,27,36,44", // Nothing fits together, so there are no gaps.
+        "2,2,2,2,2,2 | 0,3,9,18,27,36",
+        "6 | 0"})
+    void menuRowsKeepTypesTogether(String sizes, String starts) {
+        assertEquals(numbers(starts), io.github.azenenen.akashic.gui.MenuRows.starts(numbers(sizes)));
+    }
+
+    private static List<Integer> numbers(String text) {
+        return java.util.Arrays.stream(text.trim().split(",")).map(Integer::valueOf).toList();
     }
 
     @Test

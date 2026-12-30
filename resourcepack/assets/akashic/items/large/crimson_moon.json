@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/crimson_moon"
+  },
+  "oversized_in_gui": true
+}

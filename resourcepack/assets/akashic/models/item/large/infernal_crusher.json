@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "akashic:item/infernal_crusher"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        3,
+        3,
+        3
+      ]
+    }
+  }
+}

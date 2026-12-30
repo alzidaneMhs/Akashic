@@ -28,6 +28,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 /** Replaces what MockBukkit lacks. Tests choose what the player looks at. */
@@ -170,7 +171,15 @@ public final class FakePlatform implements Platform {
         return SAVED.get(ByteBuffer.wrap(data).getInt()).clone();
     }
 
+    /** The items of MockBukkit have no models, so the tests find them here. */
+    static final NamespacedKey MODEL = new NamespacedKey("test", "model");
+
     @Override
     public void itemModel(ItemMeta meta, NamespacedKey model) {
+        meta.getPersistentDataContainer().set(MODEL, PersistentDataType.STRING, model.toString());
+    }
+
+    @Override
+    public void tooltipStyle(ItemMeta meta, NamespacedKey style) {
     }
 }

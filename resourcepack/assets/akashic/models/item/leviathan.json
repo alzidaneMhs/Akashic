@@ -1,5 +1,5 @@
 {
-  "parent": "akashic:item/held_trident",
+  "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "akashic:item/leviathan"
   }

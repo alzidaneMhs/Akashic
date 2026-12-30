@@ -3,7 +3,7 @@ version: '${version}'
 main: io.github.azenenen.akashic.AkashicPlugin
 api-version: '1.21'
 description: Mythical weapons with special abilities.
-softdepend: [BurEnchant]
+softdepend: [BurCore, BurEnchant]
 
 commands:
   akashic:

@@ -50,6 +50,44 @@ final class Shapes {
         return result;
     }
 
+    /** A moon that is seen from a direction, which must have length 1. */
+    static List<Vector> crescent(Vector direction, double radius, int points) {
+        Vector side = Effects.sideOf(direction);
+        Vector up = side.clone().crossProduct(direction).normalize();
+        List<Vector> result = new ArrayList<>(points);
+        for (int i = 0; i < points; i++) {
+            // Two circles that meet in the tips. The smaller one is what the moon lacks.
+            boolean outer = i * 5 < points * 3;
+            double share = outer ? i * 5.0 / (points * 3) : (i * 5.0 - points * 3) / (points * 2);
+            double tip = Math.toRadians(outer ? 51 : 77);
+            double angle = outer ? tip + share * 2 * (Math.PI - tip) : -tip - share * 2 * (Math.PI - tip);
+            double size = outer ? 1 : 0.8;
+            result.add(side.clone().multiply((Math.cos(angle) * size + (outer ? 0 : 0.45)) * radius)
+                    .add(up.clone().multiply(Math.sin(angle) * size * radius)));
+        }
+        return result;
+    }
+
+    /**
+     * Two wings on both sides of a direction, from the body to the tips.
+     *
+     * @param beat from -1, where the tips are down, to 1, where they are up
+     */
+    static List<Vector> wings(Vector direction, double span, double beat, int points) {
+        Vector side = Effects.sideOf(direction);
+        Vector up = side.clone().crossProduct(direction).normalize();
+        List<Vector> result = new ArrayList<>(points);
+        for (int i = 0; i < points; i++) {
+            double out = (double) (i / 2) / Math.max(1, (points - 1) / 2);
+            int feather = i / 2 % 4;
+            double back = span * 0.45 * out * out + feather * 0.3 * (1 - out * 0.6);
+            double high = Math.sin(out * 2) * 0.35 + beat * out * out * span * 0.45;
+            result.add(side.clone().multiply((i % 2 == 0 ? 1 : -1) * (0.25 + out * span))
+                    .add(up.clone().multiply(high)).add(direction.clone().multiply(-back)));
+        }
+        return result;
+    }
+
     /** Arms that wind from the outside to the middle. The outer end is {@code height} higher. */
     static List<Vector> whirlpool(double radius, double height, int arms, int points, double turn) {
         List<Vector> result = new ArrayList<>(points);

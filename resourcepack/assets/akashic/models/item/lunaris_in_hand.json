@@ -1,0 +1,6 @@
+{
+  "parent": "akashic:item/held_spear",
+  "textures": {
+    "layer0": "akashic:item/lunaris_in_hand"
+  }
+}

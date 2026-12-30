@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/wildheart_longbow"
+  },
+  "oversized_in_gui": true
+}

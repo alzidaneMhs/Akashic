@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "akashic:item/phoenix_lance"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        3,
+        3,
+        3
+      ]
+    }
+  }
+}

@@ -20,7 +20,10 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 
-/** Reads {@code weapons.yml}. A mistake drops only the affected part and is reported. */
+/**
+ * Reads {@code weapons.yml}. A mistake drops only the affected part and is reported. Weapons this Minecraft version
+ * has no item for are left out, which is no mistake.
+ */
 public final class CatalogLoader {
 
     private static final Pattern KEY = Pattern.compile("[a-z0-9_]+");
@@ -68,7 +71,7 @@ public final class CatalogLoader {
         Rarity rarity = constant(Rarity.class, entry.getString("rarity"), path + ".rarity");
         ConfigurationSection ability = entry.getConfigurationSection("ability");
         String abilityId = ability == null ? null : ability.getString("id");
-        if (type == null || rarity == null) {
+        if (type == null || rarity == null || !type.isAvailable()) {
             return null;
         }
         if (abilityId == null || abilities.get(abilityId) != type) {

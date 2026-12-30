@@ -110,6 +110,7 @@ public final class Effects {
             case GREAT_AXE -> cut(weapon, origin, forward, mirrored ? 100 : 80, 3, 75, 4);
             case AXE -> cut(weapon, origin, forward, mirrored ? 130 : 50, 2.5, 70, 3);
             case TRIDENT -> stab(weapon, origin, forward);
+            case SPEAR -> thrust(weapon, origin, forward);
             default -> cut(weapon, origin, forward, mirrored ? 155 : 25, 2.5, 70, 2);
         }
     }
@@ -143,6 +144,28 @@ public final class Effects {
                         Shapes.ring(forward, 0.35 * (1 - way / 4.5), 3, way * 2), 1.1, 3);
             }
         });
+    }
+
+    /** One long line that gets thinner, with a ring around it. A spear reaches further than anything else. */
+    private void thrust(Weapon weapon, Location origin, Vector forward) {
+        animate(1, 4, step -> {
+            Location start = origin.clone().add(forward.clone().multiply(0.9 + step));
+            visuals.draw(weapon, start, Shapes.line(new Vector(), forward, 0.14), 1.6 - step * 0.25, 4);
+            visuals.draw(weapon, start.clone().add(forward.clone().multiply(0.5)),
+                    Shapes.ring(forward, 0.55 - step * 0.12, 9, step * 0.5), 0.9, 0);
+        });
+    }
+
+    /** Wind that shoots along a line, in rings that get wider. */
+    void gust(Weapon weapon, Location from, Vector way, double length) {
+        int steps = (int) Math.ceil(length / 1.5);
+        if (steps > 0) {
+            animate(1, steps, step -> {
+                Location here = from.clone().add(way.clone().multiply(step * 1.5));
+                visuals.draw(weapon, here, Shapes.line(new Vector(), way.clone().multiply(1.5), 0.2), 1.3, 5);
+                visuals.draw(weapon, here.clone().add(way), Shapes.ring(way, 0.35 + step * 0.12, 12, step * 0.4), 1.1, 6);
+            });
+        }
     }
 
     /** The way of a blade that goes once around, thinner towards the middle. */

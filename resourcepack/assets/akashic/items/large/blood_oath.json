@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "akashic:item/large/blood_oath"
+  },
+  "oversized_in_gui": true
+}

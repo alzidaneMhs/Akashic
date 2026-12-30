@@ -15,22 +15,36 @@ then parts 1 and 2 on another.
    turn it on in Options > Resource Packs.
 3. Start the server. 1.21.x servers need Java 21, 26.x servers need Java 25.
 
-The log must contain `Loaded 36 weapons.` and `Connected to BurEnchant.`, without errors from either plugin.
+The log must contain `Loaded 39 weapons.` (36 before Minecraft 1.21.11, which has no spears) and `Connected to BurEnchant.`, without errors from either plugin.
 
 ## 2. Looks
 
 Make yourself an operator (`op <name>` in the console), then check:
 
-- [ ] `/ak` opens a menu with 36 weapons. The tabs at the bottom show one category each. Every weapon has its
+- [ ] `/ak` opens a menu with all weapons. The tabs at the bottom show one category each. Every weapon has its
       own picture, not a plain netherite item and not a purple and black square.
 - [ ] A left click on a weapon in `/ak` shows its recipe. A right click takes a copy (operators only).
-- [ ] In creative mode, `/ak give <name> all` gives 36 weapons. In survival mode it gives only 9: one
+- [ ] In creative mode, `/ak give <name> all` gives all weapons. In survival mode it gives only 9: one
       close weapon, one bow, the trident and the pickaxes.
-- [ ] The pictures of all 36 weapons are animated, also of bows while they are being drawn.
+- [ ] The pictures of all weapons are animated, also of bows while they are being drawn.
 - [ ] Bows change while being drawn and sit naturally in the hand.
-- [ ] Scythes, axes and the trident are larger than swords, and the hand holds them at the handle. Eclipse
-      Twinblade is held in the middle. Look at yourself with F5, and also at the left hand.
+- [ ] Axes are larger than swords, and the hand holds them at the handle. Look at yourself with F5, and also at the
+      left hand.
+- [ ] Leviathan is longer than you are tall, and the hand holds it in the middle. In your own view you see all three
+      points. While you hold the right mouse button to throw it, it points forward above your shoulder.
+- [ ] Scythes are taller than you and held upright, with the blade above your head. Eclipse Twinblade is held in
+      the middle, with one blade in front of you and one behind. Neither goes through your body, and in your own
+      view the blade does not cover the crosshair.
+- [ ] Spears are held like ordinary ones, with the tip forward. In the inventory they have another picture than in the
+      hand: a larger head and a shorter shaft.
 - [ ] Rename a weapon in an anvil. Its picture and ability still work.
+- [ ] `/ak` has a golden frame with a gem at the top. All slots, buttons and items sit exactly in their places, also
+      after changing the GUI scale in the video settings.
+- [ ] Weapons nobody owns have a violet light, your own a golden one, and those of others a red one with a lock.
+- [ ] The buttons are animated, and the one of the open page is golden.
+- [ ] Left-click a weapon: its recipe shows it three times as large in a golden ring (Minecraft 1.21.2 or later).
+- [ ] Tooltips in the menu have a golden frame, long ones as well as short ones.
+- [ ] Without the resource pack the menu is an ordinary chest with a readable title.
 
 ## 3. Weapons
 
@@ -56,8 +70,9 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 - [ ] Paradox: a clock appears under you and enemies cannot move for two seconds. Blades hang around them and
       strike one after another. Health you lost in between comes back.
 - [ ] Paradox: a circle around the enemy fills up with every hit, and the third one hurts much more
-- [ ] Fight a friend in netherite armor with Protection IV. Echo Saber, Void Reaver, Blood Oath, Seraphim and
-      Paradox should all have a fair chance. If one is too strong, lower its values in `weapons.yml`.
+- [ ] Fight a friend in netherite armor with Protection IV. Echo Saber, Void Reaver, Blood Oath, Seraphim,
+      Paradox and the three spears should all have a fair chance. If one is too strong, lower its values in
+      `weapons.yml`.
 
 **Scythes: right-click**
 
@@ -77,6 +92,19 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 - [ ] Right-clicking a log uses the ability and does not strip the log
 - [ ] Breaking one log fells the whole tree. Try oak, a large jungle tree and one in the Nether.
 - [ ] Sneaking breaks one log only, and a log house stays standing
+
+**Spears: sneak and right-click** (Minecraft 1.21.11 or later)
+
+- [ ] Skypiercer: you fly up about eight blocks, then dive where you look. Enemies around the place are flung away,
+      and you take no fall damage. Under a low roof you get a message instead.
+- [ ] Phoenix Lance: you rush forward with burning wings and stop at walls. The flames behind you hurt for three
+      seconds and burn no blocks.
+- [ ] Lunaris: a moon appears, five spears fall one after another in a line, then a giant one
+- [ ] Left click stabs and holding the right mouse button charges, both like an ordinary netherite spear
+- [ ] Skypiercer: put two zombies in a row and stab the first one. The wind also hurts the one behind it.
+- [ ] Phoenix Lance: a stab while sprinting hurts more than one while standing
+- [ ] Lunaris: a stab leaves a small moon above an enemy. The next one hurts much more, most of all in good armor.
+- [ ] A charge with each spear also causes these effects, but not faster than stabs would
 
 **Trident**
 

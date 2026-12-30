@@ -36,8 +36,9 @@ public final class PaperPlatform implements Platform {
     private static final NamespacedKey MINING_SPEED = new NamespacedKey(Weapon.NAMESPACE, "mining_speed");
     /** The game counts the way to the nearest log up to this number. */
     private static final int LOOSE_LEAF = 7;
-    /** Exists since 1.21.2; the plugin is compiled against 1.21. */
-    private static final MethodHandle SET_ITEM_MODEL = findSetItemModel();
+    /** These exist since 1.21.2; the plugin is compiled against 1.21. */
+    private static final MethodHandle SET_ITEM_MODEL = findSetter("setItemModel");
+    private static final MethodHandle SET_TOOLTIP_STYLE = findSetter("setTooltipStyle");
 
     /** The names of attributes lost their prefix in 1.21.2, {@code generic.} for example. */
     public static Attribute attribute(String name, String oldPrefix) {
@@ -45,9 +46,9 @@ public final class PaperPlatform implements Platform {
         return attribute != null ? attribute : Registry.ATTRIBUTE.get(NamespacedKey.minecraft(oldPrefix + name));
     }
 
-    private static MethodHandle findSetItemModel() {
+    private static MethodHandle findSetter(String name) {
         try {
-            return MethodHandles.publicLookup().findVirtual(ItemMeta.class, "setItemModel",
+            return MethodHandles.publicLookup().findVirtual(ItemMeta.class, name,
                     MethodType.methodType(void.class, NamespacedKey.class));
         } catch (NoSuchMethodException | IllegalAccessException exception) {
             return null;
@@ -196,13 +197,22 @@ public final class PaperPlatform implements Platform {
 
     @Override
     public void itemModel(ItemMeta meta, NamespacedKey model) {
-        if (SET_ITEM_MODEL == null) {
+        set(SET_ITEM_MODEL, meta, model);
+    }
+
+    @Override
+    public void tooltipStyle(ItemMeta meta, NamespacedKey style) {
+        set(SET_TOOLTIP_STYLE, meta, style);
+    }
+
+    private static void set(MethodHandle setter, ItemMeta meta, NamespacedKey value) {
+        if (setter == null) {
             return;
         }
         try {
-            SET_ITEM_MODEL.invoke(meta, model);
+            setter.invoke(meta, value);
         } catch (Throwable error) {
-            throw new IllegalStateException("Could not set the item model", error);
+            throw new IllegalStateException("Could not change how an item looks", error);
         }
     }
 }
