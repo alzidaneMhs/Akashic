@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_axe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 7401
+      },
+      "model": "akashic:item/worldsplitter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7402
+      },
+      "model": "akashic:item/wyrmcleaver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7403
+      },
+      "model": "akashic:item/ragnarok"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7404
+      },
+      "model": "akashic:item/elderwood"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7405
+      },
+      "model": "akashic:item/bloodhowl"
+    }
+  ]
+}

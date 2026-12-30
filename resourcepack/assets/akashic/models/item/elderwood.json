@@ -1,0 +1,6 @@
+{
+  "parent": "akashic:item/held_axe",
+  "textures": {
+    "layer0": "akashic:item/elderwood"
+  }
+}

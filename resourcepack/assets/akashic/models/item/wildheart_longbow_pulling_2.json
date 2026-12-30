@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "akashic:item/wildheart_longbow_pulling_2"
+  }
+}

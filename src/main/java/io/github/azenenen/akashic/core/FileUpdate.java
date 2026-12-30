@@ -1,0 +1,226 @@
+package io.github.azenenen.akashic.core;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/**
+ * Brings files of an older version up to date. The previous file always stays in the folder, with
+ * {@code -old} in its name.
+ */
+final class FileUpdate {
+
+    private static final int CONFIG_VERSION = 3;
+    /**
+     * Version 2 changed almost every number, versions 3 and 4 the recipes, version 4 also the rarity. Version 5
+     * added types of weapons and remade two abilities, version 6 added a sword and remade three.
+     */
+    private static final int WEAPONS_VERSION = 6;
+    private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
+    private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");
+    private static final List<String> ADDED_IN_VERSION_6 = List.of("paradox");
+    private static final List<String> REMADE_IN_VERSION_6 = List.of("blood_oath", "void_reaver", "seraphim");
+    /** The first version protected these, which nobody has to have wanted. */
+    private static final List<String> FIRST_PROTECTED =
+            List.of("VILLAGER", "WANDERING_TRADER", "IRON_GOLEM", "SNOW_GOLEM", "ALLAY");
+    private static final String ANNOUNCED = "announcements.types";
+    private static final String PROTECTED = "abilities.protected-entities";
+
+    private FileUpdate() {
+    }
+
+    static void run(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
+        updateConfig(plugin);
+        updateWeapons(plugin);
+        updateMessages(plugin);
+    }
+
+    /** Keeps every value and adds what is new, with its comments. */
+    private static void updateConfig(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
+        File file = new File(plugin.getDataFolder(), "config.yml");
+        YamlConfiguration old = outdated(file, CONFIG_VERSION);
+        if (old == null) {
+            return;
+        }
+        YamlConfiguration updated = included(plugin, "config.yml");
+        // Mobs that were removed from this list must not come back.
+        updated.set("crowd-control-resistance", null);
+        for (String key : old.getKeys(true)) {
+            if (!(old.get(key) instanceof ConfigurationSection) && !key.startsWith("carry-limit")) {
+                updated.set(key, old.get(key));
+            }
+        }
+        // Weapons belong to somebody now, instead of only being limited while they are carried.
+        updated.set("ownership.enabled", old.getBoolean("carry-limit.enabled", true));
+        updated.set("ownership.close", old.getInt("carry-limit.mythical", 1));
+        updated.set("ownership.range", old.getInt("carry-limit.mythical", 1));
+        if (old.getStringList(ANNOUNCED).equals(List.of("SWORD", "BOW"))) {
+            updated.set(ANNOUNCED, included(plugin, "config.yml").getStringList(ANNOUNCED));
+        }
+        if (old.getStringList(PROTECTED).equals(FIRST_PROTECTED)) {
+            updated.set(PROTECTED, List.of());
+        }
+        updated.set("version", CONFIG_VERSION);
+        Path backup = backUp(file);
+        updated.save(file);
+        plugin.getLogger().info("Updated config.yml. The previous file is " + backup.getFileName() + ".");
+    }
+
+    private static void updateWeapons(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
+        File file = new File(plugin.getDataFolder(), "weapons.yml");
+        YamlConfiguration old = outdated(file, WEAPONS_VERSION);
+        if (old == null) {
+            return;
+        }
+        Path backup = backUp(file);
+        int version = old.getInt("version", 1);
+        if (version < 2) {
+            plugin.saveResource("weapons.yml", true);
+            plugin.getLogger().warning("weapons.yml was replaced by the one of this version. If you had changed "
+                    + "something, copy it from " + backup.getFileName() + ".");
+            return;
+        }
+        YamlConfiguration included = included(plugin, "weapons.yml");
+        if (version < 4) {
+            updateRecipes(old, included);
+            updateRarity(old, included);
+            plugin.getLogger().warning("The recipes in weapons.yml were replaced by the ones of this version, and "
+                    + "all included weapons are mythical now. If you had changed a recipe, copy it from "
+                    + backup.getFileName() + ".");
+        }
+        List<String> remade = new ArrayList<>();
+        if (version < 5) {
+            add(old, included, key -> TYPES_OF_VERSION_5.contains(included.getString("weapons." + key + ".type")));
+            remake(old, included, REMADE_IN_VERSION_5, List.of("description", "ability", "sounds", "particles"));
+            remade.addAll(REMADE_IN_VERSION_5);
+        }
+        add(old, included, ADDED_IN_VERSION_6::contains);
+        remake(old, included, REMADE_IN_VERSION_6, List.of("description", "attack", "ability", "sounds", "particles"));
+        remade.addAll(REMADE_IN_VERSION_6);
+        old.options().setHeader(included.options().getHeader());
+        old.set("version", WEAPONS_VERSION);
+        old.save(file);
+        plugin.getLogger().warning("weapons.yml has the new weapons now, and the abilities of "
+                + String.join(", ", remade) + " were remade. The previous file is " + backup.getFileName() + ".");
+    }
+
+    private static void add(YamlConfiguration weapons, YamlConfiguration included, Predicate<String> isNew) {
+        for (String key : included.getConfigurationSection("weapons").getKeys(false)) {
+            String path = "weapons." + key;
+            if (isNew.test(key) && !weapons.contains(path)) {
+                weapons.set(path, included.get(path));
+            }
+        }
+    }
+
+    /** Replaces only the parts that belong together. Damage, name and recipe stay as the server has them. */
+    private static void remake(YamlConfiguration weapons, YamlConfiguration included, List<String> keys,
+                               List<String> parts) {
+        for (String key : keys) {
+            String path = "weapons." + key;
+            if (weapons.isConfigurationSection(path)) {
+                for (String part : parts) {
+                    weapons.set(path + "." + part, included.get(path + "." + part));
+                }
+            }
+        }
+    }
+
+    /** Weapons that are not included or have no recipe stay as they are. */
+    private static void updateRecipes(YamlConfiguration weapons, YamlConfiguration included) {
+        for (String key : included.getConfigurationSection("weapons").getKeys(false)) {
+            String path = "weapons." + key + ".recipe";
+            ConfigurationSection recipe = included.getConfigurationSection(path);
+            if (recipe != null && weapons.isConfigurationSection(path)) {
+                weapons.set(path + ".shape", recipe.getStringList("shape"));
+                // Without this, unused ingredients of the previous recipe would stay.
+                weapons.set(path + ".ingredients", null);
+                weapons.createSection(path + ".ingredients",
+                        recipe.getConfigurationSection("ingredients").getValues(false));
+            }
+        }
+    }
+
+    /** Legendary swords did 9 damage, one less than the weakest mythical one. */
+    private static void updateRarity(YamlConfiguration weapons, YamlConfiguration included) {
+        for (String key : included.getConfigurationSection("weapons").getKeys(false)) {
+            String path = "weapons." + key;
+            if ("LEGENDARY".equalsIgnoreCase(weapons.getString(path + ".rarity"))) {
+                weapons.set(path + ".rarity", included.getString(path + ".rarity"));
+                if (weapons.getDouble(path + ".attack-damage") == 9) {
+                    weapons.set(path + ".attack-damage", included.get(path + ".attack-damage"));
+                }
+            }
+        }
+    }
+
+    /** Adds what is new. Texts that are there already stay, whoever wrote them. */
+    private static void updateMessages(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
+        File file = new File(plugin.getDataFolder(), "messages.yml");
+        if (!file.exists()) {
+            return;
+        }
+        YamlConfiguration texts = load(file);
+        YamlConfiguration included = included(plugin, "messages.yml");
+        boolean changed = texts.contains("limit");
+        // The carry limit became the ownership of weapons.
+        texts.set("limit", null);
+        for (String key : included.getKeys(true)) {
+            if (!texts.contains(key) && !included.isConfigurationSection(key)) {
+                texts.set(key, included.get(key));
+                changed = true;
+            }
+        }
+        if (changed) {
+            Path backup = backUp(file);
+            texts.save(file);
+            plugin.getLogger().info("Updated messages.yml. The previous file is " + backup.getFileName() + ".");
+        }
+    }
+
+    private static YamlConfiguration included(JavaPlugin plugin, String name) throws IOException {
+        try (InputStream included = plugin.getResource(name)) {
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(included, StandardCharsets.UTF_8));
+        }
+    }
+
+    private static YamlConfiguration outdated(File file, int version) throws IOException, InvalidConfigurationException {
+        if (!file.exists()) {
+            return null;
+        }
+        YamlConfiguration yaml = load(file);
+        return yaml.getInt("version", 1) < version ? yaml : null;
+    }
+
+    private static YamlConfiguration load(File file) throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.options().width(1000); // Long texts stay on one line when the file is saved.
+        try {
+            yaml.load(file);
+        } catch (InvalidConfigurationException exception) {
+            throw new InvalidConfigurationException(file.getName() + ": " + exception.getMessage(), exception);
+        }
+        return yaml;
+    }
+
+    private static Path backUp(File file) throws IOException {
+        String name = file.getName().replace(".yml", "-old");
+        Path backup = file.toPath().resolveSibling(name + ".yml");
+        for (int number = 2; Files.exists(backup); number++) {
+            backup = file.toPath().resolveSibling(name + "-" + number + ".yml");
+        }
+        return Files.copy(file.toPath(), backup);
+    }
+}

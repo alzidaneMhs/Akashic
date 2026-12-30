@@ -1,0 +1,6 @@
+{
+  "parent": "akashic:item/held_scythe",
+  "textures": {
+    "layer0": "akashic:item/soulreaper"
+  }
+}

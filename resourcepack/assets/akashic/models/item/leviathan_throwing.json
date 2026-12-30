@@ -1,0 +1,6 @@
+{
+  "parent": "akashic:item/thrown_trident",
+  "textures": {
+    "layer0": "akashic:item/leviathan"
+  }
+}

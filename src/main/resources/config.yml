@@ -1,0 +1,103 @@
+# Akashic configuration. Weapons are in weapons.yml, texts in messages.yml.
+# Apply changes with /ak reload. If a file cannot be read, nothing changes.
+
+# Do not change this. It tells the plugin which version the file is from.
+version: 3
+
+abilities:
+  # Worlds in which abilities do nothing.
+  disabled-worlds: []
+  # Let players in creative mode use abilities.
+  allow-in-creative: true
+  # Mobs that abilities never hurt, for example [VILLAGER, IRON_GOLEM]. Protection
+  # plugins, the PvP setting of a world and teams without friendly fire are always
+  # respected.
+  protected-entities: []
+  # Abilities do not hurt your own tamed animals.
+  protect-own-pets: true
+  # Highest number of targets of one area hit.
+  max-targets: 12
+
+# How much a mob resists being pulled, rooted and slowed: 0 is not at all, 1 is
+# completely. Mobs with the scoreboard tag "akashic.boss" always resist completely.
+crowd-control-resistance:
+  ENDER_DRAGON: 1.0
+  WITHER: 1.0
+  WARDEN: 0.7
+  ELDER_GUARDIAN: 0.7
+  RAVAGER: 0.4
+
+particles:
+  # Lower this to send fewer particles, from 0.0 to 1.0.
+  density: 1.0
+  # Above this number of particle effects in one tick (a twentieth of a second),
+  # all abilities together only show every fourth. Keeps big fights smooth.
+  max-per-tick: 2500
+  # Ice spikes, thorns, falling swords and black holes. They are display entities:
+  # they do not change the world and disappear by themselves.
+  displays: true
+
+crafting:
+  # Recipes are in weapons.yml.
+  enabled: true
+
+# A message to everybody when a player crafts a weapon.
+announcements:
+  enabled: true
+  types: [SWORD, SCYTHE, GREAT_AXE, AXE, BOW, TRIDENT]
+  # Everybody hears this. Empty: no sound.
+  sound: "minecraft:ui.toast.challenge_complete"
+
+# Players get the title of the weapon they held last, as long as they carry it.
+# The titles are in weapons.yml.
+titles:
+  enabled: true
+  # In front of chat messages.
+  chat: true
+  # Above the head and in the player list. Uses scoreboard teams, so players who
+  # are in a team of another plugin do not get it there.
+  above-head: true
+
+# Close weapons (swords, scythes, great axes and axes) and range weapons (bows) exist
+# only once on the whole server. Whoever crafts one owns it: nobody else can craft
+# it, pick it up, take it out of a chest or use it. Tridents and pickaxes are not
+# limited. /ak owners shows who owns what, /ak release frees a weapon.
+# Players in creative mode or with the permission akashic.bypass.limit may carry
+# everything.
+ownership:
+  enabled: true
+  # How many weapons of each category one player can own.
+  close: 1
+  range: 1
+  # Owners do not lose their weapons when they die.
+  keep-on-death: true
+  # With /ak recall owners get back a weapon that was lost or is in a chest. Seconds
+  # until they can do that again.
+  recall-cooldown: 60
+
+# Breaking one log of a tree with a great axe or an axe brings down the whole tree.
+# Only trees with natural leaves count, so houses are safe. Sneaking breaks a single
+# log as usual.
+tree-felling:
+  enabled: true
+  max-logs: 160
+  # Also remove the leaves that are left without a log. They drop saplings as usual.
+  leaves: true
+
+# Only used while the plugin BurEnchant is installed.
+burenchant:
+  # The BurEnchant triggers that do not react to damage, shots and broken blocks
+  # caused by an ability. Without this one ability could set off an enchantment
+  # once for every enemy it hits.
+  ignore-abilities: [player_attack, critical_hit, projectile_launch, block_break]
+  # Let the pickaxe bonus drops also roll for blocks that an enchantment broke,
+  # such as Vein Miner.
+  bonus-drops-from-enchantments: false
+
+resource-pack:
+  # Direct download link of Akashic-ResourcePack.zip (this folder has a copy).
+  # Players are asked to load it when they join. Empty: nothing is sent.
+  url: ""
+  # SHA-1 of the file behind the link. Empty: that of the included pack.
+  sha1: ""
+  required: false

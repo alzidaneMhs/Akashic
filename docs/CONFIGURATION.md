@@ -1,0 +1,96 @@
+# Configuration, commands and permissions
+
+The files are in `plugins/Akashic/`. Apply changes with `/ak reload`; if a file cannot be read, nothing
+changes. A mistake in one weapon turns off only that weapon, and the server log says where it is.
+
+| File | Content |
+|---|---|
+| `config.yml` | Worlds, protected mobs, crowd control, particles, announcements, titles, ownership, tree felling, crafting, BurEnchant, resource pack |
+| `weapons.yml` | All weapons with their abilities, sounds, particles and recipes |
+| `messages.yml` | All texts, in MiniMessage format |
+| `owners.yml` | Who owns which weapon. Written by the plugin, do not edit it while the server runs |
+| `Akashic-ResourcePack.zip` | Copy of the resource pack |
+
+Every setting is explained by a comment in its file. The abilities are fixed, but any weapon of the
+matching type can use any of them, so a new weapon can be added by copying an existing entry. It needs
+its own model and texture in the resource pack.
+
+A boss from another plugin that must not be pulled, rooted or slowed needs the tag `akashic.boss`:
+`/tag <entity> add akashic.boss`.
+
+## Ownership
+
+| Category | Weapons | Exists once | Limit per player |
+|---|---|---|---|
+| Close weapons | swords, scythes, great axes, axes | yes | 1 (`close`) |
+| Range weapons | bows | yes | 1 (`range`) |
+| Trident | Leviathan | no | none |
+| Pickaxes | pickaxes | no | none |
+
+Whoever crafts a close or range weapon first owns it. From then on it is unavailable: nobody else can craft
+it, also not with the crafter block, and nobody else can keep or use it.
+
+- **Killing the owner** brings nothing, because owners keep their weapons when they die (`keep-on-death`).
+- **Chests, item frames, armor stands, the ground:** nobody else can take or pick up the weapon. If somebody gets
+  it anyway, for example from an armor stand, it returns to its owner within a second, or as soon as the owner
+  is online and has a free slot.
+- **Hiding it to craft another** does not work. What counts is what a player owns, not what they carry.
+- **Lost weapons** come back with `/ak recall`. The previous item becomes worthless, wherever it is.
+- **Giving it up:** after `/ak release <weapon> confirm` the item falls apart and everybody can craft it again.
+  Operators can release weapons of others, for example of players who left.
+- Bound weapons do not break. At the last bit of durability they stop wearing out and have to be repaired.
+
+`/ak owners` and the button with the player head in `/ak` show who owns what. The plugin keeps this in
+`owners.yml`. Back that file up together with your worlds. If it is lost, weapons are assigned again when their
+owners carry them.
+
+A weapon without an owner, such as one from an older version or from creative mode, belongs to the first
+player who carries it and has room. If the player may not have it, it falls to the ground and despawns like any
+other item. Players in creative mode or with `akashic.bypass.limit` are left out: they can carry everything,
+and what they carry gets no owner. `enabled: false` turns all of this off.
+
+## Updating from an older version
+
+Files of an older version are updated when the server starts:
+
+- `config.yml` keeps your values and gets the new settings. `carry-limit` is replaced by `ownership`.
+- `weapons.yml` gets the weapons it lacks: Paradox, and before `version: 5` also the scythes, axes and the trident.
+  Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new texts, sounds and
+  particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of these swords, copy
+  them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons
+  become mythical. Everything else stays. A file from before that is replaced.
+- `messages.yml` gets the new texts.
+
+The previous files stay in the folder as `config-old.yml`, `weapons-old.yml` and `messages-old.yml`
+(`-old-2` and so on if those already exist).
+
+**If players already have weapons, tell them before the update.** Every close and range weapon will exist only
+once. If two players have an Echo Saber, it belongs to the one who carries it first after the update. The
+other one falls to the ground and despawns, and so does a second sword of the same player. To avoid that, set
+`ownership.enabled` to `false` in the new `config.yml` before players join.
+
+## Existing weapons
+
+Existing weapons keep the text and damage they were created with, so older ones may still say "LEGENDARY".
+They count as mythical. New ability values apply to them immediately.
+
+## Commands
+
+| Command | Permission | Default |
+|---|---|---|
+| `/ak` or `/ak menu` | `akashic.menu` | everyone |
+| `/ak recipe <weapon>` | `akashic.menu` | everyone |
+| `/ak list` | `akashic.menu` | everyone |
+| `/ak owners` | `akashic.menu` | everyone |
+| `/ak recall` | `akashic.recall` | everyone |
+| `/ak release <weapon>` | `akashic.release` | everyone, for their own weapons |
+| `/ak give <player> <weapon\|all>` | `akashic.give` | operators |
+| `/ak reset <player>` | `akashic.reset` | operators |
+| `/ak reload` | `akashic.reload` | operators |
+
+Other permissions: `akashic.use` (use abilities, everyone), `akashic.bypass.cooldown` (nobody, not even
+operators), `akashic.bypass.limit` (carry and own any number of weapons, nobody),
+`akashic.release.others` (release weapons of others, operators) and `akashic.admin` (everything
+except the bypasses, operators).
+
+In the menu, a left click shows the recipe. Players with `akashic.give` take a copy with a right click.

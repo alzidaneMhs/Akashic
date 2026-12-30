@@ -1,0 +1,321 @@
+package io.github.azenenen.akashic;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Zombie;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffectType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** The abilities of scythes, axes and the trident, and felling trees. */
+class ScytheAndAxeTest extends PluginTestBase {
+
+    @BeforeEach
+    void floor() {
+        for (int x = -12; x <= 12; x++) {
+            for (int z = -6; z <= 24; z++) {
+                player.getWorld().getBlockAt(x, 4, z).setType(Material.STONE);
+            }
+        }
+    }
+
+    private int displays() {
+        return player.getWorld().getEntitiesByClass(Display.class).size();
+    }
+
+    /** Whatever happens in between, nothing stays behind. */
+    @ParameterizedTest
+    @ValueSource(strings = {"soulreaper", "crimson_moon", "duskbringer", "autumns_end", "eclipse_twinblade",
+            "worldsplitter", "wyrmcleaver", "ragnarok", "elderwood", "bloodhowl", "leviathan"})
+    void everyAbilityHurtsShowsSomethingAndCleansUp(String key) {
+        Zombie target = zombie(0.5, 5);
+        platform.lookedAt = target;
+        hold(key);
+        player.setSneaking(key.equals("leviathan"));
+        rightClick();
+        assertFalse(actionBar().isEmpty());
+        int most = 0;
+        for (int tick = 0; tick < 100; tick++) {
+            most = Math.max(most, displays());
+            seconds(0.05);
+        }
+        // The mocked zombie is not moved, so storms and cracks that wander on leave it behind.
+        assertTrue(lost(target) >= 7 && lost(target) <= 24, key + " " + lost(target));
+        assertTrue(platform.particles > 500, key + " " + platform.particles);
+        assertTrue(most > 0 || key.equals("wyrmcleaver"), key);
+        seconds(8);
+        assertEquals(0, displays(), key);
+    }
+
+    /** The owner of the weapon leaves or dies in the middle of it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"crimson_moon", "autumns_end", "eclipse_twinblade", "bloodhowl", "leviathan", "tidecaller"})
+    void abilitiesOfDeadPlayersEnd(String key) {
+        platform.lookedAt = zombie(0.5, 12);
+        hold(key);
+        player.setSneaking(key.equals("leviathan"));
+        rightClick();
+        seconds(0.3);
+        player.setHealth(0);
+        seconds(8);
+        assertEquals(0, displays(), key);
+    }
+
+    @Test
+    void soulHarvestHealsAndExecutes() {
+        Zombie strong = zombie(3, 0.5);
+        Zombie weak = zombie(-3, 0.5);
+        weak.setHealth(60);
+        player.setHealth(5);
+        hold("soulreaper");
+        rightClick();
+        seconds(2);
+        assertEquals(10, lost(strong));
+        assertEquals(140 + 16, lost(weak));
+        assertEquals(5 + 4, player.getHealth(), 1e-9);
+    }
+
+    @Test
+    void bloodMoonCutsOnBothWays() {
+        Zombie target = zombie(0.5, 6);
+        player.setHealth(5);
+        hold("crimson_moon");
+        rightClick();
+        seconds(0.4);
+        assertEquals(8, lost(target));
+        seconds(3);
+        assertEquals(16, lost(target));
+        assertEquals(8, player.getHealth(), 1e-9);
+    }
+
+    @Test
+    void duskStepMovesThePlayerAndCutsLater() {
+        Zombie passed = zombie(0.5, 5);
+        Zombie beyond = zombie(0.5, 14);
+        hold("duskbringer");
+        rightClick();
+        assertEquals(9.5, player.getLocation().getZ(), 1e-6);
+        assertEquals(0, lost(passed));
+        seconds(0.6);
+        assertEquals(15, lost(passed));
+        assertTrue(passed.hasPotionEffect(PotionEffectType.DARKNESS));
+        assertEquals(0, lost(beyond));
+    }
+
+    @Test
+    void duskStepNeedsRoom() {
+        for (int y = 5; y < 8; y++) {
+            player.getWorld().getBlockAt(0, y, 1).setType(Material.STONE);
+        }
+        hold("duskbringer");
+        rightClick();
+        assertEquals(0.5, player.getLocation().getZ());
+        assertTrue(actionBar().contains("no room"), actionBar());
+    }
+
+    @Test
+    void worldRendStopsAtWalls() {
+        Zombie target = zombie(0.5, 12);
+        for (int y = 5; y < 8; y++) {
+            player.getWorld().getBlockAt(0, y, 4).setType(Material.STONE);
+        }
+        hold("worldsplitter");
+        rightClick();
+        seconds(3);
+        assertEquals(0, lost(target));
+    }
+
+    @Test
+    void bloodHuntJumpsFromOneToTheNext() {
+        List<Zombie> pack = List.of(zombie(0.5, 6), zombie(4, 9), zombie(-2, 12));
+        Zombie far = zombie(0.5, 23);
+        player.setHealth(5);
+        hold("bloodhowl");
+        rightClick();
+        assertTrue(actionBar().toLowerCase().contains("target"), actionBar());
+        platform.lookedAt = pack.getFirst();
+        pause();
+        rightClick();
+        seconds(4);
+        pack.forEach(target -> assertEquals(12, lost(target)));
+        assertEquals(0, lost(far));
+        assertEquals(11, player.getHealth(), 1e-9);
+    }
+
+    /** Clicks within a quarter of a second count as one, by the real clock. */
+    private static void pause() {
+        try {
+            Thread.sleep(260);
+        } catch (InterruptedException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private PlayerInteractEvent click(Action action, Block block) {
+        PlayerInteractEvent event = new PlayerInteractEvent(player, action,
+                player.getInventory().getItemInMainHand(), block, BlockFace.NORTH, EquipmentSlot.HAND);
+        event.callEvent();
+        return event;
+    }
+
+    @Test
+    void theTridentIsOnlyHeldBackWhileSneaking() {
+        platform.lookedAt = zombie(0.5, 6);
+        hold("leviathan");
+        assertEquals(Event.Result.DEFAULT, click(Action.RIGHT_CLICK_AIR, null).useItemInHand());
+        seconds(4);
+        assertEquals(0, lost(platform.lookedAt), "a normal throw");
+        player.setSneaking(true);
+        assertEquals(Event.Result.DENY, click(Action.RIGHT_CLICK_AIR, null).useItemInHand());
+        seconds(4);
+        assertEquals(17, lost(platform.lookedAt));
+    }
+
+    @Test
+    void axesDoNotStripTheLogInFrontOfThem() {
+        Block log = player.getWorld().getBlockAt(0, 5, 2);
+        log.setType(Material.OAK_LOG);
+        hold("elderwood");
+        assertEquals(Event.Result.DENY, click(Action.RIGHT_CLICK_BLOCK, log).useItemInHand());
+    }
+
+    @Test
+    void weaponsHaveTheStrengthAndEnchantmentsOfTheirFile() {
+        ItemStack trident = weapon("leviathan");
+        assertEquals(3, trident.getEnchantmentLevel(Enchantment.LOYALTY));
+        assertEquals(Material.TRIDENT, trident.getType());
+        assertEquals(15, weapon("worldsplitter").getItemMeta().getAttributeModifiers(Attribute.GENERIC_ATTACK_DAMAGE)
+                .iterator().next().getAmount(), 1e-9);
+        assertTrue(weapon("ragnarok").getItemMeta().lore().toString().contains("GREAT AXE"));
+        assertTrue(weapon("bloodhowl").getItemMeta().lore().toString().contains("Fells whole trees"));
+        assertFalse(weapon("soulreaper").getItemMeta().lore().toString().contains("Fells whole trees"));
+    }
+
+    // ------------------------------------------------------------ trees
+
+    /** Six logs with leaves around the top. */
+    private List<Block> tree(int x, int z, boolean natural) {
+        List<Block> logs = new ArrayList<>();
+        for (int y = 5; y < 11; y++) {
+            Block log = player.getWorld().getBlockAt(x, y, z);
+            log.setType(Material.OAK_LOG);
+            logs.add(log);
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int y = 9; y < 12; y++) {
+                    Block leaf = player.getWorld().getBlockAt(x + dx, y, z + dz);
+                    if (leaf.getType().isAir()) {
+                        leaf.setType(Material.OAK_LEAVES);
+                        if (natural) {
+                            platform.leaves.add(leaf);
+                        }
+                    }
+                }
+            }
+        }
+        return logs;
+    }
+
+    private static long left(List<Block> logs) {
+        return logs.stream().filter(log -> !log.getType().isAir()).count();
+    }
+
+    @Test
+    void oneLogBringsDownTheTree() {
+        List<Block> logs = tree(3, 3, true);
+        hold("elderwood");
+        player.breakBlock(logs.getFirst());
+        assertEquals(5, left(logs), "not all at once");
+        seconds(3);
+        assertEquals(0, left(logs));
+        assertEquals(0, platform.leaves.size());
+    }
+
+    @Test
+    void onlyTheLogsAboveAreFelled() {
+        List<Block> logs = tree(3, 3, true);
+        hold("ragnarok");
+        player.breakBlock(logs.get(3));
+        seconds(3);
+        assertEquals(3, left(logs));
+    }
+
+    @Test
+    void housesSneakingAndOtherWeaponsBreakOneLog() {
+        List<Block> house = tree(3, 3, false);
+        hold("elderwood");
+        player.breakBlock(house.getFirst());
+        seconds(3);
+        assertEquals(5, left(house), "leaves that a player placed");
+
+        List<Block> tree = tree(-5, 3, true);
+        player.setSneaking(true);
+        player.breakBlock(tree.get(5));
+        player.setSneaking(false);
+        hold("soulreaper");
+        player.breakBlock(tree.get(4));
+        player.getInventory().setItemInMainHand(new ItemStack(Material.NETHERITE_AXE));
+        player.breakBlock(tree.get(3));
+        seconds(3);
+        assertEquals(3, left(tree));
+    }
+
+    @Test
+    void puttingTheAxeAwayStopsTheTree() {
+        List<Block> logs = tree(3, 3, true);
+        hold("elderwood");
+        player.breakBlock(logs.getFirst());
+        seconds(0.1);
+        player.getInventory().setItemInMainHand(null);
+        seconds(3);
+        assertEquals(3, left(logs), 1);
+    }
+
+    @Test
+    void protectedLogsStay() {
+        List<Block> logs = tree(3, 3, true);
+        server.getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void on(BlockBreakEvent event) {
+                event.setCancelled(event.getBlock().getY() > 7);
+            }
+        }, plugin);
+        hold("elderwood");
+        player.breakBlock(logs.getFirst());
+        seconds(3);
+        assertEquals(3, left(logs));
+    }
+
+    @Test
+    void theLimitOfLogsHolds() throws java.io.IOException {
+        change("config.yml", "max-logs: 160", "max-logs: 3");
+        player.setOp(true);
+        run("ak reload");
+        List<Block> logs = tree(3, 3, true);
+        hold("elderwood");
+        player.breakBlock(logs.get(2));
+        seconds(3);
+        assertEquals(3, left(logs), "the broken one and two others");
+    }
+}

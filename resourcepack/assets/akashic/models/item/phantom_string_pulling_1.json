@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "akashic:item/phantom_string_pulling_1"
+  }
+}

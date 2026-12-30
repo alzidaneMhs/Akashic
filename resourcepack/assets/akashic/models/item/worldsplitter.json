@@ -1,0 +1,6 @@
+{
+  "parent": "akashic:item/held_great_axe",
+  "textures": {
+    "layer0": "akashic:item/worldsplitter"
+  }
+}

@@ -1,0 +1,1464 @@
+# All weapons. Apply changes with /ak reload.
+#
+#   type            SWORD, SCYTHE, GREAT_AXE, AXE, BOW, TRIDENT or PICKAXE. The
+#                   ability must fit the type. Both kinds of axes fell trees.
+#   rarity          LEGENDARY or MYTHICAL
+#   attack-damage   melee damage, not for bows and pickaxes. A netherite sword has 8.
+#   attack-speed    swings per second at full strength, 1.6 if left out
+#   enchantments    what the weapon has from the beginning, for example loyalty: 3
+#   model-data      number of the model on Minecraft 1.21 and 1.21.1
+#   title           what the owner of the weapon is called, see config.yml
+#   colors          one or more, the effects run from the first to the last
+#   attack          what ordinary charged hits, or fully drawn arrows, do in
+#                   addition. Leave out what you do not want. Times are in
+#                   seconds, distances in blocks and damage in half hearts.
+#     chance          in percent, for everything below; 100 if left out
+#     burn, freeze, glow, weakness, darkness, regeneration (yours)
+#     slow, poison, wither: with -level, for example poison-level
+#     knockback, pull: strength of a push away from you or towards you
+#     heal, lifesteal-percent, max-heal: health for you, the first one with every hit
+#     max-absorption: healing at full health becomes golden hearts, up to this total
+#     undead-damage
+#     execute-percent, execute-damage: only below that much health
+#     bleed-damage, bleed-piercing-damage, bleed-hits: every half second
+#     delayed-damage, delay: ignores armor
+#     combo, combo-damage: with every so many hits in a row on the same enemy, ignores
+#                     armor
+#     splash-damage, splash-radius: others beside the target
+#     chain-damage, chain-radius, chain-targets: lightning
+#   ability         Times are in seconds, distances in blocks, and damage in half hearts.
+#                   Piercing damage ignores armor.
+#   sounds          phase "cast": when the ability is used, "impact": when it takes effect
+#   particles       count: in a burst, trail: at every point of a line or ring
+#   recipe          remove it to make a weapon obtainable only with /ak give
+#
+# "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
+
+# Do not change this. It tells the plugin which version the file is from.
+version: 6
+
+weapons:
+  echo_saber:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#c77dff:#f3b8ff>Echo Saber</gradient>"
+    title: "<gradient:#c77dff:#f3b8ff>Voice of Echoes</gradient>"
+    colors: ["#c77dff", "#f3b8ff"]
+    description:
+      - "Three cries fly forward with shadows of the saber."
+      - "They ignore armor. In the end everyone they touched"
+      - "resonates and bursts with sound."
+    model-data: 7001
+    attack-damage: 10
+    attack:
+      text: "Every hit is followed by an echo of itself."
+      delayed-damage: 3
+      delay: 0.4
+    ability:
+      id: echo_strike
+      name: "Echo Strike"
+      cooldown: 14
+      waves: 3
+      wave-delay: 0.35
+      range: 14
+      width: 4.5
+      damage: 4
+      echo-damage: 6
+      echo-delay: 0.3
+      slow: 1.5
+      slow-level: 2
+    sounds:
+      - {id: "minecraft:entity.warden.sonic_boom", volume: 0.7, pitch: 1.6, phase: cast}
+      - {id: "minecraft:block.amethyst_block.resonate", volume: 1.4, pitch: 0.8, phase: cast}
+      - {id: "minecraft:entity.player.attack.sweep", volume: 1, pitch: 0.7, phase: cast}
+      - {id: "minecraft:block.bell.resonate", volume: 1, pitch: 1.6, phase: impact}
+      - {id: "minecraft:block.amethyst_cluster.break", volume: 1.2, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:sonic_boom", count: 1}
+      - {id: "minecraft:end_rod", count: 18, speed: 0.06}
+      - {id: "minecraft:witch", count: 15, speed: 0.1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: MUSIC_DISC_5, A: ECHO_SHARD, B: GOAT_HORN, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  sunbreaker:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#ff9530:#ffe58a>Sunbreaker</gradient>"
+    title: "<gradient:#ff9530:#ffe58a>Sunlord</gradient>"
+    colors: ["#ff5a1f", "#ffb02e", "#fff1a8"]
+    description:
+      - "Releases the heat of the sun around you"
+      - "and sets enemies on fire."
+    model-data: 7002
+    attack-damage: 10
+    attack:
+      text: "Hits set enemies on fire. The flames leap to others."
+      burn: 4
+      splash-damage: 2
+      splash-radius: 2.2
+    ability:
+      id: solar_burst
+      name: "Solar Burst"
+      cooldown: 18
+      radius: 5.5
+      damage: 12
+      burn: 5
+    sounds:
+      - {id: "minecraft:item.firecharge.use", volume: 1, pitch: 0.8, phase: cast}
+      - {id: "minecraft:entity.generic.explode", volume: 0.8, pitch: 1.2, phase: impact}
+      - {id: "minecraft:entity.blaze.shoot", volume: 1, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.ender_dragon.flap", volume: 1, pitch: 0.7, phase: cast}
+    particles:
+      - {id: "minecraft:flame", count: 60, trail: 2, speed: 0.08}
+      - {id: "minecraft:flash", count: 1, color: "#ffc94a"}
+      - {id: "minecraft:lava", count: 12, trail: 0}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: ENCHANTED_GOLDEN_APPLE, A: GILDED_BLACKSTONE, B: TOTEM_OF_UNDYING, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  thornfang:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<#ff8fae>Thornfang"
+    title: "<#ff8fae>Warden of Thorns"
+    colors: ["#4f8a3a", "#ff8fae"]
+    description:
+      - "Thorns grow where you look. They hold"
+      - "enemies and keep hurting them."
+    model-data: 7003
+    attack-damage: 10
+    attack:
+      text: "Hits leave thorns that make enemies bleed."
+      bleed-damage: 1
+      bleed-hits: 3
+      slow: 1.5
+    ability:
+      id: thorn_prison
+      name: "Thorn Prison"
+      cooldown: 16
+      range: 6
+      radius: 3.5
+      root: 2.5
+      duration: 3
+      interval: 0.5
+      damage: 2
+    sounds:
+      - {id: "minecraft:block.rooted_dirt.break", volume: 1, pitch: 0.8, phase: cast}
+      - {id: "minecraft:block.cave_vines.break", volume: 1.2, pitch: 0.7, phase: impact}
+      - {id: "minecraft:entity.evoker_fangs.attack", volume: 0.9, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:crit", count: 25, speed: 0.2}
+      - {id: "minecraft:happy_villager", count: 20}
+      - {id: "minecraft:composter", count: 20}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: WILD_ARMOR_TRIM_SMITHING_TEMPLATE, A: WITHER_ROSE, B: SPORE_BLOSSOM, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  tidecaller:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<#4fd6cb>Tidecaller"
+    title: "<#4fd6cb>Tidelord"
+    colors: ["#1f6fd6", "#4fd6cb", "#e8ffff"]
+    description:
+      - "A wall of water rolls forward and carries"
+      - "everybody along. Where it breaks, the sea"
+      - "throws them into the air."
+    model-data: 7004
+    attack-damage: 10
+    attack:
+      text: "Hits break like waves and wash enemies away."
+      knockback: 0.9
+      slow: 1.5
+      splash-damage: 1.5
+      splash-radius: 2
+    ability:
+      id: tidal_wave
+      name: "Tidal Wave"
+      cooldown: 16
+      range: 14
+      width: 8
+      height: 4
+      damage: 8
+      knockback: 1.1
+      break-damage: 8
+      launch: 0.8
+    sounds:
+      - {id: "minecraft:item.trident.riptide_3", volume: 1.2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.generic.splash", volume: 1, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.player.splash.high_speed", volume: 1.4, pitch: 0.6, phase: impact}
+      - {id: "minecraft:entity.generic.explode", volume: 0.7, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:splash", count: 50, trail: 4}
+      - {id: "minecraft:cloud", count: 14, speed: 0.12, trail: 0}
+      - {id: "minecraft:falling_water", count: 30, trail: 2}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: HEART_OF_THE_SEA, A: NAUTILUS_SHELL, B: SPONGE, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  void_reaver:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#8a4dff:#3d1a78>Void Reaver</gradient>"
+    title: "<gradient:#8a4dff:#3d1a78>Herald of the Void</gradient>"
+    colors: ["#b98aff", "#5a22b8", "#1d0b3a"]
+    description:
+      - "Rifts open all around the place you look at."
+      - "The void holds everybody there, a blade shoots out"
+      - "of every rift, and then it all collapses."
+    model-data: 7005
+    attack-damage: 12
+    attack-speed: 1.2
+    attack:
+      text: "Hits wither, drag enemies closer and cut again out of the void."
+      wither: 3
+      wither-level: 2
+      pull: 0.45
+      delayed-damage: 4
+      delay: 0.3
+    ability:
+      id: void_collapse
+      name: "Void Collapse"
+      cooldown: 18
+      range: 14
+      radius: 5
+      rifts: 8
+      interval: 0.15
+      damage: 2
+      pull: 0.4
+      pull-damage: 1
+      collapse-damage: 10
+      collapse-piercing-damage: 4
+    sounds:
+      - {id: "minecraft:entity.enderman.teleport", volume: 1, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.generic.explode", volume: 0.9, pitch: 0.7, phase: impact}
+      - {id: "minecraft:block.end_portal.spawn", volume: 0.5, pitch: 1.6, phase: cast}
+      - {id: "minecraft:entity.warden.sonic_boom", volume: 0.6, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:portal", count: 60, trail: 5, speed: 0.6}
+      - {id: "minecraft:reverse_portal", count: 50, trail: 3, speed: 0.1}
+      - {id: "minecraft:explosion", count: 2, trail: 0}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: ELYTRA, A: SHULKER_SHELL, B: WITHER_ROSE, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  glacial_edge:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#7fd8ff:#ffffff>Glacial Edge</gradient>"
+    title: "<gradient:#7fd8ff:#ffffff>Frost Sovereign</gradient>"
+    colors: ["#4fb8ff", "#bdeaff", "#ffffff"]
+    description:
+      - "An explosion of frost where you look"
+      - "that slows everyone in it."
+    model-data: 7006
+    attack-damage: 10
+    attack:
+      text: "Hits freeze and slow enemies."
+      slow: 2
+      slow-level: 2
+      freeze: 3
+    ability:
+      id: absolute_zero
+      name: "Absolute Zero"
+      cooldown: 20
+      range: 8
+      radius: 5
+      damage: 11
+      slow: 4
+      slow-level: 3
+    sounds:
+      - {id: "minecraft:block.glass.break", volume: 1, pitch: 0.8, phase: cast}
+      - {id: "minecraft:block.powder_snow.step", volume: 1.5, pitch: 0.7, phase: impact}
+      - {id: "minecraft:entity.player.hurt_freeze", volume: 1, pitch: 0.6, phase: cast}
+      - {id: "minecraft:block.amethyst_cluster.break", volume: 1.2, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:snowflake", count: 60, trail: 2, speed: 0.12}
+      - {id: "minecraft:cloud", count: 20, trail: 1, speed: 0.08}
+      - {id: "minecraft:end_rod", count: 15, speed: 0.08}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: HEART_OF_THE_SEA, A: DIAMOND_BLOCK, B: NAUTILUS_SHELL, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  blood_oath:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#ff3b4e:#7a0f1c>Blood Oath</gradient>"
+    title: "<gradient:#ff3b4e:#7a0f1c>Bloodsworn</gradient>"
+    colors: ["#ff3b4e", "#7a0f1c"]
+    description:
+      - "Give a tenth of your health for golden hearts."
+      - "Your next hit bursts, ignores armor, and drinks"
+      - "the blood of everybody around its target."
+    model-data: 7007
+    attack-damage: 10
+    attack:
+      text: "Hits drink blood. At full health it becomes golden hearts."
+      heal: 0.25
+      lifesteal-percent: 30
+      max-heal: 4
+      max-absorption: 6
+      bleed-piercing-damage: 0.5
+      bleed-hits: 2
+    ability:
+      id: blood_pact
+      name: "Blood Pact"
+      cooldown: 24
+      health-cost-percent: 10
+      min-health: 4
+      absorption: 6
+      absorption-time: 12
+      duration: 8
+      damage: 12
+      piercing-damage: 4
+      heal: 1
+      lifesteal-percent: 50
+      max-heal: 12
+      max-absorption: 10
+      drain-radius: 5
+      drain-damage: 4
+      drain-heal: 1.5
+    sounds:
+      - {id: "minecraft:entity.warden.heartbeat", volume: 1.2, pitch: 1, phase: cast}
+      - {id: "minecraft:entity.player.attack.crit", volume: 1, pitch: 0.8, phase: impact}
+      - {id: "minecraft:entity.wither.shoot", volume: 0.4, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.phantom.bite", volume: 1, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:damage_indicator", count: 8, trail: 0, speed: 0.1}
+      - {id: "minecraft:dust", count: 30, trail: 2, color: "#b3001b", size: 1.3}
+      - {id: "minecraft:crit", count: 15, speed: 0.3}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: RIB_ARMOR_TRIM_SMITHING_TEMPLATE, A: WITHER_SKELETON_SKULL, B: GHAST_TEAR, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  seraphim:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#fff3c4:#ffd25e>Seraphim</gradient>"
+    title: "<gradient:#fff3c4:#ffd25e>Archangel</gradient>"
+    colors: ["#ffd25e", "#fff3c4", "#ffffff"]
+    description:
+      - "Light strikes down where you look and holds"
+      - "everybody. The ground stays holy: it burns your"
+      - "enemies and heals you."
+    model-data: 7008
+    attack-damage: 10
+    attack:
+      text: "Light follows every hit through armor and heals you."
+      undead-damage: 5
+      glow: 4
+      regeneration: 2.5
+      delayed-damage: 1
+      delay: 0.25
+    ability:
+      id: divine_judgment
+      name: "Divine Judgment"
+      cooldown: 20
+      range: 16
+      radius: 4.5
+      delay: 1
+      damage: 15
+      piercing-damage: 6
+      root: 0.75
+      holy-duration: 4
+      holy-interval: 0.5
+      holy-damage: 1
+      holy-heal: 0.25
+    sounds:
+      - {id: "minecraft:block.beacon.activate", volume: 1, pitch: 1.4, phase: cast}
+      - {id: "minecraft:entity.lightning_bolt.thunder", volume: 0.7, pitch: 1.5, phase: impact}
+      - {id: "minecraft:block.beacon.power_select", volume: 1, pitch: 1.2, phase: cast}
+      - {id: "minecraft:block.bell.resonate", volume: 1, pitch: 1.2, phase: impact}
+    particles:
+      - {id: "minecraft:end_rod", count: 50, trail: 1, speed: 0.15}
+      - {id: "minecraft:totem_of_undying", count: 40, trail: 1, speed: 0.3}
+      - {id: "minecraft:flash", count: 1, color: "#fff3b0"}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: ENCHANTED_GOLDEN_APPLE, A: TOTEM_OF_UNDYING, B: GHAST_TEAR, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  verdant_fang:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<#5fd36a>Verdant Fang"
+    title: "<#5fd36a>Keeper of the Grove"
+    colors: ["#2f8f3a", "#8fe87a"]
+    description:
+      - "Roots strike up to five enemies around you"
+      - "and slow them. You regenerate."
+    model-data: 7009
+    attack-damage: 10
+    attack:
+      text: "Hits poison enemies and let you regenerate."
+      poison: 4
+      poison-level: 2
+      regeneration: 2.5
+    ability:
+      id: natures_wrath
+      name: "Nature's Wrath"
+      cooldown: 18
+      radius: 6
+      max-targets: 5
+      damage: 8
+      slow: 2
+      slow-level: 2
+      regeneration: 3
+      regeneration-level: 2
+    sounds:
+      - {id: "minecraft:block.grass.break", volume: 1, pitch: 0.7, phase: cast}
+      - {id: "minecraft:block.azalea_leaves.hit", volume: 1.2, pitch: 0.8, phase: impact}
+      - {id: "minecraft:block.mangrove_roots.break", volume: 1.3, pitch: 0.6, phase: cast}
+      - {id: "minecraft:block.big_dripleaf.tilt_down", volume: 1.2, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:happy_villager", count: 25, trail: 1}
+      - {id: "minecraft:falling_spore_blossom", count: 20, trail: 1}
+      - {id: "minecraft:composter", count: 20, trail: 1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: SNIFFER_EGG, A: SPORE_BLOSSOM, B: TURTLE_SCUTE, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  stormcaller:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#5ab8ff:#b57bff>Stormcaller</gradient>"
+    title: "<gradient:#5ab8ff:#b57bff>Stormborn</gradient>"
+    colors: ["#5ab8ff", "#ffffff", "#b57bff"]
+    description:
+      - "Calls lightning on up to four enemies"
+      - "near the point you look at."
+    model-data: 7010
+    attack-damage: 10
+    attack:
+      text: "Some hits call lightning that jumps to others."
+      chance: 35
+      chain-damage: 4
+      chain-radius: 5
+      chain-targets: 2
+    ability:
+      id: thunderclap
+      name: "Thunderclap"
+      cooldown: 20
+      range: 10
+      radius: 5
+      strikes: 4
+      damage: 11
+    sounds:
+      - {id: "minecraft:entity.lightning_bolt.thunder", volume: 0.8, pitch: 1.2, phase: cast}
+      - {id: "minecraft:entity.lightning_bolt.impact", volume: 1, pitch: 1, phase: impact}
+      - {id: "minecraft:item.trident.thunder", volume: 1, pitch: 1, phase: cast}
+    particles:
+      - {id: "minecraft:electric_spark", count: 50, trail: 2, speed: 0.4}
+      - {id: "minecraft:flash", count: 1, color: "#9fd4ff"}
+      - {id: "minecraft:crit", count: 25, speed: 0.4}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: CREEPER_HEAD, A: BREEZE_ROD, B: PHANTOM_MEMBRANE, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  abyssal_verdict:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#9fb4d8:#2a4a8a>Abyssal Verdict</gradient>"
+    title: "<gradient:#9fb4d8:#2a4a8a>Judge of the Abyss</gradient>"
+    colors: ["#0d1b38", "#2a6a9a", "#9fe0ff"]
+    description:
+      - "Marks the enemy you look at. Your next hit"
+      - "on it sets off the mark."
+    model-data: 7011
+    attack-damage: 12
+    attack-speed: 1.2
+    attack:
+      text: "Hits darken the sight. The weak are executed."
+      darkness: 3
+      weakness: 3
+      execute-percent: 40
+      execute-damage: 5
+    ability:
+      id: execution_mark
+      name: "Execution Mark"
+      cooldown: 18
+      range: 10
+      duration: 5
+      damage: 16
+    sounds:
+      - {id: "minecraft:block.sculk.charge", volume: 1.2, pitch: 0.8, phase: cast}
+      - {id: "minecraft:entity.warden.sonic_boom", volume: 0.7, pitch: 1.3, phase: impact}
+      - {id: "minecraft:block.sculk_shrieker.shriek", volume: 0.7, pitch: 0.8, phase: cast}
+      - {id: "minecraft:item.mace.smash_ground_heavy", volume: 1, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:sculk_soul", count: 20, trail: 1, speed: 0.05}
+      - {id: "minecraft:sonic_boom", count: 1}
+      - {id: "minecraft:reverse_portal", count: 30, trail: 1, speed: 0.1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: WARD_ARMOR_TRIM_SMITHING_TEMPLATE, A: SCULK_CATALYST, B: NAUTILUS_SHELL, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  astral_devourer:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#7b5cff:#ff7bd5>Astral Devourer</gradient>"
+    title: "<gradient:#7b5cff:#ff7bd5>Devourer of Stars</gradient>"
+    colors: ["#7b5cff", "#ff7bd5", "#ffffff"]
+    description:
+      - "Creates a small black hole where you look."
+      - "It slowly pulls enemies in, then explodes."
+    model-data: 7012
+    attack-damage: 10
+    attack:
+      text: "Hits burst like a small star and pull others in."
+      splash-damage: 3
+      splash-radius: 3
+      pull: 0.3
+    ability:
+      id: event_horizon
+      name: "Event Horizon"
+      cooldown: 26
+      range: 10
+      radius: 5
+      duration: 2
+      pull: 0.28
+      pull-damage: 1
+      damage: 17
+    sounds:
+      - {id: "minecraft:block.respawn_anchor.charge", volume: 1, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.generic.explode", volume: 1, pitch: 0.6, phase: impact}
+      - {id: "minecraft:block.end_portal.spawn", volume: 0.6, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.wither.break_block", volume: 0.6, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:portal", count: 60, trail: 4, speed: 0.6}
+      - {id: "minecraft:end_rod", count: 40, trail: 1, speed: 0.15}
+      - {id: "minecraft:explosion_emitter", count: 1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: DRAGON_HEAD, A: DRAGON_BREATH, B: SHULKER_SHELL, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  paradox:
+    enabled: true
+    type: SWORD
+    rarity: MYTHICAL
+    name: "<gradient:#ffd98a:#2fb6a8>Paradox</gradient>"
+    title: "<gradient:#ffd98a:#2fb6a8>Master of Time</gradient>"
+    colors: ["#fff3c4", "#e8b84a", "#2fb6a8"]
+    description:
+      - "Time stops for everybody around you, and blades"
+      - "gather in the air. They strike when it runs again."
+      - "What you lost in between never happened."
+    model-data: 7013
+    attack-damage: 10
+    attack:
+      text: "Every third hit in a row strikes with all three, through armor."
+      combo: 3
+      combo-damage: 9
+    ability:
+      id: time_stop
+      name: "Time Stop"
+      cooldown: 18
+      radius: 6.5
+      duration: 2
+      cuts: 6
+      damage: 2
+      final-damage: 6
+      rewind-max: 8
+    sounds:
+      - {id: "minecraft:block.beacon.deactivate", volume: 1.4, pitch: 1.4, phase: cast}
+      - {id: "minecraft:block.bell.use", volume: 1.4, pitch: 0.5, phase: cast}
+      - {id: "minecraft:block.respawn_anchor.deplete", volume: 1, pitch: 1.6, phase: cast}
+      - {id: "minecraft:block.amethyst_cluster.break", volume: 1.2, pitch: 1.3, phase: impact}
+      - {id: "minecraft:item.trident.return", volume: 1, pitch: 1.7, phase: impact}
+      - {id: "minecraft:block.bell.resonate", volume: 0.8, pitch: 1.9, phase: impact}
+    particles:
+      - {id: "minecraft:end_rod", count: 14, trail: 0, speed: 0.08}
+      - {id: "minecraft:wax_on", count: 22, trail: 1, speed: 0.3}
+      - {id: "minecraft:enchant", count: 30, trail: 1, speed: 0.6}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: RECOVERY_COMPASS, A: SNIFFER_EGG, B: TOTEM_OF_UNDYING, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  soulreaper:
+    enabled: true
+    type: SCYTHE
+    rarity: MYTHICAL
+    name: "<gradient:#5ff2e0:#1c6f86>Soulreaper</gradient>"
+    title: "<gradient:#5ff2e0:#1c6f86>Harvester of Souls</gradient>"
+    colors: ["#c9fff6", "#3fe0d0", "#125a70"]
+    description:
+      - "A huge blade goes once around you. It cuts"
+      - "weak enemies deeper, and the souls of all it"
+      - "touches fly to you and heal you."
+    model-data: 7301
+    attack-damage: 12
+    attack-speed: 1.3
+    attack:
+      text: "Hits wither enemies and finish the weak ones."
+      wither: 3
+      execute-percent: 25
+      execute-damage: 5
+    ability:
+      id: soul_harvest
+      name: "Soul Harvest"
+      cooldown: 16
+      radius: 5.5
+      damage: 10
+      execute-below-percent: 35
+      execute-damage: 6
+      heal: 2
+      max-heal: 8
+    sounds:
+      - {id: "minecraft:entity.wither.shoot", volume: 0.6, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.player.attack.sweep", volume: 1.2, pitch: 0.5, phase: cast}
+      - {id: "minecraft:particle.soul_escape", volume: 2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:block.soul_sand.break", volume: 1.2, pitch: 0.6, phase: impact}
+      - {id: "minecraft:entity.vex.death", volume: 0.7, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:soul_fire_flame", count: 30, trail: 1, speed: 0.06}
+      - {id: "minecraft:soul", count: 14, speed: 0.05}
+      - {id: "minecraft:sculk_soul", count: 10, speed: 0.04}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, A: WITHER_SKELETON_SKULL, B: ECHO_SHARD, W: NETHERITE_HOE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  crimson_moon:
+    enabled: true
+    type: SCYTHE
+    rarity: MYTHICAL
+    name: "<gradient:#ff3b52:#7a0f2b>Crimson Moon</gradient>"
+    title: "<gradient:#ff3b52:#7a0f2b>Child of the Blood Moon</gradient>"
+    colors: ["#ff9aa2", "#e3183a", "#5c0a1e"]
+    description:
+      - "A red moon rises, and the scythe flies through"
+      - "everybody in its way. Coming back it cuts them"
+      - "again. Their blood heals you."
+    model-data: 7302
+    attack-damage: 12
+    attack-speed: 1.3
+    attack:
+      text: "Hits make enemies bleed and give you their blood."
+      bleed-damage: 1
+      bleed-hits: 4
+      lifesteal-percent: 20
+      max-heal: 3
+    ability:
+      id: blood_moon
+      name: "Blood Moon"
+      cooldown: 15
+      range: 13
+      radius: 2
+      damage: 8
+      return-damage: 8
+      heal: 1.5
+      max-heal: 8
+    sounds:
+      - {id: "minecraft:item.trident.throw", volume: 1.2, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.warden.heartbeat", volume: 1.6, pitch: 0.8, phase: cast}
+      - {id: "minecraft:entity.phantom.swoop", volume: 1, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.player.attack.crit", volume: 1, pitch: 0.7, phase: impact}
+      - {id: "minecraft:block.honey_block.break", volume: 1, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:crimson_spore", count: 30, trail: 2}
+      - {id: "minecraft:damage_indicator", count: 10, speed: 0.2}
+      - {id: "minecraft:dust_plume", count: 8, trail: 0, speed: 0.05}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: PIGLIN_HEAD, A: GHAST_TEAR, B: WITHER_ROSE, W: NETHERITE_HOE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  duskbringer:
+    enabled: true
+    type: SCYTHE
+    rarity: MYTHICAL
+    name: "<gradient:#7c6bff:#241a4d>Duskbringer</gradient>"
+    title: "<gradient:#7c6bff:#241a4d>Walker of the Dusk</gradient>"
+    colors: ["#d9d2ff", "#7c6bff", "#1a1338"]
+    description:
+      - "You step through the dusk, past everybody in"
+      - "your way. A moment later all cuts open at once"
+      - "and the light leaves their eyes."
+    model-data: 7303
+    attack-damage: 11
+    attack-speed: 1.5
+    attack:
+      text: "Hits bring darkness, and a second cut out of it."
+      darkness: 3
+      delayed-damage: 3
+      delay: 0.5
+    ability:
+      id: dusk_step
+      name: "Dusk Step"
+      cooldown: 12
+      range: 9
+      radius: 2.2
+      delay: 0.5
+      damage: 15
+      darkness: 3
+    sounds:
+      - {id: "minecraft:entity.enderman.teleport", volume: 0.9, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.phantom.flap", volume: 1.4, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.player.attack.sweep", volume: 1, pitch: 1.5, phase: cast}
+      - {id: "minecraft:entity.player.attack.crit", volume: 1.2, pitch: 0.5, phase: impact}
+      - {id: "minecraft:block.sculk_sensor.clicking", volume: 1.2, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:squid_ink", count: 14, trail: 0, speed: 0.08}
+      - {id: "minecraft:portal", count: 40, trail: 3, speed: 0.5}
+      - {id: "minecraft:enchanted_hit", count: 18, speed: 0.25}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: EYE_ARMOR_TRIM_SMITHING_TEMPLATE, A: PHANTOM_MEMBRANE, B: SHULKER_SHELL, W: NETHERITE_HOE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  autumns_end:
+    enabled: true
+    type: SCYTHE
+    rarity: MYTHICAL
+    name: "<gradient:#ffb545:#c4401c>Autumn's End</gradient>"
+    title: "<gradient:#ffb545:#c4401c>Last Breath of Autumn</gradient>"
+    colors: ["#ffe08a", "#f08a24", "#a8321a"]
+    description:
+      - "A storm of dry leaves wanders forward. It pulls"
+      - "everybody in and turns them around, until it"
+      - "tears apart and throws them away."
+    model-data: 7304
+    attack-damage: 11
+    attack-speed: 1.4
+    attack:
+      text: "Hits stir up a wind that cuts everybody around."
+      splash-damage: 3
+      splash-radius: 3
+      pull: 0.3
+    ability:
+      id: autumn_tempest
+      name: "Autumn Tempest"
+      cooldown: 18
+      range: 9
+      radius: 4
+      duration: 3
+      interval: 0.5
+      damage: 1.5
+      pull: 0.4
+      burst-damage: 9
+      launch: 0.8
+    sounds:
+      - {id: "minecraft:entity.breeze.wind_burst", volume: 1.2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:item.elytra.flying", volume: 0.3, pitch: 1.4, phase: cast}
+      - {id: "minecraft:block.azalea_leaves.break", volume: 1.4, pitch: 0.6, phase: impact}
+      - {id: "minecraft:entity.breeze.whirl", volume: 0.8, pitch: 0.8, phase: impact}
+    particles:
+      - {id: "minecraft:cherry_leaves", count: 20, trail: 1}
+      - {id: "minecraft:wax_on", count: 16, speed: 2}
+      - {id: "minecraft:gust", count: 2, trail: 0}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: MUSIC_DISC_RELIC, A: TORCHFLOWER, B: PITCHER_PLANT, W: NETHERITE_HOE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  eclipse_twinblade:
+    enabled: true
+    type: SCYTHE
+    rarity: MYTHICAL
+    name: "<gradient:#ffd86b:#5b3fa8>Eclipse Twinblade</gradient>"
+    title: "<gradient:#ffd86b:#5b3fa8>Twilight Sovereign</gradient>"
+    colors: ["#fff2b8", "#ffb52e", "#6a3fd1", "#17102e"]
+    description:
+      - "Sun and moon, one blade at each end. They dance"
+      - "around you and cut everybody nearby, until they"
+      - "meet and the eclipse falls on your enemies."
+    model-data: 7305
+    attack-damage: 13
+    attack-speed: 1.3
+    attack:
+      text: "Both blades cut, one right after the other."
+      delayed-damage: 4
+      delay: 0.25
+      splash-damage: 2
+      splash-radius: 2.5
+    ability:
+      id: eclipse_waltz
+      name: "Eclipse Waltz"
+      cooldown: 24
+      radius: 3.6
+      duration: 3.2
+      interval: 0.4
+      damage: 1.5
+      speed-level: 2
+      eclipse-radius: 5.5
+      eclipse-damage: 10
+      knockback: 0.8
+    sounds:
+      - {id: "minecraft:block.beacon.activate", volume: 1.2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.player.attack.sweep", volume: 1.2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.illusioner.prepare_mirror", volume: 1, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.player.attack.sweep", volume: 0.7, pitch: 1.4, phase: impact}
+      - {id: "minecraft:block.respawn_anchor.deplete", volume: 0.9, pitch: 0.8, phase: impact}
+    particles:
+      - {id: "minecraft:end_rod", count: 24, trail: 1, speed: 0.08}
+      - {id: "minecraft:reverse_portal", count: 36, trail: 2, speed: 0.1}
+      - {id: "minecraft:flash", count: 1, color: "#ffc94a"}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: BEACON, A: ENCHANTED_GOLDEN_APPLE, B: DRAGON_BREATH, W: NETHERITE_HOE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  worldsplitter:
+    enabled: true
+    type: GREAT_AXE
+    rarity: MYTHICAL
+    name: "<gradient:#ff7a2f:#8a1f10>Worldsplitter</gradient>"
+    title: "<gradient:#ff7a2f:#8a1f10>Breaker of Worlds</gradient>"
+    colors: ["#ffe07a", "#ff7a1f", "#8c1d0c"]
+    description:
+      - "The ground tears open in front of you. Rocks"
+      - "throw everybody into the air, and where the"
+      - "crack ends the earth erupts."
+    model-data: 7401
+    attack-damage: 16
+    attack-speed: 0.9
+    attack:
+      text: "Hits shake the ground and burn everybody on it."
+      splash-damage: 4
+      splash-radius: 3
+      burn: 3
+      knockback: 0.5
+    ability:
+      id: world_rend
+      name: "World Rend"
+      cooldown: 18
+      range: 14
+      width: 3
+      damage: 8
+      launch: 0.7
+      burn: 4
+      eruption-radius: 4
+      eruption-damage: 10
+    sounds:
+      - {id: "minecraft:item.mace.smash_ground_heavy", volume: 1.4, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.ravager.roar", volume: 0.8, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.generic.explode", volume: 1, pitch: 0.6, phase: impact}
+      - {id: "minecraft:block.basalt.break", volume: 1.4, pitch: 0.5, phase: impact}
+    particles:
+      - {id: "minecraft:lava", count: 20, trail: 1}
+      - {id: "minecraft:flame", count: 45, trail: 2, speed: 0.1}
+      - {id: "minecraft:large_smoke", count: 16, trail: 0, speed: 0.05}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: HEAVY_CORE, A: ANCIENT_DEBRIS, B: TOTEM_OF_UNDYING, W: NETHERITE_AXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  wyrmcleaver:
+    enabled: true
+    type: GREAT_AXE
+    rarity: MYTHICAL
+    name: "<gradient:#e07bff:#4a1880>Wyrmcleaver</gradient>"
+    title: "<gradient:#e07bff:#4a1880>Dragonlord</gradient>"
+    colors: ["#ffd1ff", "#c04cff", "#3a0f6b"]
+    description:
+      - "The spirits of two dragons leave the axe. They"
+      - "wind around each other, bite everybody in their"
+      - "way and burst together."
+    model-data: 7402
+    attack-damage: 15
+    attack-speed: 0.95
+    attack:
+      text: "Hits burn like the breath of a dragon and weaken."
+      burn: 4
+      weakness: 4
+      glow: 4
+      splash-damage: 2
+      splash-radius: 2.5
+    ability:
+      id: twin_wyrms
+      name: "Twin Wyrms"
+      cooldown: 18
+      range: 18
+      width: 3
+      damage: 5
+      burn: 3
+      explosion-radius: 4.5
+      explosion-damage: 9
+      launch: 0.6
+    sounds:
+      - {id: "minecraft:entity.ender_dragon.growl", volume: 0.9, pitch: 1.3, phase: cast}
+      - {id: "minecraft:entity.ender_dragon.flap", volume: 1.4, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.dragon_fireball.explode", volume: 1.2, pitch: 0.7, phase: impact}
+      - {id: "minecraft:entity.ender_dragon.hurt", volume: 0.6, pitch: 1.4, phase: impact}
+    particles:
+      - {id: "minecraft:dragon_breath", count: 40, trail: 1, speed: 0.06}
+      - {id: "minecraft:reverse_portal", count: 30, trail: 1, speed: 0.08}
+      - {id: "minecraft:end_rod", count: 14, trail: 0, speed: 0.12}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: DRAGON_HEAD, A: ELYTRA, B: DRAGON_BREATH, W: NETHERITE_AXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  ragnarok:
+    enabled: true
+    type: GREAT_AXE
+    rarity: MYTHICAL
+    name: "<gradient:#9fd4ff:#2a4f9e>Ragnarok</gradient>"
+    title: "<gradient:#9fd4ff:#2a4f9e>Harbinger of Ragnarok</gradient>"
+    colors: ["#ffffff", "#8fc8ff", "#27458f"]
+    description:
+      - "The sky answers. Axes rain down where you look,"
+      - "and the last one is as big as a house and"
+      - "brings the lightning with it."
+    model-data: 7403
+    attack-damage: 16
+    attack-speed: 0.9
+    attack:
+      text: "Lightning jumps from your hits to other enemies."
+      chain-damage: 4
+      chain-radius: 5
+      chain-targets: 3
+    ability:
+      id: rain_of_axes
+      name: "Rain of Axes"
+      cooldown: 22
+      range: 16
+      radius: 5
+      axes: 7
+      damage: 4
+      final-damage: 11
+      launch: 0.8
+    sounds:
+      - {id: "minecraft:event.raid.horn", volume: 2, pitch: 0.8, phase: cast}
+      - {id: "minecraft:entity.lightning_bolt.thunder", volume: 0.8, pitch: 0.7, phase: cast}
+      - {id: "minecraft:block.anvil.land", volume: 0.6, pitch: 0.6, phase: impact}
+      - {id: "minecraft:item.mace.smash_ground", volume: 1.2, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:electric_spark", count: 40, trail: 1, speed: 0.4}
+      - {id: "minecraft:cloud", count: 16, trail: 0, speed: 0.08}
+      - {id: "minecraft:firework", count: 20, trail: 1, speed: 0.12}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, A: OMINOUS_TRIAL_KEY, B: GOAT_HORN, W: NETHERITE_AXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  elderwood:
+    enabled: true
+    type: AXE
+    rarity: MYTHICAL
+    name: "<gradient:#b7f06a:#3d7a2a>Elderwood</gradient>"
+    title: "<gradient:#b7f06a:#3d7a2a>Voice of the Forest</gradient>"
+    colors: ["#f3ffc2", "#8fd14f", "#2f6b2a"]
+    description:
+      - "An ancient tree shoots out of the ground and"
+      - "falls on everybody in front of you."
+    model-data: 7404
+    attack-damage: 13
+    attack-speed: 1.1
+    attack:
+      text: "Roots grab whom you hit, and the forest heals you."
+      slow: 2
+      slow-level: 2
+      regeneration: 3
+    ability:
+      id: ancient_treefall
+      name: "Ancient Treefall"
+      cooldown: 16
+      range: 10
+      width: 5
+      damage: 17
+      slow: 3
+      slow-level: 3
+    sounds:
+      - {id: "minecraft:block.wood.break", volume: 1.6, pitch: 0.5, phase: cast}
+      - {id: "minecraft:block.big_dripleaf.tilt_up", volume: 1.6, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.sniffer.digging", volume: 1.2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.zombie.break_wooden_door", volume: 0.7, pitch: 0.6, phase: impact}
+      - {id: "minecraft:item.mace.smash_ground_heavy", volume: 1.2, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:happy_villager", count: 30, trail: 1}
+      - {id: "minecraft:composter", count: 24, trail: 1}
+      - {id: "minecraft:spore_blossom_air", count: 20, trail: 0}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: SNIFFER_EGG, A: TOTEM_OF_UNDYING, B: SPORE_BLOSSOM, W: NETHERITE_AXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  bloodhowl:
+    enabled: true
+    type: AXE
+    rarity: MYTHICAL
+    name: "<gradient:#ff5a3c:#5a0d14>Bloodhowl</gradient>"
+    title: "<gradient:#ff5a3c:#5a0d14>The Berserker</gradient>"
+    colors: ["#ffc2a8", "#f03a2a", "#4f0a12"]
+    description:
+      - "Throw the axe at an enemy. It jumps to the next"
+      - "one, and the next, and brings the blood of all"
+      - "of them back to you."
+    model-data: 7405
+    attack-damage: 13
+    attack-speed: 1.15
+    attack:
+      text: "Hits steal life, and are fatal for the wounded."
+      lifesteal-percent: 25
+      max-heal: 4
+      execute-percent: 30
+      execute-damage: 4
+    ability:
+      id: blood_hunt
+      name: "Blood Hunt"
+      cooldown: 14
+      range: 16
+      jump: 8
+      max-targets: 6
+      damage: 12
+      heal: 2
+      max-heal: 8
+    sounds:
+      - {id: "minecraft:item.trident.throw", volume: 1.2, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.ravager.roar", volume: 0.6, pitch: 1.3, phase: cast}
+      - {id: "minecraft:entity.hoglin.attack", volume: 1.2, pitch: 0.7, phase: impact}
+      - {id: "minecraft:entity.player.attack.crit", volume: 1, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:damage_indicator", count: 14, speed: 0.3}
+      - {id: "minecraft:crimson_spore", count: 24, trail: 1}
+      - {id: "minecraft:crit", count: 20, speed: 0.3}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, A: WOLF_ARMOR, B: WITHER_ROSE, W: NETHERITE_AXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  solstice_bow:
+    enabled: true
+    type: BOW
+    rarity: MYTHICAL
+    name: "<gradient:#ff9530:#ffe58a>Solstice Bow</gradient>"
+    title: "<gradient:#ff9530:#ffe58a>Archer of the Sun</gradient>"
+    colors: ["#ff5a1f", "#ffb02e", "#fff1a8"]
+    description:
+      - "The arrow explodes in sunfire where it lands."
+    model-data: 7101
+    attack:
+      text: "Arrows set enemies on fire. The flames leap to others."
+      burn: 4
+      splash-damage: 2
+      splash-radius: 2
+    ability:
+      id: solar_arrow
+      name: "Solar Arrow"
+      cooldown: 14
+      radius: 3.5
+      damage: 9
+      burn: 4
+    sounds:
+      - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:item.firecharge.use", volume: 0.8, pitch: 1.2, phase: cast}
+      - {id: "minecraft:entity.generic.explode", volume: 0.7, pitch: 1.4, phase: impact}
+      - {id: "minecraft:entity.blaze.shoot", volume: 0.8, pitch: 0.8, phase: impact}
+    particles:
+      - {id: "minecraft:flame", count: 40, trail: 2, speed: 0.06}
+      - {id: "minecraft:flash", count: 1, color: "#ffc94a"}
+      - {id: "minecraft:lava", count: 8, trail: 0}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: BEACON, A: ANCIENT_DEBRIS, B: PHANTOM_MEMBRANE, W: BOW, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  phantom_string:
+    enabled: true
+    type: BOW
+    rarity: MYTHICAL
+    name: "<gradient:#8a4dff:#c9b3ff>Phantom String</gradient>"
+    title: "<gradient:#8a4dff:#c9b3ff>Phantom Archer</gradient>"
+    colors: ["#8a4dff", "#c9b3ff"]
+    description:
+      - "The arrow flies through up to four enemies"
+      - "and loses strength with each."
+    model-data: 7102
+    attack:
+      text: "Arrows are followed by a phantom that ignores armor."
+      delayed-damage: 3
+      delay: 0.3
+      darkness: 2
+    ability:
+      id: phantom_shot
+      name: "Phantom Shot"
+      cooldown: 16
+      max-targets: 4
+      damage: 7
+      loss-percent: 25
+    sounds:
+      - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:entity.enderman.teleport", volume: 0.6, pitch: 1.5, phase: impact}
+      - {id: "minecraft:entity.illusioner.cast_spell", volume: 1, pitch: 1.2, phase: cast}
+    particles:
+      - {id: "minecraft:portal", count: 30, trail: 3, speed: 0.4}
+      - {id: "minecraft:reverse_portal", count: 25, trail: 2, speed: 0.05}
+      - {id: "minecraft:end_rod", count: 10, trail: 1, speed: 0.05}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: ELYTRA, A: PHANTOM_MEMBRANE, B: ECHO_SHARD, W: BOW, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  wildheart_longbow:
+    enabled: true
+    type: BOW
+    rarity: MYTHICAL
+    name: "<#7fc75a>Wildheart Longbow"
+    title: "<#7fc75a>Heart of the Wild"
+    colors: ["#3d7a2e", "#a8e87a"]
+    description:
+      - "Roots grow where the arrow lands."
+      - "They hold enemies and hurt them."
+    model-data: 7103
+    attack:
+      text: "Arrows poison and slow enemies."
+      poison: 4
+      slow: 2
+      slow-level: 2
+    ability:
+      id: vine_snare
+      name: "Vine Snare"
+      cooldown: 18
+      radius: 3.5
+      root: 2
+      duration: 3
+      interval: 0.5
+      damage: 1.5
+    sounds:
+      - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:block.rooted_dirt.break", volume: 1.2, pitch: 0.8, phase: impact}
+      - {id: "minecraft:block.mangrove_roots.break", volume: 1.3, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:happy_villager", count: 20, trail: 1}
+      - {id: "minecraft:falling_spore_blossom", count: 20, trail: 1}
+      - {id: "minecraft:composter", count: 20, trail: 1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: TOTEM_OF_UNDYING, A: TURTLE_SCUTE, B: GOAT_HORN, W: BOW, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  winters_grasp:
+    enabled: true
+    type: BOW
+    rarity: MYTHICAL
+    name: "<gradient:#7fd8ff:#ffffff>Winter's Grasp</gradient>"
+    title: "<gradient:#7fd8ff:#ffffff>Winter's Hunter</gradient>"
+    colors: ["#4fb8ff", "#ffffff"]
+    description:
+      - "Shoots five arrows in a row that slow enemies."
+    model-data: 7104
+    attack:
+      text: "Arrows freeze and slow enemies."
+      slow: 2
+      slow-level: 2
+      freeze: 3
+    ability:
+      id: frost_barrage
+      name: "Frost Barrage"
+      cooldown: 20
+      arrows: 5
+      interval: 0.2
+      slow: 3
+      slow-level: 2
+    sounds:
+      - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:block.powder_snow.step", volume: 1.2, pitch: 0.8, phase: impact}
+      - {id: "minecraft:block.glass.break", volume: 0.7, pitch: 1.3, phase: impact}
+      - {id: "minecraft:entity.player.hurt_freeze", volume: 0.8, pitch: 0.8, phase: impact}
+    particles:
+      - {id: "minecraft:snowflake", count: 30, trail: 2, speed: 0.06}
+      - {id: "minecraft:cloud", count: 8, trail: 0}
+      - {id: "minecraft:end_rod", count: 8, trail: 1, speed: 0.04}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: CONDUIT, A: DIAMOND_BLOCK, B: GHAST_TEAR, W: BOW, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  bloodstring:
+    enabled: true
+    type: BOW
+    rarity: MYTHICAL
+    name: "<#ff3b4e>Bloodstring"
+    title: "<#ff3b4e>Crimson Archer"
+    colors: ["#ff3b4e", "#7a0f1c"]
+    description:
+      - "The arrow deals much more damage"
+      - "and heals you for a part of it."
+    model-data: 7105
+    attack:
+      text: "Arrows make enemies bleed and heal you a little."
+      bleed-damage: 1
+      bleed-hits: 3
+      lifesteal-percent: 10
+      max-heal: 2
+    ability:
+      id: blood_piercer
+      name: "Blood Piercer"
+      cooldown: 17
+      damage: 9
+      lifesteal-percent: 30
+      max-heal: 6
+    sounds:
+      - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:entity.player.attack.crit", volume: 1, pitch: 0.8, phase: impact}
+      - {id: "minecraft:entity.phantom.bite", volume: 1, pitch: 0.6, phase: impact}
+    particles:
+      - {id: "minecraft:damage_indicator", count: 6, trail: 0, speed: 0.1}
+      - {id: "minecraft:dust", count: 20, trail: 2, color: "#b3001b", size: 1.1}
+      - {id: "minecraft:crit", count: 12, trail: 1, speed: 0.2}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, A: GHAST_TEAR, B: WITHER_ROSE, W: BOW, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  tempest_arc:
+    enabled: true
+    type: BOW
+    rarity: MYTHICAL
+    name: "<gradient:#5ab8ff:#b57bff>Tempest Arc</gradient>"
+    title: "<gradient:#5ab8ff:#b57bff>Eye of the Storm</gradient>"
+    colors: ["#5ab8ff", "#ffffff", "#b57bff"]
+    description:
+      - "Lightning strikes the enemy you hit"
+      - "and jumps to others right beside it."
+    model-data: 7106
+    attack:
+      text: "Some arrows call lightning that jumps to others."
+      chance: 35
+      chain-damage: 4
+      chain-radius: 5
+      chain-targets: 2
+    ability:
+      id: thunder_volley
+      name: "Thunder Volley"
+      cooldown: 19
+      damage: 9
+      radius: 4
+      extra-targets: 3
+      extra-damage: 6
+    sounds:
+      - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:entity.lightning_bolt.thunder", volume: 0.7, pitch: 1.3, phase: impact}
+      - {id: "minecraft:entity.lightning_bolt.impact", volume: 0.9, pitch: 1.1, phase: impact}
+      - {id: "minecraft:item.trident.thunder", volume: 0.9, pitch: 1.2, phase: impact}
+    particles:
+      - {id: "minecraft:electric_spark", count: 35, trail: 2, speed: 0.3}
+      - {id: "minecraft:flash", count: 1, color: "#9fd4ff"}
+      - {id: "minecraft:crit", count: 15, trail: 1, speed: 0.3}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: TRIDENT, A: BREEZE_ROD, B: GOAT_HORN, W: BOW, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  leviathan:
+    enabled: true
+    type: TRIDENT
+    rarity: MYTHICAL
+    name: "<gradient:#5fffe1:#0b4f8a>Leviathan</gradient>"
+    title: "<gradient:#5fffe1:#0b4f8a>Sovereign of the Deep</gradient>"
+    colors: ["#eafffb", "#3fd9d0", "#1668b8", "#08305c"]
+    description:
+      - "A whirlpool opens where you look and holds"
+      - "everybody. Then the leviathan closes its jaws"
+      - "around them and rises out of the deep."
+    model-data: 7501
+    attack-damage: 12
+    attack-speed: 1.1
+    enchantments:
+      loyalty: 3
+    attack:
+      text: "Hits and throws carry lightning and the weight of the sea."
+      chain-damage: 3
+      chain-radius: 4
+      chain-targets: 2
+      slow: 2
+      knockback: 0.5
+    ability:
+      id: maelstrom
+      name: "Maelstrom"
+      cooldown: 22
+      range: 18
+      radius: 5.5
+      duration: 2
+      pull: 0.35
+      pull-damage: 2
+      damage: 15
+      launch: 0.9
+    sounds:
+      - {id: "minecraft:item.trident.riptide_3", volume: 1.3, pitch: 0.6, phase: cast}
+      - {id: "minecraft:block.conduit.activate", volume: 1.6, pitch: 0.6, phase: cast}
+      - {id: "minecraft:entity.elder_guardian.curse", volume: 0.6, pitch: 0.7, phase: cast}
+      - {id: "minecraft:entity.player.splash.high_speed", volume: 1.4, pitch: 0.5, phase: impact}
+      - {id: "minecraft:entity.elder_guardian.death", volume: 1, pitch: 0.7, phase: impact}
+      - {id: "minecraft:entity.evoker_fangs.attack", volume: 1.2, pitch: 0.5, phase: impact}
+    particles:
+      - {id: "minecraft:splash", count: 50, trail: 3}
+      - {id: "minecraft:nautilus", count: 24, trail: 1, speed: 1}
+      - {id: "minecraft:falling_water", count: 30, trail: 1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: CONDUIT, A: HEART_OF_THE_SEA, B: NAUTILUS_SHELL, W: TRIDENT, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  sunforged_pickaxe:
+    enabled: true
+    type: PICKAXE
+    rarity: MYTHICAL
+    name: "<gradient:#ff9530:#ffe58a>Sunforged Pickaxe</gradient>"
+    colors: ["#ffb02e", "#fff1a8"]
+    description:
+      - "Mine much faster for a short time."
+    model-data: 7201
+    ability:
+      id: solar_excavation
+      name: "Solar Excavation"
+      cooldown: 25
+      duration: 8
+      speed-bonus: 1
+    sounds:
+      - {id: "minecraft:block.stone.break", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:block.beacon.activate", volume: 0.8, pitch: 1.5, phase: cast}
+    particles:
+      - {id: "minecraft:flame", count: 15, trail: 1, speed: 0.04}
+      - {id: "minecraft:flash", count: 1, color: "#ffc94a"}
+      - {id: "minecraft:end_rod", count: 12, trail: 1, speed: 0.05}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: MUSIC_DISC_PIGSTEP, A: ANCIENT_DEBRIS, B: GILDED_BLACKSTONE, W: NETHERITE_PICKAXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  voidbreaker:
+    enabled: true
+    type: PICKAXE
+    rarity: MYTHICAL
+    name: "<gradient:#8a4dff:#3d1a78>Voidbreaker</gradient>"
+    colors: ["#8a4dff", "#c9b3ff"]
+    description:
+      - "For a short time ores may give an extra item."
+    model-data: 7202
+    ability:
+      id: void_extraction
+      name: "Void Extraction"
+      cooldown: 30
+      duration: 10
+      chance: 35
+      # Blocks that can give an extra item. Blocks that drop themselves never do.
+      materials: ["*_ORE"]
+      # Chances for single blocks, in percent. All others use the chance above.
+      chances:
+        DIAMOND_ORE: 20
+        DEEPSLATE_DIAMOND_ORE: 20
+        EMERALD_ORE: 25
+        DEEPSLATE_EMERALD_ORE: 25
+    sounds:
+      - {id: "minecraft:block.amethyst_block.chime", volume: 1, pitch: 0.7, phase: cast}
+      - {id: "minecraft:block.amethyst_block.chime", volume: 0.8, pitch: 1.4, phase: impact}
+      - {id: "minecraft:entity.enderman.teleport", volume: 0.6, pitch: 0.7, phase: cast}
+    particles:
+      - {id: "minecraft:portal", count: 25, trail: 3, speed: 0.4}
+      - {id: "minecraft:reverse_portal", count: 20, trail: 1, speed: 0.05}
+      - {id: "minecraft:witch", count: 10, trail: 1, speed: 0.05}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, A: SHULKER_SHELL, B: ECHO_SHARD, W: NETHERITE_PICKAXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  frostbite_drill:
+    enabled: true
+    type: PICKAXE
+    rarity: MYTHICAL
+    name: "<#7fd8ff>Frostbite Drill"
+    colors: ["#4fb8ff", "#ffffff"]
+    description:
+      - "Mine stone and ores faster for a short time."
+    model-data: 7203
+    ability:
+      id: permafrost_mining
+      name: "Permafrost Mining"
+      cooldown: 22
+      duration: 8
+      speed-bonus: 0.8
+      # Only these blocks are mined faster.
+      materials: ["*_ORE", STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE, BASALT, SMOOTH_BASALT, BLACKSTONE, NETHERRACK, END_STONE, SANDSTONE, RED_SANDSTONE]
+    sounds:
+      - {id: "minecraft:block.glass.break", volume: 0.8, pitch: 1.2, phase: cast}
+      - {id: "minecraft:block.powder_snow.step", volume: 1.2, pitch: 0.8, phase: cast}
+    particles:
+      - {id: "minecraft:snowflake", count: 20, trail: 2, speed: 0.04}
+      - {id: "minecraft:cloud", count: 6, trail: 0}
+      - {id: "minecraft:item_snowball", count: 12, trail: 1, speed: 0.05}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: HEART_OF_THE_SEA, A: DIAMOND_BLOCK, B: BREEZE_ROD, W: NETHERITE_PICKAXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  emerald_excavator:
+    enabled: true
+    type: PICKAXE
+    rarity: MYTHICAL
+    name: "<#3fe07a>Emerald Excavator"
+    colors: ["#2fbf5a", "#b8ffd0"]
+    description:
+      - "For a short time ores may give an extra item."
+    model-data: 7204
+    ability:
+      id: greed_of_the_grove
+      name: "Greed of the Grove"
+      cooldown: 28
+      duration: 10
+      chance: 25
+      # Blocks that can give an extra item. Blocks that drop themselves never do.
+      materials: ["*_ORE"]
+    sounds:
+      - {id: "minecraft:block.amethyst_block.chime", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:block.amethyst_block.chime", volume: 0.8, pitch: 1.6, phase: impact}
+      - {id: "minecraft:block.grass.break", volume: 1, pitch: 0.8, phase: cast}
+    particles:
+      - {id: "minecraft:happy_villager", count: 15, trail: 1}
+      - {id: "minecraft:composter", count: 15, trail: 1}
+      - {id: "minecraft:falling_spore_blossom", count: 12, trail: 1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: VEX_ARMOR_TRIM_SMITHING_TEMPLATE, A: EMERALD_BLOCK, B: TOTEM_OF_UNDYING, W: NETHERITE_PICKAXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  infernal_crusher:
+    enabled: true
+    type: PICKAXE
+    rarity: MYTHICAL
+    name: "<#ff5a2a>Infernal Crusher"
+    colors: ["#ff3b1f", "#ffb02e"]
+    description:
+      - "Breaks the block you look at in an instant."
+    model-data: 7205
+    ability:
+      id: magma_impact
+      name: "Magma Impact"
+      cooldown: 18
+      range: 5
+      max-hardness: 50
+    sounds:
+      - {id: "minecraft:block.lava.pop", volume: 1.2, pitch: 0.8, phase: cast}
+      - {id: "minecraft:item.firecharge.use", volume: 0.8, pitch: 0.8, phase: cast}
+      - {id: "minecraft:block.stone.break", volume: 1, pitch: 0.7, phase: impact}
+    particles:
+      - {id: "minecraft:flame", count: 30, trail: 1, speed: 0.06}
+      - {id: "minecraft:lava", count: 8, trail: 0}
+      - {id: "minecraft:smoke", count: 20, trail: 1, speed: 0.04}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, A: ANCIENT_DEBRIS, B: WITHER_SKELETON_SKULL, W: NETHERITE_PICKAXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  titans_relic:
+    enabled: true
+    type: PICKAXE
+    rarity: MYTHICAL
+    name: "<gradient:#c8d6e8:#5a86c8>Titan's Relic</gradient>"
+    colors: ["#8a94a6", "#ffe08a"]
+    description:
+      - "Mine stone and ores much faster for a short time."
+      - "Ores may give an extra item."
+    model-data: 7206
+    ability:
+      id: titans_might
+      name: "Titan's Might"
+      cooldown: 32
+      duration: 8
+      speed-bonus: 1.2
+      # Only these blocks are mined faster.
+      materials: ["*_ORE", STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE, BASALT, SMOOTH_BASALT, BLACKSTONE, NETHERRACK, END_STONE, SANDSTONE, RED_SANDSTONE]
+      chances:
+        "*_ORE": 20
+    sounds:
+      - {id: "minecraft:block.anvil.land", volume: 0.6, pitch: 0.8, phase: cast}
+      - {id: "minecraft:block.beacon.power_select", volume: 1, pitch: 1, phase: cast}
+      - {id: "minecraft:block.amethyst_block.chime", volume: 0.8, pitch: 1.2, phase: impact}
+    particles:
+      - {id: "minecraft:dust", count: 20, trail: 1, color: "#8fc4ff", size: 1.1}
+      - {id: "minecraft:crit", count: 12, trail: 1, speed: 0.1}
+      - {id: "minecraft:enchanted_hit", count: 15, trail: 1, speed: 0.1}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: HEAVY_CORE, A: OMINOUS_TRIAL_KEY, B: ANCIENT_DEBRIS, W: NETHERITE_PICKAXE, N: NETHER_STAR, Z: NETHERITE_BLOCK}

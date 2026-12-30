@@ -1,0 +1,131 @@
+# Messages use MiniMessage formatting: https://docs.papermc.io/adventure/minimessage/format/
+# Words such as <weapon> or <seconds> are placeholders filled in by the plugin.
+# A message that is missing here falls back to the built-in text.
+
+prefix: "<light_purple>Akashic</light_purple> <dark_gray>»</dark_gray> "
+
+ability:
+  used: "<ability>"
+  cooldown: "<red><ability> is ready in <seconds>s</red>"
+  no-target: "<red>No target in reach.</red>"
+  invalid-block: "<red>This block cannot be broken that way.</red>"
+  no-room: "<red>There is no room to go there.</red>"
+  low-health: "<red>You do not have enough health for that.</red>"
+
+command:
+  no-permission: "<red>You do not have permission to do that.</red>"
+  usage: "<red>Usage:</red> <white><usage></white>"
+  players-only: "<red>Only players can use this command.</red>"
+  player-not-found: "<red>Player not found:</red> <white><input></white>"
+  unknown-weapon: "<red>Unknown weapon:</red> <white><input></white>"
+  given: "<green>Gave <weapon> to <player>.</green>"
+  given-all: "<green>Gave <count> weapons to <player>.</green>"
+  reset: "<green>Reset the cooldowns of <player>.</green>"
+  reloaded: "<green>Reloaded. <count> weapons are active.</green>"
+  reload-failed: "<red>Reload failed, everything stays as it was. See the server log.</red>"
+  problems: "<yellow><count> problems were found. See the server log.</yellow>"
+  limit: "<red><player> already owns enough weapons like <weapon>.</red>"
+  given-not-all: "<yellow>The others already have an owner, or <player> would own too many. Creative mode or akashic.bypass.limit gives copies of everything.</yellow>"
+  taken: "<red><weapon> belongs to <owner>.</red> <gray>/ak release <id> frees it.</gray>"
+  owners-header: "<yellow>Owners of the weapons:</yellow>"
+  owners-entry: "<weapon> <dark_gray>-</dark_gray> <white><owner></white>"
+  owners-free: "<weapon> <dark_gray>-</dark_gray> <green>available</green>"
+  no-owner: "<red><weapon> does not belong to anybody.</red>"
+  not-yours: "<red><weapon> belongs to <owner>.</red>"
+  release-confirm: "<yellow><weapon> will fall apart, and everybody can craft it again. <owner> gets nothing back. Confirm with</yellow> <white><usage></white>"
+  released: "<green><weapon> no longer belongs to <owner>.</green>"
+  list-header: "<yellow>Weapons:</yellow>"
+  list-entry: "<weapon> <dark_gray><id></dark_gray>"
+
+help:
+  header: "<yellow>Available commands:</yellow>"
+  entry: "<light_purple><usage></light_purple> <dark_gray>-</dark_gray> <gray><description></gray>"
+  menu: "Open the weapon catalog"
+  recipe: "Show how to craft a weapon"
+  list: "List the weapons"
+  owners: "See who owns which weapon"
+  recall: "Bring your lost weapons back"
+  release: "Give up a weapon, so that it can be crafted again"
+  give: "Give a weapon, or all of them"
+  reset: "Reset the cooldowns of a player"
+  reload: "Reload all files"
+
+menu:
+  title: "Akashic weapons"
+  recipe-title: "Recipe: <weapon>"
+  recipe: "<yellow>Left click: show the recipe</yellow>"
+  take-copy: "<yellow>Right click: take a copy</yellow>"
+  take-copy-button: "<yellow>Take a copy</yellow>"
+  how-to-craft: "<yellow>Craft it like this in a crafting table</yellow>"
+  no-recipe: "<red>This weapon cannot be crafted</red>"
+  back: "<yellow>All weapons</yellow>"
+  category-close: "<yellow>Close weapons</yellow>"
+  category-range: "<yellow>Range weapons</yellow>"
+  category-trident: "<yellow>Trident</yellow>"
+  category-pickaxe: "<yellow>Pickaxes</yellow>"
+  available: "<green>Available: nobody owns it yet</green>"
+  unavailable: "<red>Unavailable: belongs to <owner></red>"
+  yours: "<gold>It belongs to you</gold>"
+  owners: "<yellow>Owners</yellow>"
+  owners-title: "Owners of the weapons"
+  owner: "<white><owner></white>"
+  owned-weapon: "<weapon> <dark_gray>(<type>, since <since>)</dark_gray>"
+  no-owners: "<gray>Nobody owns a weapon yet</gray>"
+
+announcement:
+  crafted: "<gold>✦</gold> <white><player></white> <gray>has forged</gray> <weapon><gray>!</gray>"
+  crafted-title: "<gold>✦</gold> <white><player></white> <gray>has forged</gray> <weapon> <gray>and is now known as</gray> <title><gray>!</gray>"
+  released: "<gold>✦</gold> <weapon> <gray>has lost its owner and can be forged again.</gray>"
+
+title:
+  format: "<dark_gray>[</dark_gray><title><dark_gray>]</dark_gray> "
+
+ownership:
+  bound: "<weapon> <green>belongs to you now.</green>"
+  taken: "<weapon> <red>is unavailable. It belongs to <owner>.</red>"
+  yours-already: "<weapon> <red>already belongs to you.</red> <gray>If you lost it, use /ak recall.</gray>"
+  limit: "<red>You can only own <limit> <category>, and you have</red> <owned><red>.</red>"
+  # The weapon of somebody else was in the inventory.
+  returned-to-owner: "<weapon> <red>belongs to <owner> and returned there.</red>"
+  # A weapon without an owner was in the inventory, but the player may not have it.
+  dropped: "<weapon> <red>fell to the ground and will disappear like any other item.</red>"
+  # A copy that was replaced with /ak recall or given up with /ak release.
+  worthless: "<red>This</red> <weapon> <red>has lost its power and fell apart.</red>"
+  back: "<weapon> <green>has returned to you.</green>"
+  no-space: "<weapon> <yellow>waits for a free slot in your inventory.</yellow>"
+  nothing-to-recall: "<yellow>You have all of your weapons with you.</yellow>"
+  recall-cooldown: "<red>You can recall your weapons again in <seconds>s.</red>"
+  worn-out: "<red>This weapon is worn out. Repair it in an anvil.</red>"
+
+category:
+  close: "close weapon"
+  range: "range weapon"
+  trident: "trident"
+  pickaxe: "pickaxe"
+
+type:
+  sword: "sword"
+  scythe: "scythe"
+  great-axe: "great axe"
+  axe: "axe"
+  bow: "bow"
+  trident: "trident"
+  pickaxe: "pickaxe"
+
+item:
+  ability: "<gray>Ability:</gray> <white><ability></white> <dark_gray>(<activation>)</dark_gray>"
+  cooldown: "<dark_gray>Cooldown: <seconds>s</dark_gray>"
+  attack: "<gray>Every hit:</gray>"
+  rarity: "<rarity> <type>"
+  owner: "<gray>Belongs to</gray> <gold><owner></gold>"
+  tree-felling: "<gray>Fells whole trees</gray> <dark_gray>(sneak to break one log)</dark_gray>"
+  activation-sword: "right-click"
+  activation-scythe: "right-click"
+  activation-great-axe: "right-click"
+  activation-axe: "right-click"
+  activation-trident: "sneak and right-click"
+  activation-bow: "sneak and shoot a full draw"
+  activation-pickaxe: "right-click"
+
+resource-pack:
+  prompt: "Load the Akashic resource pack to see the weapons."

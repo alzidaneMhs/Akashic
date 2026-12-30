@@ -1,0 +1,56 @@
+name: Akashic
+version: '${version}'
+main: io.github.azenenen.akashic.AkashicPlugin
+api-version: '1.21'
+description: Mythical weapons with special abilities.
+softdepend: [BurEnchant]
+
+commands:
+  akashic:
+    description: Akashic commands.
+    usage: /<command> help
+    aliases: [ak]
+
+permissions:
+  akashic.use:
+    description: Use weapon abilities.
+    default: true
+  akashic.menu:
+    description: Open the weapon catalog and list weapons.
+    default: true
+  akashic.recall:
+    description: Bring back weapons you own.
+    default: true
+  akashic.release:
+    description: Give up a weapon you own.
+    default: true
+  akashic.release.others:
+    description: Take a weapon away from its owner.
+    default: op
+  akashic.give:
+    description: Give weapons, and take them from the catalog.
+    default: op
+  akashic.reload:
+    description: Reload the configuration.
+    default: op
+  akashic.reset:
+    description: Reset the cooldowns of a player.
+    default: op
+  akashic.bypass.cooldown:
+    description: Use abilities without a cooldown.
+    default: false
+  akashic.bypass.limit:
+    description: Carry and own any number of weapons.
+    default: false
+  akashic.admin:
+    description: Every administrative Akashic permission. Does not include the bypasses.
+    default: op
+    children:
+      akashic.use: true
+      akashic.menu: true
+      akashic.recall: true
+      akashic.release: true
+      akashic.release.others: true
+      akashic.give: true
+      akashic.reload: true
+      akashic.reset: true

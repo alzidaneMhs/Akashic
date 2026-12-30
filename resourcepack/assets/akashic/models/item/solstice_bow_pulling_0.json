@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "akashic:item/solstice_bow_pulling_0"
+  }
+}

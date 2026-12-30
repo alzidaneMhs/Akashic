@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_pickaxe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 7201
+      },
+      "model": "akashic:item/sunforged_pickaxe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7202
+      },
+      "model": "akashic:item/voidbreaker"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7203
+      },
+      "model": "akashic:item/frostbite_drill"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7204
+      },
+      "model": "akashic:item/emerald_excavator"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7205
+      },
+      "model": "akashic:item/infernal_crusher"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7206
+      },
+      "model": "akashic:item/titans_relic"
+    }
+  ]
+}
