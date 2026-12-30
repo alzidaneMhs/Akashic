@@ -2,6 +2,7 @@ package io.github.azenenen.akashic.item;
 
 import io.github.azenenen.akashic.core.Configuration;
 import io.github.azenenen.akashic.core.Messages;
+import io.github.azenenen.akashic.core.Prepared;
 import io.github.azenenen.akashic.weapon.Weapon;
 import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -31,6 +32,7 @@ public final class Titles implements Listener {
     private final Configuration configuration;
     private final WeaponItems items;
     private final Scoreboard scoreboard;
+    private final Prepared<Component> formatted;
     private final Map<UUID, String> current = new HashMap<>();
     /** Chat is handled on other threads. */
     private final Map<UUID, Component> prefixes = new ConcurrentHashMap<>();
@@ -39,6 +41,8 @@ public final class Titles implements Listener {
         this.configuration = configuration;
         this.items = items;
         this.scoreboard = scoreboard;
+        this.formatted = new Prepared<>(configuration,
+                weapon -> configuration.messages().text("title.format", "title", title(weapon)));
     }
 
     private Weapon titled(ItemStack item) {
@@ -58,7 +62,7 @@ public final class Titles implements Listener {
         if (weapon == null) {
             prefixes.remove(player.getUniqueId());
         } else {
-            prefixes.put(player.getUniqueId(), configuration.messages().text("title.format", "title", title(weapon)));
+            prefixes.put(player.getUniqueId(), formatted.get(weapon));
         }
         showAboveHead(player, configuration.settings().titlesAboveHead() ? weapon : null);
     }
@@ -92,6 +96,8 @@ public final class Titles implements Listener {
             Team team = scoreboard.getTeam(name);
             if (team == null) {
                 team = scoreboard.registerNewTeam(name);
+                // Having the same title must not make anybody visible.
+                team.setCanSeeFriendlyInvisibles(false);
             }
             Component prefix = prefixes.get(player.getUniqueId());
             if (!prefix.equals(team.prefix())) {

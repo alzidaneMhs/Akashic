@@ -74,7 +74,7 @@ menu:
 
 announcement:
   crafted: "<gold>✦</gold> <white><player></white> <gray>has forged</gray> <weapon><gray>!</gray>"
-  crafted-title: "<gold>✦</gold> <white><player></white> <gray>has forged</gray> <weapon> <gray>and is now known as</gray> <title><gray>!</gray>"
+  crafted-title: "<gold>✦</gold> <white><player></white> <gray>has forged</gray> <weapon> <gray>and earned the title</gray> <title><gray>!</gray>"
   released: "<gold>✦</gold> <weapon> <gray>has lost its owner and can be forged again.</gray>"
 
 title:

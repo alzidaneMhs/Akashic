@@ -39,6 +39,8 @@ public final class Owners {
         private boolean waiting;
         /** What it looked like last, with its enchantments and wear, or {@code null}. */
         private ItemStack item;
+        /** The same as text for the file, or {@code null} if it has changed since then. */
+        private String saved;
 
         private Owner(UUID player, String name, UUID serial, long since) {
             this.player = player;
@@ -74,6 +76,11 @@ public final class Owners {
 
         ItemStack item() {
             return item;
+        }
+
+        private void item(ItemStack latest) {
+            item = latest.clone();
+            saved = null;
         }
     }
 
@@ -140,7 +147,7 @@ public final class Owners {
     void seen(Owner owner, ItemStack item) {
         if (!owner.marked || !item.equals(owner.item)) {
             owner.marked = true;
-            owner.item = item.clone();
+            owner.item(item);
             changed = true;
         }
     }
@@ -155,14 +162,14 @@ public final class Owners {
         owner.marked = true;
         owner.waiting = true;
         if (item != null) {
-            owner.item = item.clone();
+            owner.item(item);
         }
         save();
     }
 
     void handedOver(Owner owner, ItemStack item) {
         owner.waiting = false;
-        owner.item = item.clone();
+        owner.item(item);
         save();
     }
 
@@ -243,7 +250,10 @@ public final class Owners {
             yaml.set(path + "marked", owner.marked);
             yaml.set(path + "waiting", owner.waiting);
             if (owner.item != null) {
-                yaml.set(path + "item", Base64.getEncoder().encodeToString(platform.writeItem(owner.item)));
+                if (owner.saved == null) {
+                    owner.saved = Base64.getEncoder().encodeToString(platform.writeItem(owner.item));
+                }
+                yaml.set(path + "item", owner.saved);
             }
         });
         Path next = file.resolveSibling("owners.yml.tmp");

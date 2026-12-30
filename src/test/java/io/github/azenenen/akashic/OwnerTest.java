@@ -228,9 +228,9 @@ class OwnerTest extends PluginTestBase {
         PlayerMock other = server.addPlayer();
         chat(other);
         assertTrue(craft(player, "sunbreaker", true));
-        assertEquals("✦ Tester has forged Sunbreaker and is now known as Sunlord!", chat(other));
+        assertEquals("✦ Tester has forged Sunbreaker and earned the title Sun!", chat(other));
         assertTrue(chat().contains("Tester has forged Sunbreaker"));
-        assertEquals("[Sunlord] ", aboveHead());
+        assertEquals("[Sun] ", aboveHead());
         assertFalse(craft(player, "worldsplitter", true), "already has a close weapon");
         String refusal = chat();
         assertTrue(refusal.contains("You can only own 1 close weapon"), refusal);
@@ -243,7 +243,7 @@ class OwnerTest extends PluginTestBase {
         assertTrue(craft(player, "voidbreaker", true));
         assertFalse(chat().contains("forged"), "pickaxes are not announced");
         assertTrue(craft(player, "leviathan", true));
-        assertTrue(chat().contains("Sovereign of the Deep"));
+        assertTrue(chat().contains("earned the title Deep!"));
     }
 
     @Test
@@ -532,18 +532,48 @@ class OwnerTest extends PluginTestBase {
         player.getInventory().setItem(1, weapon("tempest_arc"));
         player.getInventory().setHeldItemSlot(1);
         seconds(1);
-        assertEquals("[Eye of the Storm] ", aboveHead());
+        assertEquals("[Bolt] ", aboveHead());
         player.getInventory().setHeldItemSlot(5);
         seconds(1);
-        assertEquals("[Eye of the Storm] ", aboveHead(), "kept while it is carried");
-        assertEquals("[Eye of the Storm] <Tester> hi", say("hi"));
+        assertEquals("[Bolt] ", aboveHead(), "kept while it is carried");
+        assertEquals("[Bolt] <Tester> hi", say("hi"));
         player.getInventory().setItem(1, null);
         seconds(1);
-        assertEquals("[Sunlord] ", aboveHead());
+        assertEquals("[Sun] ", aboveHead());
         player.getInventory().clear();
         seconds(1);
         assertNull(aboveHead());
         assertEquals("<Tester> hi", say("hi"));
+        assertEquals(0, server.getScoreboardManager().getMainScoreboard().getTeams().size());
+    }
+
+    @Test
+    void titlesChangeWithTheFiles() throws IOException {
+        hold("sunbreaker");
+        seconds(1);
+        assertEquals("[Sun] ", aboveHead());
+        assertFalse(server.getScoreboardManager().getMainScoreboard().getEntryTeam(player.getName())
+                .canSeeFriendlyInvisibles(), "a title must not make anybody visible");
+        player.setOp(true);
+        change("weapons.yml", ">Sun<", ">Star<");
+        change("messages.yml", "<dark_gray>[</dark_gray><title>", "<dark_gray>(</dark_gray><title>");
+        run("ak reload");
+        seconds(1);
+        assertEquals("(Star] ", aboveHead());
+        assertEquals("(Star] <Tester> hi", say("hi"));
+    }
+
+    @Test
+    void whoeverLeavesWhileForgingLeavesNoTitle() {
+        craft(player, "sunbreaker", false);
+        ItemStack[] matrix = {new ItemStack(Material.NETHERITE_SWORD)};
+        new CraftItemEvent(server.getRecipe(id("sunbreaker")),
+                view(player, table(matrix, new ItemStack[] {weapon("sunbreaker")})),
+                InventoryType.SlotType.RESULT, 0, ClickType.LEFT, InventoryAction.PICKUP_ALL).callEvent();
+        Arrays.fill(matrix, null);
+        player.getInventory().addItem(weapon("sunbreaker"));
+        player.disconnect();
+        seconds(1);
         assertEquals(0, server.getScoreboardManager().getMainScoreboard().getTeams().size());
     }
 
@@ -554,7 +584,7 @@ class OwnerTest extends PluginTestBase {
         hold("sunbreaker");
         seconds(1);
         assertEquals(red, server.getScoreboardManager().getMainScoreboard().getEntryTeam(player.getName()));
-        assertEquals("[Sunlord] <Tester> hi", say("hi"));
+        assertEquals("[Sun] <Tester> hi", say("hi"));
     }
 
     @Test

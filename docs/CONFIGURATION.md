@@ -55,12 +55,14 @@ Files of an older version are updated when the server starts:
 
 - `config.yml` keeps your values and gets the new settings. `carry-limit` is replaced by `ownership`.
 - `weapons.yml` gets the weapons it lacks: the spears, before `version: 6` also Paradox, and before `version: 5` the
-  scythes, axes and the trident. A file with `version: 6` gets nothing else.
+  scythes, axes and the trident.
+- Before `version: 8`, the long titles in `weapons.yml` become short ones, for example "Deep" instead of "Sovereign of
+  the Deep". Titles that you wrote yourself stay. A file with `version: 6` or `7` gets nothing else.
 - Before `version: 6`, Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new
   texts, sounds and particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of
   these swords, copy them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons
   become mythical. Everything else stays. A file from before that is replaced.
-- `messages.yml` gets the new texts.
+- `messages.yml` gets the new texts. The announcement of a crafted weapon only changes if you had not changed it.
 
 The previous files stay in the folder as `config-old.yml`, `weapons-old.yml` and `messages-old.yml`
 (`-old-2` and so on if those already exist).

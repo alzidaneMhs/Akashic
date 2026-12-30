@@ -234,8 +234,8 @@ public final class CatalogMenu implements Listener {
         meta.displayName(Messages.upright(name));
         // Otherwise the sword of a button would show its damage.
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        items.decorate(meta, picture == null ? null : "menu/" + picture);
         item.setItemMeta(meta);
-        items.decorate(item, picture == null ? null : "menu/" + picture);
         return item;
     }
 
@@ -266,8 +266,8 @@ public final class CatalogMenu implements Listener {
             lore.add(Messages.upright(text("menu.take-copy")));
         }
         meta.lore(lore);
+        items.decorate(meta, null);
         icon.setItemMeta(meta);
-        items.decorate(icon, null);
         return icon;
     }
 

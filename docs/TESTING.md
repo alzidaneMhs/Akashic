@@ -140,8 +140,8 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 - [ ] The recipes in `/ak` need rare items only: two nether stars, a block of netherite and three kinds
       of items that fit the weapon. No item is needed more than twice.
 - [ ] Craft a sword. Everybody sees the announcement in chat.
-- [ ] The title is shown in chat, above the head and in the player list (Tab). It changes when you hold
-      another weapon with a title.
+- [ ] The title is one short word, such as `[Deep]`. It is shown in chat, above the head and in the player list
+      (Tab). It changes when you hold another weapon with a title.
 - [ ] The other player cannot craft the same sword: the result stays empty and a message says who owns it.
 - [ ] Put the sword into a chest, drop it, and put it into an item frame. The other player cannot take it.
 - [ ] Put it on an armor stand. If the other player takes it, it returns to you.

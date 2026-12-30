@@ -68,7 +68,9 @@ public final class Announcements implements Listener {
     }
 
     private void announce(Player player, Weapon weapon, ItemStack item) {
-        titles.check(player);
+        if (player.isOnline()) {
+            titles.check(player);
+        }
         boolean titled = configuration.settings().titles() && weapon.title() != null;
         Component text = configuration.messages().text(titled ? "announcement.crafted-title" : "announcement.crafted",
                 "player", player.getName(), "weapon", platform.withTooltip(WeaponItems.name(weapon), item),

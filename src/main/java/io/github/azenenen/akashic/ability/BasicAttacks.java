@@ -51,6 +51,8 @@ final class BasicAttacks implements Listener {
     private static final long COMBO_NANOS = 4_000_000_000L;
     /** The speed of a player is measured over so many ticks. */
     private static final int SPEED_TICKS = 3;
+    /** Nobody moves so many blocks in one tick. Whoever does was teleported. */
+    private static final double TELEPORTED = 8;
 
     /** Hits in a row on the same target. */
     private record Combo(UUID target, int hits, long nanos) {
@@ -113,7 +115,11 @@ final class BasicAttacks implements Listener {
                 continue;
             }
             Deque<Vector> way = ways.computeIfAbsent(player.getUniqueId(), id -> new ArrayDeque<>());
-            way.addFirst(player.getLocation().toVector());
+            Vector here = player.getLocation().toVector();
+            if (!way.isEmpty() && way.getFirst().distanceSquared(here) > TELEPORTED * TELEPORTED) {
+                way.clear();
+            }
+            way.addFirst(here);
             if (way.size() > SPEED_TICKS + 1) {
                 way.removeLast();
             }

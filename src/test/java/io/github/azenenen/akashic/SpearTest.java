@@ -346,6 +346,13 @@ class SpearTest extends PluginTestBase {
         stab(target);
         seconds(0.2);
         assertEquals(3 * 10 + 4 + 7, lost(target), 0.01, "not more than the limit");
+        player.setLocation(new Location(player.getWorld(), 300, 5, 0.5, 0, 0));
+        seconds(1);
+        player.setLocation(new Location(player.getWorld(), 0.5, 5, 0.5, 0, 0));
+        seconds(0.05);
+        stab(target);
+        seconds(0.2);
+        assertEquals(4 * 10 + 4 + 7, lost(target), 0.01, "being teleported is not speed");
     }
 
     /** A hit of 10 of which the armor keeps 8 away. */

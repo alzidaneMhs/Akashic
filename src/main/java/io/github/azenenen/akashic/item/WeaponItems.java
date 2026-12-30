@@ -4,6 +4,7 @@ import io.github.azenenen.akashic.core.Configuration;
 import io.github.azenenen.akashic.core.Messages;
 import io.github.azenenen.akashic.core.PaperPlatform;
 import io.github.azenenen.akashic.core.Platform;
+import io.github.azenenen.akashic.core.Prepared;
 import io.github.azenenen.akashic.weapon.Weapon;
 import io.github.azenenen.akashic.weapon.WeaponType;
 import java.util.ArrayList;
@@ -37,10 +38,12 @@ public final class WeaponItems {
 
     private final Configuration configuration;
     private final Platform platform;
+    private final Prepared<ItemStack> created;
 
     public WeaponItems(Configuration configuration, Platform platform) {
         this.configuration = configuration;
         this.platform = platform;
+        this.created = new Prepared<>(configuration, this::make);
     }
 
     /** The key of the weapon, for example {@code echo_saber}, or {@code null} for any other item. */
@@ -98,7 +101,12 @@ public final class WeaponItems {
         return item;
     }
 
+    /** A new item, without an owner. */
     public ItemStack create(Weapon weapon) {
+        return created.get(weapon).clone();
+    }
+
+    private ItemStack make(Weapon weapon) {
         ItemStack item = new ItemStack(weapon.type().material());
         ItemMeta meta = item.getItemMeta();
         meta.getPersistentDataContainer().set(WEAPON, PersistentDataType.STRING, weapon.id().toString());
@@ -131,11 +139,16 @@ public final class WeaponItems {
      */
     public void decorate(ItemStack item, String picture) {
         ItemMeta meta = item.getItemMeta();
+        decorate(meta, picture);
+        item.setItemMeta(meta);
+    }
+
+    /** The same for an item that is being changed anyway. */
+    public void decorate(ItemMeta meta, String picture) {
         platform.tooltipStyle(meta, new NamespacedKey(Weapon.NAMESPACE, "menu"));
         if (picture != null) {
             platform.itemModel(meta, new NamespacedKey(Weapon.NAMESPACE, picture));
         }
-        item.setItemMeta(meta);
     }
 
     private static void modifier(ItemMeta meta, String name, double amount) {

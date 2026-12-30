@@ -97,39 +97,39 @@ fully charged. For bows the arrow has to be fully drawn, shot without sneaking. 
 
 | Weapon | Title | Ordinary hits |
 |---|---|---|
-| Echo Saber | Voice of Echoes | Every hit is followed by an echo of itself. |
-| Sunbreaker | Sunlord | Hits set enemies on fire. The flames leap to others. |
-| Thornfang | Warden of Thorns | Hits leave thorns that make enemies bleed. |
-| Tidecaller | Tidelord | Hits break like waves and wash enemies away. |
-| Void Reaver | Herald of the Void | Hits wither enemies and drag them towards you. A second cut out of the void ignores armor. |
-| Glacial Edge | Frost Sovereign | Hits freeze and slow enemies. |
-| Blood Oath | Bloodsworn | Hits make enemies bleed and heal you. At full health they give you golden hearts instead, up to three. |
-| Seraphim | Archangel | Hits burn the undead, reveal enemies and heal you. A light follows each one and ignores armor. |
-| Verdant Fang | Keeper of the Grove | Hits poison enemies and let you regenerate. |
-| Stormcaller | Stormborn | Some hits call lightning that jumps to others. |
-| Abyssal Verdict | Judge of the Abyss | Hits darken the sight. The weak are executed. |
-| Astral Devourer | Devourer of Stars | Hits burst like a small star and pull others in. |
-| Paradox | Master of Time | Every third hit in a row on the same enemy strikes again with all three, and ignores armor. |
-| Soulreaper | Harvester of Souls | Hits wither enemies and finish the weak ones. |
-| Crimson Moon | Child of the Blood Moon | Hits make enemies bleed and give you their blood. |
-| Duskbringer | Walker of the Dusk | Hits bring darkness, and a second cut out of it. |
-| Autumn's End | Last Breath of Autumn | Hits stir up a wind that cuts everybody around. |
-| Eclipse Twinblade | Twilight Sovereign | Both blades cut, one right after the other. |
-| Worldsplitter | Breaker of Worlds | Hits shake the ground and burn everybody on it. |
-| Wyrmcleaver | Dragonlord | Hits burn like the breath of a dragon and weaken. |
-| Ragnarok | Harbinger of Ragnarok | Lightning jumps from your hits to other enemies. |
-| Elderwood | Voice of the Forest | Roots grab whom you hit, and the forest heals you. |
-| Bloodhowl | The Berserker | Hits steal life, and are fatal for the wounded. |
-| Skypiercer | Herald of the Sky | Wind follows every stab and pierces whoever stands behind. |
-| Phoenix Lance | Heir of the Phoenix | Hits burn, and hurt more the faster you move. |
-| Lunaris | Keeper of the Moon | Hits mark an enemy. The next one ignores its armor. |
-| Leviathan | Sovereign of the Deep | Hits and throws carry lightning and the weight of the sea. |
-| Solstice Bow | Archer of the Sun | Arrows set enemies on fire. The flames leap to others. |
-| Phantom String | Phantom Archer | Arrows are followed by a phantom that ignores armor. |
-| Wildheart Longbow | Heart of the Wild | Arrows poison and slow enemies. |
-| Winter's Grasp | Winter's Hunter | Arrows freeze and slow enemies. |
-| Bloodstring | Crimson Archer | Arrows make enemies bleed and heal you a little. |
-| Tempest Arc | Eye of the Storm | Some arrows call lightning that jumps to others. |
+| Echo Saber | Echo | Every hit is followed by an echo of itself. |
+| Sunbreaker | Sun | Hits set enemies on fire. The flames leap to others. |
+| Thornfang | Thorn | Hits leave thorns that make enemies bleed. |
+| Tidecaller | Tide | Hits break like waves and wash enemies away. |
+| Void Reaver | Void | Hits wither enemies and drag them towards you. A second cut out of the void ignores armor. |
+| Glacial Edge | Frost | Hits freeze and slow enemies. |
+| Blood Oath | Blood | Hits make enemies bleed and heal you. At full health they give you golden hearts instead, up to three. |
+| Seraphim | Angel | Hits burn the undead, reveal enemies and heal you. A light follows each one and ignores armor. |
+| Verdant Fang | Venom | Hits poison enemies and let you regenerate. |
+| Stormcaller | Storm | Some hits call lightning that jumps to others. |
+| Abyssal Verdict | Judge | Hits darken the sight. The weak are executed. |
+| Astral Devourer | Nova | Hits burst like a small star and pull others in. |
+| Paradox | Aeon | Every third hit in a row on the same enemy strikes again with all three, and ignores armor. |
+| Soulreaper | Soul | Hits wither enemies and finish the weak ones. |
+| Crimson Moon | Omen | Hits make enemies bleed and give you their blood. |
+| Duskbringer | Dusk | Hits bring darkness, and a second cut out of it. |
+| Autumn's End | Gale | Hits stir up a wind that cuts everybody around. |
+| Eclipse Twinblade | Umbra | Both blades cut, one right after the other. |
+| Worldsplitter | Quake | Hits shake the ground and burn everybody on it. |
+| Wyrmcleaver | Wyrm | Hits burn like the breath of a dragon and weaken. |
+| Ragnarok | Doom | Lightning jumps from your hits to other enemies. |
+| Elderwood | Elder | Roots grab whom you hit, and the forest heals you. |
+| Bloodhowl | Rage | Hits steal life, and are fatal for the wounded. |
+| Skypiercer | Sky | Wind follows every stab and pierces whoever stands behind. |
+| Phoenix Lance | Ember | Hits burn, and hurt more the faster you move. |
+| Lunaris | Luna | Hits mark an enemy. The next one ignores its armor. |
+| Leviathan | Deep | Hits and throws carry lightning and the weight of the sea. |
+| Solstice Bow | Dawn | Arrows set enemies on fire. The flames leap to others. |
+| Phantom String | Ghost | Arrows are followed by a phantom that ignores armor. |
+| Wildheart Longbow | Wild | Arrows poison and slow enemies. |
+| Winter's Grasp | Snow | Arrows freeze and slow enemies. |
+| Bloodstring | Vein | Arrows make enemies bleed and heal you a little. |
+| Tempest Arc | Bolt | Some arrows call lightning that jumps to others. |
 
 Each of these weapons except Leviathan exists only once on a server. See
 [ownership](CONFIGURATION.md#ownership).

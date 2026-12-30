@@ -8,7 +8,8 @@
 #   attack-speed    swings per second at full strength, 1.6 if left out
 #   enchantments    what the weapon has from the beginning, for example loyalty: 3
 #   model-data      number of the model on Minecraft 1.21 and 1.21.1
-#   title           what the owner of the weapon is called, see config.yml
+#   title           what the owner of the weapon is called, see config.yml. Best one short
+#                   word, because it is in front of the name.
 #   colors          one or more, the effects run from the first to the last
 #   attack          what ordinary charged hits, or fully drawn arrows, do in
 #                   addition. Leave out what you do not want. Times are in
@@ -41,7 +42,7 @@
 # "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 7
+version: 8
 
 weapons:
   echo_saber:
@@ -49,7 +50,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#c77dff:#f3b8ff>Echo Saber</gradient>"
-    title: "<gradient:#c77dff:#f3b8ff>Voice of Echoes</gradient>"
+    title: "<gradient:#c77dff:#f3b8ff>Echo</gradient>"
     colors: ["#c77dff", "#f3b8ff"]
     description:
       - "Three cries fly forward with shadows of the saber."
@@ -93,7 +94,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#ff9530:#ffe58a>Sunbreaker</gradient>"
-    title: "<gradient:#ff9530:#ffe58a>Sunlord</gradient>"
+    title: "<gradient:#ff9530:#ffe58a>Sun</gradient>"
     colors: ["#ff5a1f", "#ffb02e", "#fff1a8"]
     description:
       - "Releases the heat of the sun around you"
@@ -130,7 +131,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<#ff8fae>Thornfang"
-    title: "<#ff8fae>Warden of Thorns"
+    title: "<#ff8fae>Thorn"
     colors: ["#4f8a3a", "#ff8fae"]
     description:
       - "Thorns grow where you look. They hold"
@@ -169,7 +170,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<#4fd6cb>Tidecaller"
-    title: "<#4fd6cb>Tidelord"
+    title: "<#4fd6cb>Tide"
     colors: ["#1f6fd6", "#4fd6cb", "#e8ffff"]
     description:
       - "A wall of water rolls forward and carries"
@@ -212,7 +213,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#8a4dff:#3d1a78>Void Reaver</gradient>"
-    title: "<gradient:#8a4dff:#3d1a78>Herald of the Void</gradient>"
+    title: "<gradient:#b48dff:#8a4dff>Void</gradient>"
     colors: ["#b98aff", "#5a22b8", "#1d0b3a"]
     description:
       - "Rifts open all around the place you look at."
@@ -259,7 +260,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#7fd8ff:#ffffff>Glacial Edge</gradient>"
-    title: "<gradient:#7fd8ff:#ffffff>Frost Sovereign</gradient>"
+    title: "<gradient:#7fd8ff:#ffffff>Frost</gradient>"
     colors: ["#4fb8ff", "#bdeaff", "#ffffff"]
     description:
       - "An explosion of frost where you look"
@@ -298,7 +299,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#ff3b4e:#7a0f1c>Blood Oath</gradient>"
-    title: "<gradient:#ff3b4e:#7a0f1c>Bloodsworn</gradient>"
+    title: "<gradient:#ff3b4e:#de3042>Blood</gradient>"
     colors: ["#ff3b4e", "#7a0f1c"]
     description:
       - "Give a tenth of your health for golden hearts."
@@ -350,7 +351,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#fff3c4:#ffd25e>Seraphim</gradient>"
-    title: "<gradient:#fff3c4:#ffd25e>Archangel</gradient>"
+    title: "<gradient:#fff3c4:#ffd25e>Angel</gradient>"
     colors: ["#ffd25e", "#fff3c4", "#ffffff"]
     description:
       - "Light strikes down where you look and holds"
@@ -397,7 +398,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<#5fd36a>Verdant Fang"
-    title: "<#5fd36a>Keeper of the Grove"
+    title: "<#5fd36a>Venom"
     colors: ["#2f8f3a", "#8fe87a"]
     description:
       - "Roots strike up to five enemies around you"
@@ -438,7 +439,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#5ab8ff:#b57bff>Stormcaller</gradient>"
-    title: "<gradient:#5ab8ff:#b57bff>Stormborn</gradient>"
+    title: "<gradient:#5ab8ff:#b57bff>Storm</gradient>"
     colors: ["#5ab8ff", "#ffffff", "#b57bff"]
     description:
       - "Calls lightning on up to four enemies"
@@ -476,7 +477,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#9fb4d8:#2a4a8a>Abyssal Verdict</gradient>"
-    title: "<gradient:#9fb4d8:#2a4a8a>Judge of the Abyss</gradient>"
+    title: "<gradient:#9fb4d8:#5f7aad>Judge</gradient>"
     colors: ["#0d1b38", "#2a6a9a", "#9fe0ff"]
     description:
       - "Marks the enemy you look at. Your next hit"
@@ -515,7 +516,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#7b5cff:#ff7bd5>Astral Devourer</gradient>"
-    title: "<gradient:#7b5cff:#ff7bd5>Devourer of Stars</gradient>"
+    title: "<gradient:#7b5cff:#ff7bd5>Nova</gradient>"
     colors: ["#7b5cff", "#ff7bd5", "#ffffff"]
     description:
       - "Creates a small black hole where you look."
@@ -555,7 +556,7 @@ weapons:
     type: SWORD
     rarity: MYTHICAL
     name: "<gradient:#ffd98a:#2fb6a8>Paradox</gradient>"
-    title: "<gradient:#ffd98a:#2fb6a8>Master of Time</gradient>"
+    title: "<gradient:#ffd98a:#2fb6a8>Aeon</gradient>"
     colors: ["#fff3c4", "#e8b84a", "#2fb6a8"]
     description:
       - "Time stops for everybody around you, and blades"
@@ -597,7 +598,7 @@ weapons:
     type: SCYTHE
     rarity: MYTHICAL
     name: "<gradient:#5ff2e0:#1c6f86>Soulreaper</gradient>"
-    title: "<gradient:#5ff2e0:#1c6f86>Harvester of Souls</gradient>"
+    title: "<gradient:#5ff2e0:#268394>Soul</gradient>"
     colors: ["#c9fff6", "#3fe0d0", "#125a70"]
     description:
       - "A huge blade goes once around you. It cuts"
@@ -640,7 +641,7 @@ weapons:
     type: SCYTHE
     rarity: MYTHICAL
     name: "<gradient:#ff3b52:#7a0f2b>Crimson Moon</gradient>"
-    title: "<gradient:#ff3b52:#7a0f2b>Child of the Blood Moon</gradient>"
+    title: "<gradient:#ff3b52:#de3048>Omen</gradient>"
     colors: ["#ff9aa2", "#e3183a", "#5c0a1e"]
     description:
       - "A red moon rises, and the scythe flies through"
@@ -684,7 +685,7 @@ weapons:
     type: SCYTHE
     rarity: MYTHICAL
     name: "<gradient:#7c6bff:#241a4d>Duskbringer</gradient>"
-    title: "<gradient:#7c6bff:#241a4d>Walker of the Dusk</gradient>"
+    title: "<gradient:#aea3ff:#7c6bff>Dusk</gradient>"
     colors: ["#d9d2ff", "#7c6bff", "#1a1338"]
     description:
       - "You step through the dusk, past everybody in"
@@ -726,7 +727,7 @@ weapons:
     type: SCYTHE
     rarity: MYTHICAL
     name: "<gradient:#ffb545:#c4401c>Autumn's End</gradient>"
-    title: "<gradient:#ffb545:#c4401c>Last Breath of Autumn</gradient>"
+    title: "<gradient:#ffb545:#ca4c20>Gale</gradient>"
     colors: ["#ffe08a", "#f08a24", "#a8321a"]
     description:
       - "A storm of dry leaves wanders forward. It pulls"
@@ -770,7 +771,7 @@ weapons:
     type: SCYTHE
     rarity: MYTHICAL
     name: "<gradient:#ffd86b:#5b3fa8>Eclipse Twinblade</gradient>"
-    title: "<gradient:#ffd86b:#5b3fa8>Twilight Sovereign</gradient>"
+    title: "<gradient:#ffd86b:#8c6d96>Umbra</gradient>"
     colors: ["#fff2b8", "#ffb52e", "#6a3fd1", "#17102e"]
     description:
       - "Sun and moon, one blade at each end. They dance"
@@ -816,7 +817,7 @@ weapons:
     type: GREAT_AXE
     rarity: MYTHICAL
     name: "<gradient:#ff7a2f:#8a1f10>Worldsplitter</gradient>"
-    title: "<gradient:#ff7a2f:#8a1f10>Breaker of Worlds</gradient>"
+    title: "<gradient:#ff7a2f:#ca5121>Quake</gradient>"
     colors: ["#ffe07a", "#ff7a1f", "#8c1d0c"]
     description:
       - "The ground tears open in front of you. Rocks"
@@ -860,7 +861,7 @@ weapons:
     type: GREAT_AXE
     rarity: MYTHICAL
     name: "<gradient:#e07bff:#4a1880>Wyrmcleaver</gradient>"
-    title: "<gradient:#e07bff:#4a1880>Dragonlord</gradient>"
+    title: "<gradient:#e07bff:#a453cc>Wyrm</gradient>"
     colors: ["#ffd1ff", "#c04cff", "#3a0f6b"]
     description:
       - "The spirits of two dragons leave the axe. They"
@@ -905,7 +906,7 @@ weapons:
     type: GREAT_AXE
     rarity: MYTHICAL
     name: "<gradient:#9fd4ff:#2a4f9e>Ragnarok</gradient>"
-    title: "<gradient:#9fd4ff:#2a4f9e>Harbinger of Ragnarok</gradient>"
+    title: "<gradient:#9fd4ff:#4d77bb>Doom</gradient>"
     colors: ["#ffffff", "#8fc8ff", "#27458f"]
     description:
       - "The sky answers. Axes rain down where you look,"
@@ -947,7 +948,7 @@ weapons:
     type: AXE
     rarity: MYTHICAL
     name: "<gradient:#b7f06a:#3d7a2a>Elderwood</gradient>"
-    title: "<gradient:#b7f06a:#3d7a2a>Voice of the Forest</gradient>"
+    title: "<gradient:#b7f06a:#498630>Elder</gradient>"
     colors: ["#f3ffc2", "#8fd14f", "#2f6b2a"]
     description:
       - "An ancient tree shoots out of the ground and"
@@ -988,7 +989,7 @@ weapons:
     type: AXE
     rarity: MYTHICAL
     name: "<gradient:#ff5a3c:#5a0d14>Bloodhowl</gradient>"
-    title: "<gradient:#ff5a3c:#5a0d14>The Berserker</gradient>"
+    title: "<gradient:#ff5a3c:#d64732>Rage</gradient>"
     colors: ["#ffc2a8", "#f03a2a", "#4f0a12"]
     description:
       - "Throw the axe at an enemy. It jumps to the next"
@@ -1031,7 +1032,7 @@ weapons:
     type: SPEAR
     rarity: MYTHICAL
     name: "<gradient:#f2fcff:#4f9dff>Skypiercer</gradient>"
-    title: "<gradient:#f2fcff:#4f9dff>Herald of the Sky</gradient>"
+    title: "<gradient:#f2fcff:#4f9dff>Sky</gradient>"
     colors: ["#ffffff", "#bfeaff", "#5aa9ff"]
     description:
       - "The wind throws you high into the sky. From there"
@@ -1075,7 +1076,7 @@ weapons:
     type: SPEAR
     rarity: MYTHICAL
     name: "<gradient:#ffe08a:#ff4a1c>Phoenix Lance</gradient>"
-    title: "<gradient:#ffe08a:#ff4a1c>Heir of the Phoenix</gradient>"
+    title: "<gradient:#ffe08a:#ff4a1c>Ember</gradient>"
     colors: ["#fff3b0", "#ffab2e", "#f0421a"]
     description:
       - "You become the phoenix and rush through everybody"
@@ -1119,7 +1120,7 @@ weapons:
     type: SPEAR
     rarity: MYTHICAL
     name: "<gradient:#f4f1ff:#8f8cff>Lunaris</gradient>"
-    title: "<gradient:#f4f1ff:#8f8cff>Keeper of the Moon</gradient>"
+    title: "<gradient:#f4f1ff:#8f8cff>Luna</gradient>"
     colors: ["#ffffff", "#cfd2ff", "#8580f0"]
     description:
       - "The moon rises where you look. Spears of its light"
@@ -1162,7 +1163,7 @@ weapons:
     type: BOW
     rarity: MYTHICAL
     name: "<gradient:#ff9530:#ffe58a>Solstice Bow</gradient>"
-    title: "<gradient:#ff9530:#ffe58a>Archer of the Sun</gradient>"
+    title: "<gradient:#ff9530:#ffe58a>Dawn</gradient>"
     colors: ["#ff5a1f", "#ffb02e", "#fff1a8"]
     description:
       - "The arrow explodes in sunfire where it lands."
@@ -1197,7 +1198,7 @@ weapons:
     type: BOW
     rarity: MYTHICAL
     name: "<gradient:#8a4dff:#c9b3ff>Phantom String</gradient>"
-    title: "<gradient:#8a4dff:#c9b3ff>Phantom Archer</gradient>"
+    title: "<gradient:#8a4dff:#c9b3ff>Ghost</gradient>"
     colors: ["#8a4dff", "#c9b3ff"]
     description:
       - "The arrow flies through up to four enemies"
@@ -1232,7 +1233,7 @@ weapons:
     type: BOW
     rarity: MYTHICAL
     name: "<#7fc75a>Wildheart Longbow"
-    title: "<#7fc75a>Heart of the Wild"
+    title: "<#7fc75a>Wild"
     colors: ["#3d7a2e", "#a8e87a"]
     description:
       - "Roots grow where the arrow lands."
@@ -1269,7 +1270,7 @@ weapons:
     type: BOW
     rarity: MYTHICAL
     name: "<gradient:#7fd8ff:#ffffff>Winter's Grasp</gradient>"
-    title: "<gradient:#7fd8ff:#ffffff>Winter's Hunter</gradient>"
+    title: "<gradient:#7fd8ff:#ffffff>Snow</gradient>"
     colors: ["#4fb8ff", "#ffffff"]
     description:
       - "Shoots five arrows in a row that slow enemies."
@@ -1305,7 +1306,7 @@ weapons:
     type: BOW
     rarity: MYTHICAL
     name: "<#ff3b4e>Bloodstring"
-    title: "<#ff3b4e>Crimson Archer"
+    title: "<#ff3b4e>Vein"
     colors: ["#ff3b4e", "#7a0f1c"]
     description:
       - "The arrow deals much more damage"
@@ -1341,7 +1342,7 @@ weapons:
     type: BOW
     rarity: MYTHICAL
     name: "<gradient:#5ab8ff:#b57bff>Tempest Arc</gradient>"
-    title: "<gradient:#5ab8ff:#b57bff>Eye of the Storm</gradient>"
+    title: "<gradient:#5ab8ff:#b57bff>Bolt</gradient>"
     colors: ["#5ab8ff", "#ffffff", "#b57bff"]
     description:
       - "Lightning strikes the enemy you hit"
@@ -1379,7 +1380,7 @@ weapons:
     type: TRIDENT
     rarity: MYTHICAL
     name: "<gradient:#5fffe1:#0b4f8a>Leviathan</gradient>"
-    title: "<gradient:#5fffe1:#0b4f8a>Sovereign of the Deep</gradient>"
+    title: "<gradient:#5fffe1:#2484a4>Deep</gradient>"
     colors: ["#eafffb", "#3fd9d0", "#1668b8", "#08305c"]
     description:
       - "A whirlpool opens where you look and holds"

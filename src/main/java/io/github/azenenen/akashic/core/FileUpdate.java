@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -26,14 +27,22 @@ final class FileUpdate {
     private static final int CONFIG_VERSION = 4;
     /**
      * Version 2 changed almost every number, versions 3 and 4 the recipes, version 4 also the rarity. Version 5
-     * added types of weapons and remade two abilities, version 6 added a sword and remade three. Version 7 added spears.
+     * added types of weapons and remade two abilities, version 6 added a sword and remade three. Version 7 added spears,
+     * version 8 made the titles short.
      */
-    private static final int WEAPONS_VERSION = 7;
+    private static final int WEAPONS_VERSION = 8;
     private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
     private static final Set<String> TYPES_OF_VERSION_7 = Set.of("SPEAR");
     private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");
     private static final List<String> ADDED_IN_VERSION_6 = List.of("paradox");
     private static final List<String> REMADE_IN_VERSION_6 = List.of("blood_oath", "void_reaver", "seraphim");
+    private static final Set<String> TITLES_BEFORE_VERSION_8 = Set.of("Voice of Echoes", "Sunlord", "Warden of Thorns",
+            "Tidelord", "Herald of the Void", "Frost Sovereign", "Bloodsworn", "Archangel", "Keeper of the Grove",
+            "Stormborn", "Judge of the Abyss", "Devourer of Stars", "Master of Time", "Harvester of Souls",
+            "Child of the Blood Moon", "Walker of the Dusk", "Last Breath of Autumn", "Twilight Sovereign",
+            "Breaker of Worlds", "Dragonlord", "Harbinger of Ragnarok", "Voice of the Forest", "The Berserker",
+            "Herald of the Sky", "Heir of the Phoenix", "Keeper of the Moon", "Archer of the Sun", "Phantom Archer",
+            "Heart of the Wild", "Winter's Hunter", "Crimson Archer", "Eye of the Storm", "Sovereign of the Deep");
     /** The first version protected these, which nobody has to have wanted. */
     private static final List<String> FIRST_PROTECTED =
             List.of("VILLAGER", "WANDERING_TRADER", "IRON_GOLEM", "SNOW_GOLEM", "ALLAY");
@@ -42,6 +51,10 @@ final class FileUpdate {
     private static final Set<List<String>> FIRST_ANNOUNCED = Set.of(List.of("SWORD", "BOW"),
             List.of("SWORD", "SCYTHE", "GREAT_AXE", "AXE", "BOW", "TRIDENT"));
     private static final String PROTECTED = "abilities.protected-entities";
+    private static final String CRAFTED = "announcement.crafted-title";
+    /** What {@link #CRAFTED} was as long as titles were long. A single word sounded odd in it. */
+    private static final String FIRST_CRAFTED = "<gold>✦</gold> <white><player></white> <gray>has forged</gray> "
+            + "<weapon> <gray>and is now known as</gray> <title><gray>!</gray>";
 
     private FileUpdate() {
     }
@@ -120,10 +133,11 @@ final class FileUpdate {
             remade.addAll(REMADE_IN_VERSION_6);
         }
         addTypes(old, included, TYPES_OF_VERSION_7);
+        shortenTitles(old, included);
         old.options().setHeader(included.options().getHeader());
         old.set("version", WEAPONS_VERSION);
         old.save(file);
-        plugin.getLogger().warning("weapons.yml has the new weapons now"
+        plugin.getLogger().warning("weapons.yml has the new weapons and short titles now"
                 + (remade.isEmpty() ? "" : ", and the abilities of " + String.join(", ", remade) + " were remade")
                 + ". The previous file is " + backup.getFileName() + ".");
     }
@@ -150,6 +164,17 @@ final class FileUpdate {
                 for (String part : parts) {
                     weapons.set(path + "." + part, included.get(path + "." + part));
                 }
+            }
+        }
+    }
+
+    /** Titles that somebody else came up with stay. */
+    private static void shortenTitles(YamlConfiguration weapons, YamlConfiguration included) {
+        for (String key : included.getConfigurationSection("weapons").getKeys(false)) {
+            String path = "weapons." + key + ".title";
+            String title = weapons.getString(path);
+            if (title != null && TITLES_BEFORE_VERSION_8.contains(MiniMessage.miniMessage().stripTags(title))) {
+                weapons.set(path, included.getString(path));
             }
         }
     }
@@ -193,6 +218,10 @@ final class FileUpdate {
         boolean changed = texts.contains("limit");
         // The carry limit became the ownership of weapons.
         texts.set("limit", null);
+        if (FIRST_CRAFTED.equals(texts.getString(CRAFTED))) {
+            texts.set(CRAFTED, included.getString(CRAFTED));
+            changed = true;
+        }
         for (String key : included.getKeys(true)) {
             if (!texts.contains(key) && !included.isConfigurationSection(key)) {
                 texts.set(key, included.get(key));

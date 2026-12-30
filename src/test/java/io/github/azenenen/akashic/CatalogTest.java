@@ -230,6 +230,8 @@ class CatalogTest extends PluginTestBase {
         assertEquals(30, weapons.stream().map(Weapon::title).distinct().filter(java.util.Objects::nonNull).count());
         assertEquals(30, weapons.stream().map(weapon -> weapon.type() + weapon.attack().params().numbers().toString())
                 .distinct().count());
+        weapons.forEach(weapon -> assertTrue(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                .stripTags(weapon.title()).matches("[A-Z][a-z]{2,4}"), "in front of names, so short: " + weapon.title()));
         weapons.forEach(weapon -> assertTrue(weapon.colors().size() >= 2 || weapon.type() == WeaponType.PICKAXE));
     }
 
@@ -336,7 +338,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("35 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(7, weapons.getInt("version"));
+        assertEquals(8, weapons.getInt("version"));
         assertEquals("time_stop", weapons.getString("weapons.paradox.ability.id"));
         assertEquals(8, weapons.getInt("weapons.void_reaver.ability.rifts"));
         assertFalse(weapons.contains("weapons.void_reaver.ability.duration"), "no longer has a meaning");
@@ -436,7 +438,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("35 weapons"), "this server is older than spears: " + answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(7, weapons.getInt("version"));
+        assertEquals(8, weapons.getInt("version"));
         assertEquals("sky_dive", weapons.getString("weapons.skypiercer.ability.id"));
         assertEquals("phoenix_flight", weapons.getString("weapons.phoenix_lance.ability.id"));
         assertEquals("moonfall", weapons.getString("weapons.lunaris.ability.id"));
@@ -451,6 +453,44 @@ class CatalogTest extends PluginTestBase {
         run("ak reload");
         assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
         assertFalse(Files.exists(file("config-old-2.yml")), "only once");
+    }
+
+    /** Up to version 7 the titles were longer than most names. */
+    @Test
+    void longTitlesBecomeShort() throws IOException {
+        YamlConfiguration weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        weapons.set("version", 7);
+        weapons.set("weapons.leviathan.title", "<gradient:#5fffe1:#0b4f8a>Sovereign of the Deep</gradient>");
+        weapons.set("weapons.winters_grasp.title", "<gradient:#7fd8ff:#ffffff>Winter's Hunter</gradient>");
+        weapons.set("weapons.skypiercer.title", "<gradient:#f2fcff:#4f9dff>Herald of the Sky</gradient>");
+        weapons.set("weapons.sunbreaker.title", "<red>King of the Sun");
+        weapons.set("weapons.tidecaller.title", null);
+        weapons.set("weapons.leviathan.attack-damage", 77);
+        weapons.save(file("weapons.yml").toFile());
+        YamlConfiguration texts = YamlConfiguration.loadConfiguration(file("messages.yml").toFile());
+        String crafted = texts.getString("announcement.crafted-title");
+        texts.set("announcement.crafted-title", crafted.replace("and earned the title", "and is now known as"));
+        texts.save(file("messages.yml").toFile());
+
+        player.setOp(true);
+        assertFalse(run("ak reload").contains("problems"));
+        weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        assertEquals(8, weapons.getInt("version"));
+        assertTrue(weapons.getString("weapons.leviathan.title").contains(">Deep<"));
+        assertTrue(weapons.getString("weapons.winters_grasp.title").contains(">Snow<"));
+        assertTrue(weapons.getString("weapons.skypiercer.title").contains(">Sky<"));
+        assertEquals("<red>King of the Sun", weapons.getString("weapons.sunbreaker.title"), "changed by the owner");
+        assertFalse(weapons.contains("weapons.tidecaller.title"), "removed by the owner");
+        assertEquals(77, weapons.getInt("weapons.leviathan.attack-damage"), "changed by the owner");
+        texts = YamlConfiguration.loadConfiguration(file("messages.yml").toFile());
+        assertEquals(crafted, texts.getString("announcement.crafted-title"));
+        texts.set("announcement.crafted-title", "<title> it is");
+        texts.save(file("messages.yml").toFile());
+        run("ak reload");
+        assertEquals("<title> it is", YamlConfiguration.loadConfiguration(file("messages.yml").toFile())
+                .getString("announcement.crafted-title"), "changed by the owner");
+        assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
+        assertFalse(Files.exists(file("messages-old-2.yml")), "only once");
     }
 
     /** Before Minecraft 1.21.11 there is no item for them. */

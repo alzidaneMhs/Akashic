@@ -108,11 +108,12 @@ public final class Combat implements Listener {
 
     public List<LivingEntity> around(Player player, Location center, double radius, int limit) {
         Location from = center.clone().add(0, 0.5, 0);
-        List<LivingEntity> found = new ArrayList<>(center.getWorld().getNearbyLivingEntities(center, radius + 3,
-                target -> canTarget(player, target) && distance(center, target) <= radius
-                        && platform.isClear(from, target)));
-        found.sort(Comparator.comparingDouble(target -> distance(center, target)));
-        return found.subList(0, Math.min(found.size(), Math.min(limit, settings.get().maxTargets())));
+        List<LivingEntity> near = new ArrayList<>(center.getWorld().getNearbyLivingEntities(center, radius + 3,
+                target -> distance(center, target) <= radius && canTarget(player, target)));
+        near.sort(Comparator.comparingDouble(target -> distance(center, target)));
+        // Looking for walls takes the longest by far, so that ends as soon as there are enough.
+        return near.stream().filter(target -> platform.isClear(from, target))
+                .limit(Math.max(0, Math.min(limit, settings.get().maxTargets()))).toList();
     }
 
     private static double distance(Location point, LivingEntity target) {
