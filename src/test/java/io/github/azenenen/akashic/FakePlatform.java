@@ -52,6 +52,7 @@ public final class FakePlatform implements Platform {
     String hint = "";
     final List<Location> lightning = new ArrayList<>();
     final Map<UUID, Double> miningSpeed = new HashMap<>();
+    final Set<UUID> still = new HashSet<>();
 
     @Override
     public void discover(Player player, Collection<NamespacedKey> recipes) {
@@ -148,6 +149,15 @@ public final class FakePlatform implements Platform {
     @Override
     public void miningSpeed(Player player, double bonus) {
         miningSpeed.put(player.getUniqueId(), bonus);
+    }
+
+    @Override
+    public void still(LivingEntity target, boolean now) {
+        if (now) {
+            still.add(target.getUniqueId());
+        } else {
+            still.remove(target.getUniqueId());
+        }
     }
 
     @Override

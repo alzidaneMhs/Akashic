@@ -19,7 +19,7 @@ except those of bows (sneak and shoot a fully drawn arrow), the trident and spea
 | Stormcaller | `stormcaller` | Thunderclap | 16 s | A thundercloud appears up to 20 blocks away. It stuns enemies, follows the nearest one and strikes seven times, the last time much harder. You are faster for four seconds. |
 | Abyssal Verdict | `abyssal_verdict` | Execution Mark | 18 s | Chains drag the enemy you look at to you, from up to 22 blocks away. After three seconds a giant blade falls on it, or as soon as you strike it. It hurts more below half health, and also hurts others nearby. |
 | Astral Devourer | `astral_devourer` | Event Horizon | 20 s | A black hole opens where you look, up to 20 blocks away. For 2.5 seconds it pulls enemies in and heals you. Then it collapses, and six stars fall one after another on the enemies it held. |
-| Paradox | `paradox` | Time Stop | 18 s | Time stops for everybody around you, and blades gather in the air. They all strike when it runs again. Nobody can raise an arm until then. Up to four hearts that you lost in between come back. |
+| Paradox | `paradox` | Time Stop | 18 s | Time stops for everybody around you, and blades gather around each of them. Until the last blade has struck nobody walks, flies, rides or teleports away, elytra shut and stay shut for two more seconds, and arms are heavy. Up to four hearts that you lost in between come back. |
 | Gemini | `gemini` | Binary Star | 18 s | Both blades fly to where you look, up to 20 blocks away, and circle everybody there like two stars, one of fire and one of ice. After two seconds they cross and everything bursts. Nobody can move in the meantime. Needs both blades. |
 
 Of all weapons only Echo Saber ignores armor. Against all others armor, Protection and shields help, also against their
@@ -68,10 +68,10 @@ They swing more slowly than swords and hit harder. Eclipse Twinblade is the doub
 
 | Weapon | ID | Ability | Cooldown | Effect |
 |---|---|---|---|---|
-| Soulreaper | `soulreaper` | Soul Harvest | 16 s | A huge blade goes once around you and cuts weak enemies deeper. The souls of all it touches heal you. |
+| Soulreaper | `soulreaper` | Soul Harvest | 14 s | A huge blade goes once around you and cuts enemies below 40 % of their health deeper. The souls of all it touches heal you. |
 | Crimson Moon | `crimson_moon` | Blood Moon | 15 s | Throws the scythe under a red moon. It cuts everybody on its way out and back, and their blood heals you. |
 | Duskbringer | `duskbringer` | Dusk Step | 10 s | You step past everybody in front of you and stand behind them. A moment later all cuts open at once and bring darkness. |
-| Autumn's End | `autumns_end` | Autumn Tempest | 18 s | A storm of leaves wanders forward, pulls enemies in and throws them away when it tears apart. |
+| Autumn's End | `autumns_end` | Autumn Tempest | 16 s | A storm of leaves wanders forward, pulls enemies in and throws them away when it tears apart. |
 | Eclipse Twinblade | `eclipse_twinblade` | Eclipse Waltz | 18 s | Both blades dance around you, then an eclipse falls on everybody nearby. For eight seconds its shadow makes both blades stronger. |
 
 ## Great axes and axes
@@ -84,16 +84,16 @@ single log.
 
 | Weapon | ID | Ability | Cooldown | Effect |
 |---|---|---|---|---|
-| Worldsplitter | `worldsplitter` | World Rend | 18 s | The ground tears open in front of you and throws enemies into the air. The end of the crack erupts. |
-| Wyrmcleaver | `wyrmcleaver` | Twin Wyrms | 18 s | Two dragon spirits wind around each other, bite everybody in their way and burst together. |
-| Ragnarok | `ragnarok` | Rain of Axes | 22 s | Axes rain down where you look. The last one is giant and brings lightning. |
+| Worldsplitter | `worldsplitter` | World Rend | 16 s | The ground tears open in front of you and throws enemies into the air. It erupts below all of them and at the end of the crack. |
+| Wyrmcleaver | `wyrmcleaver` | Twin Wyrms | 16 s | Two dragon spirits wind around each other. They burst around the first enemy that both have bitten. |
+| Ragnarok | `ragnarok` | Rain of Axes | 20 s | Axes rain down where you look and pin down whom they hit, until the last one falls. That one is giant and brings lightning. |
 
 **Axes**
 
 | Weapon | ID | Ability | Cooldown | Effect |
 |---|---|---|---|---|
-| Elderwood | `elderwood` | Ancient Treefall | 16 s | An ancient tree grows in an instant and falls on everybody in front of you. |
-| Bloodhowl | `bloodhowl` | Blood Hunt | 14 s | Throws the axe. It jumps to up to six enemies and brings their blood back to you. |
+| Elderwood | `elderwood` | Ancient Treefall | 15 s | An ancient tree grows in an instant. Its roots hold everybody in front of you until it falls on them. |
+| Bloodhowl | `bloodhowl` | Blood Hunt | 14 s | Throws the axe. It strikes six times, jumps between all enemies nearby and brings their blood back to you. A single enemy is struck three times. |
 
 ## Spears
 
@@ -115,7 +115,7 @@ A player has room for one close weapon, so a spear takes the place of a sword, s
 
 | Weapon | ID | Ability | Cooldown | Effect |
 |---|---|---|---|---|
-| Leviathan | `leviathan` | Maelstrom | 22 s | A whirlpool holds everybody where you look, until a leviathan closes its jaws around them. |
+| Leviathan | `leviathan` | Maelstrom | 18 s | A whirlpool holds and grinds everybody where you look, until a leviathan closes its jaws around them. |
 
 Leviathan does everything an ordinary trident does and always comes back like one with Loyalty III.
 Holding the right mouse button throws it, so its ability needs sneaking and a right-click.
@@ -152,14 +152,14 @@ fully charged. For bows the arrow has to be fully drawn, shot without sneaking. 
 | Astral Devourer | Nova | Hits pull enemies together. The more there are, the harder you hit all of them. |
 | Paradox | Aeon | Every third hit in a row on the same enemy has the strength of all three. |
 | Gemini | Twin | The left blade follows every hit by itself. The right one burns, and enemies get slower. |
-| Soulreaper | Soul | Hits wither enemies and finish the weak ones. |
+| Soulreaper | Soul | Hits wither enemies, heal you a little and finish the weak ones. |
 | Crimson Moon | Omen | Hits make enemies bleed and give you their blood. |
 | Duskbringer | Dusk | A second cut follows out of the dark. Hits from behind are deadly. |
-| Autumn's End | Gale | Hits stir up a wind that cuts everybody around. |
+| Autumn's End | Gale | Hits stir up a wind that cuts the target a second time, and everybody around. |
 | Eclipse Twinblade | Umbra | Both blades cut everybody around you, and the second one as deep as the first. |
-| Worldsplitter | Quake | Hits shake the ground and burn everybody on it. |
+| Worldsplitter | Quake | The heaviest blow of all. It burns everybody nearby and slows the target. |
 | Wyrmcleaver | Wyrm | Hits burn like the breath of a dragon and weaken. |
-| Ragnarok | Doom | Lightning jumps from your hits to other enemies. |
+| Ragnarok | Doom | Lightning strikes whom you hit and jumps to others. |
 | Elderwood | Elder | Roots grab whom you hit, and the forest heals you. |
 | Bloodhowl | Rage | Hits steal life, and are fatal for the wounded. |
 | Skypiercer | Sky | Wind follows every stab and cuts whoever stands behind. |

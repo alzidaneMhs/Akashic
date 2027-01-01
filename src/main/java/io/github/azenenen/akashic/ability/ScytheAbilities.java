@@ -69,10 +69,10 @@ final class ScytheAbilities {
     }
 
     private void reap(Cast cast, LivingEntity target, double[] healing) {
-        boolean dying = Combat.healthPercent(target) < cast.number("execute-below-percent", 35);
+        boolean dying = Combat.healthPercent(target) < cast.number("execute-below-percent", 40);
         Location middle = Cast.middle(target);
         if (!combat.hit(cast.player(), target,
-                cast.number("damage", 10) + (dying ? cast.number("execute-damage", 6) : 0))) {
+                cast.number("damage", 26) + (dying ? cast.number("execute-damage", 14) : 0))) {
             return;
         }
         cast.impactSound(middle);
@@ -96,6 +96,7 @@ final class ScytheAbilities {
         Location start = cast.body();
         Location[] blade = {start.clone()};
         boolean[] returning = {false};
+        int[] turned = {0};
         double[] healing = {cast.number("max-heal", 8)};
         Set<UUID> cut = new HashSet<>();
         cast.useSound();
@@ -106,17 +107,18 @@ final class ScytheAbilities {
             Location here = blade[0];
             if (returning[0]) {
                 Vector way = cast.body().toVector().subtract(here.toVector());
-                double speed = Math.min(1.8, 0.4 + (step - out) * 0.12);
+                double speed = Math.min(1.8, 0.4 + (step - turned[0]) * 0.12);
                 // Back in the hand, or the player teleported away.
                 if (way.length() <= speed + 0.6 || way.length() > range * 4) {
                     return false;
                 }
-                here.add(way.normalize().multiply(Math.max(0.4, speed)));
+                here.add(way.normalize().multiply(speed));
             } else {
                 double share = Math.sin(Math.PI / 2 * Math.min(1, (step + 1.0) / out));
                 Location next = start.clone().add(direction.clone().multiply(range * share));
                 if (platform.isSolid(next) || step + 1 >= out) {
                     returning[0] = true;
+                    turned[0] = step;
                     // The way back cuts everybody again.
                     cut.clear();
                 } else {
@@ -273,9 +275,10 @@ final class ScytheAbilities {
             for (LivingEntity target : combat.around(player, eye[0].clone().add(0, 1, 0), radius)) {
                 boolean first = !caught.containsKey(target.getUniqueId());
                 if (first || step % interval == 0) {
-                    caught.put(target.getUniqueId(), combat.hit(player, target, cast.number("damage", 1.5)));
+                    caught.put(target.getUniqueId(), combat.hit(player, target, cast.number("damage", 7)));
                 }
                 if (step % 3 == 0 && caught.get(target.getUniqueId())) {
+                    combat.tether(target, 5);
                     combat.pull(target, eye[0].clone().add(0, 2.5, 0), cast.number("pull", 0.4));
                 }
             }
@@ -287,7 +290,7 @@ final class ScytheAbilities {
             cast.effects().pillar(cast.weapon(), eye[0], height);
             Location last = eye[0];
             eye[0] = null;
-            moves.explode(cast, center, radius, cast.number("burst-damage", 8),
+            moves.explode(cast, center, radius, cast.number("burst-damage", 30),
                     target -> combat.launch(target, last, cast.number("launch", 0.8)));
         });
         return null;

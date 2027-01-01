@@ -58,7 +58,7 @@
 # "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 16
+version: 17
 
 weapons:
   echo_saber:
@@ -638,9 +638,10 @@ weapons:
     title: "<gradient:#ffd98a:#2fb6a8>Aeon</gradient>"
     colors: ["#fff3c4", "#e8b84a", "#2fb6a8"]
     description:
-      - "Time stops for everybody around you, and blades"
-      - "gather in the air. They strike when it runs again."
-      - "What you lost in between never happened."
+      - "Time stops around you. Nobody walks, flies or"
+      - "teleports away until every blade that gathers in"
+      - "the air has struck. What you lost in between"
+      - "never happened."
     model-data: 7013
     attack-damage: 10
     attack:
@@ -654,10 +655,11 @@ weapons:
       radius: 6.5
       duration: 2
       cuts: 6
-      damage: 3
-      final-damage: 18
+      damage: 6
+      final-damage: 32
       rewind-max: 8
-      numb-level: 5
+      numb-level: 4
+      elytra-shut: 2
     sounds:
       - {id: "minecraft:block.beacon.deactivate", volume: 1.4, pitch: 1.4, phase: cast}
       - {id: "minecraft:block.bell.use", volume: 1.4, pitch: 0.5, phase: cast}
@@ -736,23 +738,25 @@ weapons:
       - "weak enemies deeper, and the souls of all it"
       - "touches fly to you and heal you."
     model-data: 7301
-    attack-damage: 12
-    attack-speed: 1.3
+    attack-damage: 14
+    attack-speed: 1.4
     attack:
-      text: "Hits wither enemies and finish the weak ones."
+      text: "Hits wither, heal you a little and finish the weak."
       wither: 3
-      execute-percent: 25
-      execute-damage: 5
+      heal: 1
+      max-heal: 1
+      execute-percent: 40
+      execute-damage: 14
     ability:
       id: soul_harvest
       name: "Soul Harvest"
-      cooldown: 16
+      cooldown: 14
       radius: 5.5
-      damage: 10
-      execute-below-percent: 35
-      execute-damage: 6
-      heal: 2
-      max-heal: 8
+      damage: 26
+      execute-below-percent: 40
+      execute-damage: 14
+      heal: 4
+      max-heal: 10
     sounds:
       - {id: "minecraft:entity.wither.shoot", volume: 0.6, pitch: 0.6, phase: cast}
       - {id: "minecraft:entity.player.attack.sweep", volume: 1.2, pitch: 0.5, phase: cast}
@@ -779,23 +783,23 @@ weapons:
       - "everybody in its way. Coming back it cuts them"
       - "again. Their blood heals you."
     model-data: 7302
-    attack-damage: 12
-    attack-speed: 1.3
+    attack-damage: 14
+    attack-speed: 1.4
     attack:
       text: "Hits make enemies bleed and give you their blood."
-      bleed-damage: 1
-      bleed-hits: 4
-      lifesteal-percent: 20
-      max-heal: 3
+      bleed-damage: 5
+      bleed-hits: 3
+      lifesteal-percent: 25
+      max-heal: 2
     ability:
       id: blood_moon
       name: "Blood Moon"
       cooldown: 15
       range: 13
       radius: 2
-      damage: 8
-      return-damage: 8
-      heal: 1.5
+      damage: 18
+      return-damage: 24
+      heal: 2
       max-heal: 8
     sounds:
       - {id: "minecraft:item.trident.throw", volume: 1.2, pitch: 0.6, phase: cast}
@@ -866,24 +870,26 @@ weapons:
       - "everybody in and turns them around, until it"
       - "tears apart and throws them away."
     model-data: 7304
-    attack-damage: 11
-    attack-speed: 1.4
+    attack-damage: 14
+    attack-speed: 1.5
     attack:
-      text: "Hits stir up a wind that cuts everybody around."
-      splash-damage: 3
+      text: "Hits stir up a wind that cuts them again, and others."
+      delayed-damage: 12
+      delay: 0.4
+      splash-damage: 6
       splash-radius: 3
       pull: 0.3
     ability:
       id: autumn_tempest
       name: "Autumn Tempest"
-      cooldown: 18
+      cooldown: 16
       range: 9
       radius: 4
       duration: 3
       interval: 0.5
-      damage: 1.5
+      damage: 7
       pull: 0.4
-      burst-damage: 9
+      burst-damage: 30
       launch: 0.8
     sounds:
       - {id: "minecraft:entity.breeze.wind_burst", volume: 1.2, pitch: 0.7, phase: cast}
@@ -955,29 +961,30 @@ weapons:
     title: "<gradient:#ff7a2f:#ca5121>Quake</gradient>"
     colors: ["#ffe07a", "#ff7a1f", "#8c1d0c"]
     description:
-      - "The ground tears open in front of you. Rocks"
-      - "throw everybody into the air, and where the"
-      - "crack ends the earth erupts."
+      - "The ground tears open in front of you. It throws"
+      - "everybody into the air and erupts below them and"
+      - "where the crack ends."
     model-data: 7401
-    attack-damage: 16
+    attack-damage: 26
     attack-speed: 0.9
     attack:
-      text: "Hits shake the ground and burn everybody on it."
-      splash-damage: 4
+      text: "Hits burn everybody nearby and slow your target."
+      splash-damage: 10
       splash-radius: 3
       burn: 3
-      knockback: 0.5
+      slow: 1.5
+      slow-level: 3
     ability:
       id: world_rend
       name: "World Rend"
-      cooldown: 18
+      cooldown: 16
       range: 14
       width: 3
-      damage: 8
+      damage: 16
       launch: 0.7
       burn: 4
       eruption-radius: 4
-      eruption-damage: 10
+      eruption-damage: 38
     sounds:
       - {id: "minecraft:item.mace.smash_ground_heavy", volume: 1.4, pitch: 0.6, phase: cast}
       - {id: "minecraft:entity.ravager.roar", volume: 0.8, pitch: 0.6, phase: cast}
@@ -1000,28 +1007,28 @@ weapons:
     colors: ["#ffd1ff", "#c04cff", "#3a0f6b"]
     description:
       - "The spirits of two dragons leave the axe. They"
-      - "wind around each other, bite everybody in their"
-      - "way and burst together."
+      - "wind around each other, bite whom they reach and"
+      - "burst around them."
     model-data: 7402
-    attack-damage: 15
+    attack-damage: 21
     attack-speed: 0.95
     attack:
       text: "Hits burn like the breath of a dragon and weaken."
       burn: 4
       weakness: 4
       glow: 4
-      splash-damage: 2
+      splash-damage: 8
       splash-radius: 2.5
     ability:
       id: twin_wyrms
       name: "Twin Wyrms"
-      cooldown: 18
+      cooldown: 16
       range: 18
       width: 3
-      damage: 5
+      damage: 12
       burn: 3
       explosion-radius: 4.5
-      explosion-damage: 9
+      explosion-damage: 30
       launch: 0.6
     sounds:
       - {id: "minecraft:entity.ender_dragon.growl", volume: 0.9, pitch: 1.3, phase: cast}
@@ -1044,26 +1051,26 @@ weapons:
     title: "<gradient:#9fd4ff:#4d77bb>Doom</gradient>"
     colors: ["#ffffff", "#8fc8ff", "#27458f"]
     description:
-      - "The sky answers. Axes rain down where you look,"
-      - "and the last one is as big as a house and"
-      - "brings the lightning with it."
+      - "The sky answers. Axes rain down where you look"
+      - "and pin your enemies down until the last one"
+      - "comes, as big as a house, with the lightning."
     model-data: 7403
-    attack-damage: 16
+    attack-damage: 22
     attack-speed: 0.9
     attack:
-      text: "Lightning jumps from your hits to other enemies."
-      chain-damage: 4
+      text: "Lightning strikes whom you hit and jumps to others."
+      chain-damage: 12
       chain-radius: 5
       chain-targets: 3
     ability:
       id: rain_of_axes
       name: "Rain of Axes"
-      cooldown: 22
+      cooldown: 20
       range: 16
       radius: 5
       axes: 7
-      damage: 4
-      final-damage: 11
+      damage: 10
+      final-damage: 40
       launch: 0.8
     sounds:
       - {id: "minecraft:event.raid.horn", volume: 2, pitch: 0.8, phase: cast}
@@ -1086,25 +1093,30 @@ weapons:
     title: "<gradient:#b7f06a:#498630>Elder</gradient>"
     colors: ["#f3ffc2", "#8fd14f", "#2f6b2a"]
     description:
-      - "An ancient tree shoots out of the ground and"
-      - "falls on everybody in front of you."
+      - "An ancient tree shoots out of the ground. Its"
+      - "roots hold everybody in front of you until it"
+      - "falls on them."
     model-data: 7404
-    attack-damage: 13
+    attack-damage: 19
     attack-speed: 1.1
     attack:
       text: "Roots grab whom you hit, and the forest heals you."
       slow: 2
       slow-level: 2
+      heal: 1
+      max-heal: 1
       regeneration: 3
     ability:
       id: ancient_treefall
       name: "Ancient Treefall"
-      cooldown: 16
+      cooldown: 15
       range: 10
       width: 5
-      damage: 17
+      damage: 42
       slow: 3
       slow-level: 3
+      root-damage: 4
+      root: 1
     sounds:
       - {id: "minecraft:block.wood.break", volume: 1.6, pitch: 0.5, phase: cast}
       - {id: "minecraft:block.big_dripleaf.tilt_up", volume: 1.6, pitch: 0.6, phase: cast}
@@ -1127,18 +1139,18 @@ weapons:
     title: "<gradient:#ff5a3c:#d64732>Rage</gradient>"
     colors: ["#ffc2a8", "#f03a2a", "#4f0a12"]
     description:
-      - "Throw the axe at an enemy. It jumps to the next"
-      - "one, and the next, and brings the blood of all"
-      - "of them back to you."
+      - "Throw the axe at an enemy. It jumps between all"
+      - "who are near, strikes up to six times and brings"
+      - "their blood back to you."
     model-data: 7405
-    attack-damage: 13
+    attack-damage: 18
     attack-speed: 1.15
     attack:
       text: "Hits steal life, and are fatal for the wounded."
       lifesteal-percent: 25
       max-heal: 4
-      execute-percent: 30
-      execute-damage: 4
+      execute-percent: 35
+      execute-damage: 10
     ability:
       id: blood_hunt
       name: "Blood Hunt"
@@ -1146,9 +1158,10 @@ weapons:
       range: 16
       jump: 8
       max-targets: 6
-      damage: 12
+      damage: 16
       heal: 2
       max-heal: 8
+      strikes: 3
     sounds:
       - {id: "minecraft:item.trident.throw", volume: 1.2, pitch: 0.7, phase: cast}
       - {id: "minecraft:entity.ravager.roar", volume: 0.6, pitch: 1.3, phase: cast}
@@ -1518,32 +1531,32 @@ weapons:
     title: "<gradient:#5fffe1:#2484a4>Deep</gradient>"
     colors: ["#eafffb", "#3fd9d0", "#1668b8", "#08305c"]
     description:
-      - "A whirlpool opens where you look and holds"
-      - "everybody. Then the leviathan closes its jaws"
-      - "around them and rises out of the deep."
+      - "A whirlpool opens where you look. It holds and"
+      - "grinds everybody, until the leviathan closes its"
+      - "jaws around them and rises out of the deep."
     model-data: 7501
-    attack-damage: 12
+    attack-damage: 18
     attack-speed: 1.1
     enchantments:
       loyalty: 3
     attack:
       text: "Hits and throws carry lightning and the weight of the sea."
-      chain-damage: 3
+      chain-damage: 10
       chain-radius: 4
       chain-targets: 2
       slow: 2
-      knockback: 0.5
     ability:
       id: maelstrom
       name: "Maelstrom"
-      cooldown: 22
+      cooldown: 18
       range: 18
       radius: 5.5
       duration: 2
       pull: 0.35
-      pull-damage: 2
-      damage: 15
+      pull-damage: 6
+      damage: 40
       launch: 0.9
+      interval: 0.5
     sounds:
       - {id: "minecraft:item.trident.riptide_3", volume: 1.3, pitch: 0.6, phase: cast}
       - {id: "minecraft:block.conduit.activate", volume: 1.6, pitch: 0.6, phase: cast}

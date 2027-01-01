@@ -63,8 +63,8 @@ class ScytheAndAxeTest extends PluginTestBase {
             most = Math.max(most, displays());
             seconds(0.05);
         }
-        // The mocked zombie is not moved, so storms and cracks that wander on leave it behind.
-        assertTrue(lost(target) >= 7 && lost(target) <= (key.equals("eclipse_twinblade") ? 8 * 5 + 28 : 24), key + " " + lost(target));
+        // The mocked zombie is not moved, so storms that wander on leave it behind.
+        assertTrue(lost(target) >= 20 && lost(target) <= 68, key + " " + lost(target));
         assertTrue(platform.particles > 500, key + " " + platform.particles);
         assertTrue(most > 0 || key.equals("wyrmcleaver"), key);
         seconds(8);
@@ -224,9 +224,9 @@ class ScytheAndAxeTest extends PluginTestBase {
         hold("soulreaper");
         rightClick();
         seconds(2);
-        assertEquals(10, lost(strong));
-        assertEquals(140 + 16, lost(weak));
-        assertEquals(5 + 4, player.getHealth(), 1e-9);
+        assertEquals(26, lost(strong));
+        assertEquals(140 + 40, lost(weak));
+        assertEquals(5 + 8, player.getHealth(), 1e-9);
     }
 
     @Test
@@ -236,10 +236,24 @@ class ScytheAndAxeTest extends PluginTestBase {
         hold("crimson_moon");
         rightClick();
         seconds(0.4);
-        assertEquals(8, lost(target));
+        assertEquals(18, lost(target));
         seconds(3);
-        assertEquals(16, lost(target));
-        assertEquals(8, player.getHealth(), 1e-9);
+        assertEquals(18 + 24, lost(target));
+        assertEquals(5 + 2 * 2, player.getHealth(), 1e-9);
+    }
+
+    /** It turns around in the hand, and had nowhere to fly back to. */
+    @Test
+    void bloodMoonMayBeThrownAgainstAWall() {
+        Zombie target = zombie(1.5, 0.5);
+        for (int i = 0; i < 9; i++) {
+            player.getWorld().getBlockAt(0, 5 + i % 3, 1 + i / 3).setType(Material.STONE);
+        }
+        hold("crimson_moon");
+        rightClick();
+        seconds(5);
+        assertEquals(24, lost(target), "on the way back");
+        assertEquals(0, displays());
     }
 
     @Test
@@ -291,9 +305,9 @@ class ScytheAndAxeTest extends PluginTestBase {
         pause();
         rightClick();
         seconds(4);
-        pack.forEach(target -> assertEquals(12, lost(target)));
+        pack.forEach(target -> assertEquals(2 * 16, lost(target), "six strikes for three enemies"));
         assertEquals(0, lost(far));
-        assertEquals(11, player.getHealth(), 1e-9);
+        assertEquals(13, player.getHealth(), 1e-9, "never more than 8");
     }
 
     /** Clicks within a quarter of a second count as one, by the real clock. */
@@ -322,7 +336,7 @@ class ScytheAndAxeTest extends PluginTestBase {
         player.setSneaking(true);
         assertEquals(Event.Result.DENY, click(Action.RIGHT_CLICK_AIR, null).useItemInHand());
         seconds(4);
-        assertEquals(17, lost(platform.lookedAt));
+        assertEquals(4 * 6 + 40, lost(platform.lookedAt));
     }
 
     @Test
@@ -338,7 +352,7 @@ class ScytheAndAxeTest extends PluginTestBase {
         ItemStack trident = weapon("leviathan");
         assertEquals(3, trident.getEnchantmentLevel(Enchantment.LOYALTY));
         assertEquals(Material.TRIDENT, trident.getType());
-        assertEquals(15, weapon("worldsplitter").getItemMeta().getAttributeModifiers(Attribute.GENERIC_ATTACK_DAMAGE)
+        assertEquals(25, weapon("worldsplitter").getItemMeta().getAttributeModifiers(Attribute.GENERIC_ATTACK_DAMAGE)
                 .iterator().next().getAmount(), 1e-9);
         assertTrue(weapon("ragnarok").getItemMeta().lore().toString().contains("GREAT AXE"));
         assertTrue(weapon("bloodhowl").getItemMeta().lore().toString().contains("Fells whole trees"));

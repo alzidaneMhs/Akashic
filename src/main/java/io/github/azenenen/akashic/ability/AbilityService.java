@@ -355,6 +355,7 @@ public final class AbilityService implements Listener {
     /** Ends the mining bonuses and removes everything that is still shown when the plugin is turned off. */
     public void stop(Iterable<? extends Player> players) {
         players.forEach(mining::stop);
+        combat.releaseAll();
         effects.clear();
     }
 }

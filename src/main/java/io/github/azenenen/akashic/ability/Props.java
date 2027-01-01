@@ -35,6 +35,8 @@ final class Props {
     private static final int MAX_BORN = 20;
     /** The client needs a moment to know the entity before it can animate it. */
     private static final int START_DELAY = 2;
+    /** How often something looks where the one is that it belongs to. */
+    private static final int FOLLOW_TICKS = 3;
     private static final Display.Brightness BRIGHT = new Display.Brightness(15, 15);
 
     private final Plugin plugin;
@@ -244,13 +246,7 @@ final class Props {
      */
     void thrown(ItemStack weapon, float size, Location start, Vector direction, double distance, float roll,
                 int delay, int ticks) {
-        // The tip of the texture points to the upper left as seen from the front of the display.
-        Vector side = Effects.sideOf(direction);
-        Vector up = side.clone().crossProduct(direction).normalize();
-        Vector normal = side.multiply(Math.cos(roll)).add(up.multiply(Math.sin(roll)));
-        Vector across = direction.clone().crossProduct(normal);
-        Quaternionf aim = new Quaternionf().setFromNormalized(new Matrix3f(across.toVector3f(),
-                direction.toVector3f(), normal.toVector3f())).rotateZ((float) Math.toRadians(-45));
+        Quaternionf aim = aimed(direction, roll);
         Location end = upright(start.clone().add(direction.clone().multiply(distance)));
         item(start, weapon, turned(aim, 0, 0.05f), display -> {
             change(display, Math.clamp(delay, 1, 6), turned(aim, 0, size));
@@ -259,6 +255,53 @@ final class Props {
                 display.teleport(end);
             });
         }, delay + ticks + 1);
+    }
+
+    /**
+     * The weapon hanging beside somebody with its tip towards them, until it flies into them. It goes where they go.
+     *
+     * @param middle where they are, or {@code null} once they are gone
+     * @param away   from them to the weapon
+     * @param still  whether they cannot move, so that nobody has to look where they are in the meantime
+     * @param delay  how long it hangs in the air before
+     */
+    void poised(ItemStack weapon, float size, Supplier<Location> middle, Vector away, float roll, int delay, int ticks,
+                boolean still) {
+        Location first = middle.get();
+        if (first == null) {
+            return;
+        }
+        Quaternionf aim = aimed(away.clone().normalize().multiply(-1), roll);
+        Location[] last = {first};
+        item(first.clone().add(away), weapon, turned(aim, 0, 0.05f), display -> {
+            change(display, Math.clamp(delay, 1, 6), turned(aim, 0, size));
+            for (int wait = 0; !still && wait < delay - FOLLOW_TICKS; wait += FOLLOW_TICKS) {
+                later(wait, display, () -> {
+                    Location now = middle.get();
+                    if (now != null && now.getWorld() == last[0].getWorld() && now.distanceSquared(last[0]) > 0.01) {
+                        last[0] = now;
+                        display.setTeleportDuration(FOLLOW_TICKS);
+                        display.teleport(upright(now.clone().add(away)));
+                    }
+                });
+            }
+            later(delay, display, () -> {
+                Location now = middle.get();
+                display.setTeleportDuration(ticks);
+                display.teleport(upright(now != null && now.getWorld() == last[0].getWorld() ? now : last[0]));
+            });
+        }, delay + ticks + 1);
+    }
+
+    /** Turns a weapon so that its tip goes ahead. */
+    private static Quaternionf aimed(Vector direction, float roll) {
+        // The tip of the texture points to the upper left as seen from the front of the display.
+        Vector side = Effects.sideOf(direction);
+        Vector up = side.clone().crossProduct(direction).normalize();
+        Vector normal = side.multiply(Math.cos(roll)).add(up.multiply(Math.sin(roll)));
+        Vector across = direction.clone().crossProduct(normal);
+        return new Quaternionf().setFromNormalized(new Matrix3f(across.toVector3f(),
+                direction.toVector3f(), normal.toVector3f())).rotateZ((float) Math.toRadians(-45));
     }
 
     /** A dark tear in the air. It faces a direction, opens and closes again. */

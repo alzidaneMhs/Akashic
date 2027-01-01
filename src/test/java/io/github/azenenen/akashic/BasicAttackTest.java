@@ -91,7 +91,7 @@ class BasicAttackTest extends PluginTestBase {
     void bleedingEnds() {
         hitWith("crimson_moon");
         seconds(5);
-        assertEquals(10 + 4, lost(target));
+        assertEquals(10 + 3 * 5, lost(target));
     }
 
     @Test
@@ -180,13 +180,24 @@ class BasicAttackTest extends PluginTestBase {
         assertTrue(target.getVelocity().getZ() < 0, "pulled");
         target.setVelocity(new org.bukkit.util.Vector());
         hitWith("leviathan");
-        assertTrue(target.getVelocity().getZ() > 0, "pushed");
+        assertEquals(0, target.getVelocity().getZ(), "stays within reach");
+        assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
+        target.removePotionEffect(PotionEffectType.SLOWNESS);
         hitWith("glacial_edge");
         assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
         assertTrue(target.getFreezeTicks() > 140);
         hitWith("verdant_fang");
         assertTrue(target.hasPotionEffect(PotionEffectType.POISON));
         assertTrue(player.hasPotionEffect(PotionEffectType.REGENERATION));
+    }
+
+    @Test
+    void weaponsCanPushIfTheOwnerWantsThat() throws java.io.IOException {
+        change("weapons.yml", "weight of the sea.\"", "weight of the sea.\"\n      knockback: 0.5");
+        player.setOp(true);
+        assertFalse(run("ak reload").contains("problems"));
+        hitWith("leviathan");
+        assertTrue(target.getVelocity().getZ() > 0);
     }
 
     @Test

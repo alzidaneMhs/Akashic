@@ -72,6 +72,9 @@ public interface Platform {
     /** Sets how much faster the player mines, 1 being twice as fast and 0 removing the bonus. */
     void miningSpeed(Player player, double bonus);
 
+    /** Lets the target neither walk, jump nor fall by itself, or ends that. A crash cannot leave it behind. */
+    void still(LivingEntity target, boolean still);
+
     /** Whether the block is part of a tree top that nobody placed. */
     boolean isNaturalLeaf(Block block);
 

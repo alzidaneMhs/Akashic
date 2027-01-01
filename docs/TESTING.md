@@ -77,8 +77,11 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
       fall on them.
 - [ ] Endermen cannot teleport away while Thornfang, Seraphim, Verdant Fang, Glacial Edge, Tidecaller, Stormcaller,
       Abyssal Verdict, Sunbreaker or Astral Devourer holds them, and players cannot use ender pearls.
-- [ ] Paradox: a clock appears under you and enemies cannot move for two seconds. Blades hang around them and
-      strike one after another. Health you lost in between comes back.
+- [ ] Paradox: a clock appears under you. Enemies cannot move until the last blade has struck, about 2.7 seconds, not even
+      in the air. The blades hang right around them. Health you lost in between comes back.
+- [ ] Paradox: use it on a friend who flies with elytra and fires rockets. They must stop in the air, hang there without
+      shaking much, and fall afterwards. Two seconds later the elytra work again. Also try it while they ride a horse,
+      and with an ender pearl. Nobody may be kicked for flying.
 - [ ] Paradox: a circle around the enemy fills up with every hit, and the third one hurts much more
 - [ ] Gemini: see below
 - [ ] Fight a friend in netherite armor with Protection IV. Echo Saber should be one of the best there, and others
@@ -136,11 +139,12 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 
 **Great axes and axes: right-click**
 
-- [ ] Worldsplitter: a crack with rocks runs forward and erupts at the end. No block is changed.
-- [ ] Wyrmcleaver: two dragons fly forward and explode
-- [ ] Ragnarok: seven axes and a giant one fall where you look
-- [ ] Elderwood: a tree grows and falls away from you, onto the enemies
-- [ ] Bloodhowl: the axe jumps between enemies and comes back
+- [ ] Worldsplitter: a crack with rocks runs forward. It erupts at the end and below everybody it threw up. No block is
+      changed.
+- [ ] Wyrmcleaver: two dragons fly forward and explode around the first enemy they reach
+- [ ] Ragnarok: seven axes and a giant one fall where you look. Whoever is hit cannot leave before the giant one.
+- [ ] Elderwood: a tree grows, holds the enemies in front of you and falls on them
+- [ ] Bloodhowl: the axe jumps between enemies and comes back. It strikes a single enemy three times.
 - [ ] Right-clicking a log uses the ability and does not strip the log
 - [ ] Breaking one log fells the whole tree. Try oak, a large jungle tree and one in the Nether.
 - [ ] Sneaking breaks one log only, and a log house stays standing

@@ -1,0 +1,208 @@
+# What version 17 replaced in weapons.yml. Only used to find out whether somebody had changed it.
+weapons:
+  paradox:
+    description:
+      - "Time stops for everybody around you, and blades"
+      - "gather in the air. They strike when it runs again."
+      - "What you lost in between never happened."
+    ability:
+      id: time_stop
+      name: "Time Stop"
+      cooldown: 18
+      radius: 6.5
+      duration: 2
+      cuts: 6
+      damage: 3
+      final-damage: 18
+      rewind-max: 8
+      numb-level: 5
+  soulreaper:
+    attack:
+      text: "Hits wither enemies and finish the weak ones."
+      wither: 3
+      execute-percent: 25
+      execute-damage: 5
+    ability:
+      id: soul_harvest
+      name: "Soul Harvest"
+      cooldown: 16
+      radius: 5.5
+      damage: 10
+      execute-below-percent: 35
+      execute-damage: 6
+      heal: 2
+      max-heal: 8
+    attack-damage: 12
+    attack-speed: 1.3
+  crimson_moon:
+    attack:
+      text: "Hits make enemies bleed and give you their blood."
+      bleed-damage: 1
+      bleed-hits: 4
+      lifesteal-percent: 20
+      max-heal: 3
+    ability:
+      id: blood_moon
+      name: "Blood Moon"
+      cooldown: 15
+      range: 13
+      radius: 2
+      damage: 8
+      return-damage: 8
+      heal: 1.5
+      max-heal: 8
+    attack-damage: 12
+    attack-speed: 1.3
+  autumns_end:
+    attack:
+      text: "Hits stir up a wind that cuts everybody around."
+      splash-damage: 3
+      splash-radius: 3
+      pull: 0.3
+    ability:
+      id: autumn_tempest
+      name: "Autumn Tempest"
+      cooldown: 18
+      range: 9
+      radius: 4
+      duration: 3
+      interval: 0.5
+      damage: 1.5
+      pull: 0.4
+      burst-damage: 9
+      launch: 0.8
+    attack-damage: 11
+    attack-speed: 1.4
+  worldsplitter:
+    description:
+      - "The ground tears open in front of you. Rocks"
+      - "throw everybody into the air, and where the"
+      - "crack ends the earth erupts."
+    attack:
+      text: "Hits shake the ground and burn everybody on it."
+      splash-damage: 4
+      splash-radius: 3
+      burn: 3
+      knockback: 0.5
+    ability:
+      id: world_rend
+      name: "World Rend"
+      cooldown: 18
+      range: 14
+      width: 3
+      damage: 8
+      launch: 0.7
+      burn: 4
+      eruption-radius: 4
+      eruption-damage: 10
+    attack-damage: 16
+  wyrmcleaver:
+    description:
+      - "The spirits of two dragons leave the axe. They"
+      - "wind around each other, bite everybody in their"
+      - "way and burst together."
+    attack:
+      text: "Hits burn like the breath of a dragon and weaken."
+      burn: 4
+      weakness: 4
+      glow: 4
+      splash-damage: 2
+      splash-radius: 2.5
+    ability:
+      id: twin_wyrms
+      name: "Twin Wyrms"
+      cooldown: 18
+      range: 18
+      width: 3
+      damage: 5
+      burn: 3
+      explosion-radius: 4.5
+      explosion-damage: 9
+      launch: 0.6
+    attack-damage: 15
+  ragnarok:
+    description:
+      - "The sky answers. Axes rain down where you look,"
+      - "and the last one is as big as a house and"
+      - "brings the lightning with it."
+    attack:
+      text: "Lightning jumps from your hits to other enemies."
+      chain-damage: 4
+      chain-radius: 5
+      chain-targets: 3
+    ability:
+      id: rain_of_axes
+      name: "Rain of Axes"
+      cooldown: 22
+      range: 16
+      radius: 5
+      axes: 7
+      damage: 4
+      final-damage: 11
+      launch: 0.8
+    attack-damage: 16
+  elderwood:
+    description:
+      - "An ancient tree shoots out of the ground and"
+      - "falls on everybody in front of you."
+    attack:
+      text: "Roots grab whom you hit, and the forest heals you."
+      slow: 2
+      slow-level: 2
+      regeneration: 3
+    ability:
+      id: ancient_treefall
+      name: "Ancient Treefall"
+      cooldown: 16
+      range: 10
+      width: 5
+      damage: 17
+      slow: 3
+      slow-level: 3
+    attack-damage: 13
+  bloodhowl:
+    description:
+      - "Throw the axe at an enemy. It jumps to the next"
+      - "one, and the next, and brings the blood of all"
+      - "of them back to you."
+    attack:
+      text: "Hits steal life, and are fatal for the wounded."
+      lifesteal-percent: 25
+      max-heal: 4
+      execute-percent: 30
+      execute-damage: 4
+    ability:
+      id: blood_hunt
+      name: "Blood Hunt"
+      cooldown: 14
+      range: 16
+      jump: 8
+      max-targets: 6
+      damage: 12
+      heal: 2
+      max-heal: 8
+    attack-damage: 13
+  leviathan:
+    description:
+      - "A whirlpool opens where you look and holds"
+      - "everybody. Then the leviathan closes its jaws"
+      - "around them and rises out of the deep."
+    attack:
+      text: "Hits and throws carry lightning and the weight of the sea."
+      chain-damage: 3
+      chain-radius: 4
+      chain-targets: 2
+      slow: 2
+      knockback: 0.5
+    ability:
+      id: maelstrom
+      name: Maelstrom
+      cooldown: 22
+      range: 18
+      radius: 5.5
+      duration: 2
+      pull: 0.35
+      pull-damage: 2
+      damage: 15
+      launch: 0.9
+    attack-damage: 12

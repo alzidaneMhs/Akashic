@@ -426,28 +426,31 @@ class SwordTest extends PluginTestBase {
         Zombie target = zombie(0.5, 4);
         Zombie boss = zombie(3, 2);
         boss.addScoreboardTag("akashic.boss");
-        Zombie escaped = zombie(-3, 2);
+        Zombie dead = zombie(-3, 2);
         Zombie late = zombie(0.5, 12);
         hold("paradox");
         rightClick();
-        assertEquals(3, lost(target));
+        assertEquals(6, lost(target));
         assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
-        assertEquals(4, target.getPotionEffect(PotionEffectType.MINING_FATIGUE).getAmplifier(), "the arms as well");
+        assertEquals(3, target.getPotionEffect(PotionEffectType.MINING_FATIGUE).getAmplifier(), "the arms as well");
         assertFalse(boss.hasPotionEffect(PotionEffectType.SLOWNESS));
         player.setHealth(9);
         seconds(1.8);
-        assertEquals(3, lost(target), "time stands still");
+        assertEquals(6, lost(target), "time stands still");
+        assertTrue(platform.still.contains(target.getUniqueId()));
+        assertTrue(teleportIsPrevented(target));
+        assertFalse(platform.still.contains(boss.getUniqueId()));
         assertEquals(9, player.getHealth());
         assertTrue(player.getWorld().getEntitiesByClass(ItemDisplay.class).size() >= 6, "blades in the air");
         late.teleport(target.getLocation());
-        escaped.teleport(new Location(player.getWorld(), 0.5, 5, 40));
+        dead.setHealth(0);
         seconds(0.3);
         assertEquals(17, player.getHealth(), "8 of the 11 points come back");
         seconds(1);
-        assertEquals(6 * 3 + 18, lost(target));
-        assertEquals(36, lost(boss));
-        assertEquals(3, lost(escaped));
+        assertEquals(6 * 6 + 32, lost(target));
+        assertEquals(68, lost(boss));
         assertEquals(0, lost(late));
+        assertEquals(0, platform.still.size());
     }
 
     @Test

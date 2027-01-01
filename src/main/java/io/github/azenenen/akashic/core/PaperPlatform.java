@@ -35,6 +35,7 @@ import org.bukkit.util.Vector;
 /** The real server. */
 public final class PaperPlatform implements Platform {
 
+    private static final NamespacedKey STILL = new NamespacedKey(Weapon.NAMESPACE, "still");
     private static final NamespacedKey MINING_SPEED = new NamespacedKey(Weapon.NAMESPACE, "mining_speed");
     /** The game counts the way to the nearest log up to this number. */
     private static final int LOOSE_LEAF = 7;
@@ -166,6 +167,22 @@ public final class PaperPlatform implements Platform {
             // Transient modifiers are not saved, so a crash cannot leave the bonus behind.
             speed.addTransientModifier(new AttributeModifier(MINING_SPEED, bonus,
                     AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
+        }
+    }
+
+    @Override
+    public void still(LivingEntity target, boolean still) {
+        for (String name : List.of("movement_speed", "flying_speed", "jump_strength", "gravity")) {
+            Attribute attribute = attribute(name, "generic.");
+            AttributeInstance present = attribute == null ? null : target.getAttribute(attribute);
+            if (present == null) {
+                continue;
+            }
+            present.removeModifier(STILL);
+            if (still) {
+                present.addTransientModifier(new AttributeModifier(STILL, -1,
+                        AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.ANY));
+            }
         }
     }
 

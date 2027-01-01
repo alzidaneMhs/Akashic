@@ -30,11 +30,12 @@ final class TridentAbilities {
         return Map.of("maelstrom", this::maelstrom);
     }
 
-    /** A whirlpool holds everybody until the leviathan below it closes its jaws and rises. */
+    /** A whirlpool holds and grinds everybody until the leviathan below it closes its jaws and rises. */
     private String maelstrom(Cast cast) {
         Location center = combat.aimedPoint(cast.player(), cast.number("range", 18));
         double radius = cast.number("radius", 5.5);
         int duration = Math.max(8, cast.ticks("duration", 2));
+        int interval = Math.max(1, cast.ticks("interval", 0.5) / 2);
         // Whether the first small hit went through decides if the target may be pulled.
         Map<UUID, Boolean> caught = new HashMap<>();
         cast.useSound();
@@ -47,9 +48,12 @@ final class TridentAbilities {
             cast.visuals().draw(cast.weapon(), center.clone().add(0, 0.15, 0),
                     Shapes.whirlpool(radius, 1.4, 5, 60, step * 0.7), 1.7, 6);
             for (LivingEntity target : combat.around(cast.player(), center.clone().add(0, 0.5, 0), radius)) {
-                boolean free = caught.computeIfAbsent(target.getUniqueId(),
-                        id -> combat.hit(cast.player(), target, cast.number("pull-damage", 2)));
-                if (free) {
+                if (step % interval == 0 || !caught.containsKey(target.getUniqueId())) {
+                    caught.put(target.getUniqueId(),
+                            combat.strike(cast.player(), target, cast.number("pull-damage", 6)));
+                }
+                if (caught.get(target.getUniqueId())) {
+                    combat.tether(target, 4);
                     combat.pull(target, center, cast.number("pull", 0.35));
                 }
             }
@@ -75,7 +79,7 @@ final class TridentAbilities {
         cast.effects().nova(cast.weapon(), center.clone().add(0, 0.8, 0), radius * 0.8);
         moves.scatter(cast, center, 10, radius, List.of(Material.PRISMARINE, Material.SEA_LANTERN));
         platform.lightning(center);
-        moves.explode(cast, center.clone().add(0, 0.5, 0), radius, cast.number("damage", 14),
+        moves.explode(cast, center.clone().add(0, 0.5, 0), radius, cast.number("damage", 40),
                 target -> {
                     combat.launch(target, center, cast.number("launch", 0.9));
                     cast.effects().bolt(cast.weapon(), center.clone().add(0, height, 0), Cast.middle(target), 0.6);

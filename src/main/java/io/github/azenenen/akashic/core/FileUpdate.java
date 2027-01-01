@@ -40,13 +40,14 @@ final class FileUpdate {
      * abilities, and versions 11 and 12 did both for six more. Version 13 added a pair of swords, and version 14 gave
      * every sword a strength of its own instead of letting all of them ignore armor. Since version 15 the other weapons
      * do not ignore it either, only Echo Saber does, and version 16 made those stronger by what is special about them.
+     * Version 17 did that for the other scythes, the axes and the trident, and made the hold of Paradox a real one.
      */
-    private static final int WEAPONS_VERSION = 16;
+    private static final int WEAPONS_VERSION = 17;
     /** The files with what a version replaced, unless somebody had changed it. */
     private static final List<String> REPLACED =
             List.of("weapons-before-9.yml", "weapons-before-10.yml", "weapons-before-11.yml",
                     "weapons-before-12.yml", "weapons-before-14.yml", "weapons-before-15.yml",
-                    "weapons-before-16.yml");
+                    "weapons-before-16.yml", "weapons-before-17.yml");
     private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
     private static final Set<String> TYPES_OF_VERSION_7 = Set.of("SPEAR");
     private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");

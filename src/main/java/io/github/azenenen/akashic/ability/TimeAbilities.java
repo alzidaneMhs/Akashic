@@ -32,27 +32,33 @@ final class TimeAbilities {
         return Map.of("time_stop", this::timeStop);
     }
 
-    /** Time stands still for everybody but the player. Every blade set in the meantime strikes afterwards. */
+    /**
+     * Time stands still for everybody but the player. Every blade set in the meantime strikes afterwards, and until the
+     * last one has done so nobody gets away.
+     */
     private String timeStop(Cast cast) {
         Player player = cast.player();
         Location center = combat.ground(player.getLocation());
         double radius = cast.number("radius", 6.5);
-        int duration = Math.max(10, cast.ticks("duration", 2));
         int cuts = Math.clamp(cast.params().integer("cuts", 6), 1, 12);
+        int duration = Math.clamp(cast.ticks("duration", 2), 10, 200);
+        int over = duration + (cuts + 1) * BLADE_TICKS;
         double health = player.getHealth();
         cast.useSound();
-        clock(cast, center, radius, duration, duration + (cuts + 1) * BLADE_TICKS);
+        clock(cast, center, radius, duration, over);
+        ItemStack blade = moves.held(player);
         List<LivingEntity> held = new ArrayList<>();
         for (LivingEntity target : combat.around(player, center.clone().add(0, 1, 0), radius)) {
             // Whether this hit goes through decides if the target may be held.
-            if (combat.strike(player, target, cast.number("damage", 2))) {
-                combat.root(player, target, duration);
-                combat.numb(target, duration, cast.params().integer("numb-level", 5));
+            if (combat.strike(player, target, cast.number("damage", 6))) {
+                int ticks = combat.still(target, over, cast.ticks("elytra-shut", 2));
+                combat.numb(target, over, cast.params().integer("numb-level", 4));
+                if (held.size() < SURROUNDED) {
+                    surround(cast, target, blade, duration, cuts, ticks >= duration);
+                }
                 held.add(target);
             }
         }
-        ItemStack blade = moves.held(player);
-        held.stream().limit(SURROUNDED).forEach(target -> surround(cast, target, blade, duration, cuts));
         timeline.later(player, duration, () -> {
             // What happened to the player in the meantime did not happen.
             Combat.heal(player, Math.min(health - player.getHealth(), cast.number("rewind-max", 8)));
@@ -61,7 +67,7 @@ final class TimeAbilities {
         });
         timeline.repeat(player, duration + BLADE_TICKS, BLADE_TICKS, cuts, step -> {
             boolean last = step == cuts - 1;
-            double damage = last ? cast.number("final-damage", 6) : cast.number("damage", 2);
+            double damage = last ? cast.number("final-damage", 32) : cast.number("damage", 6);
             for (int i = 0; i < held.size(); i++) {
                 LivingEntity target = held.get(i);
                 if (!reach(cast, center, target, damage) || i >= SURROUNDED) {
@@ -81,7 +87,7 @@ final class TimeAbilities {
         return null;
     }
 
-    /** The blades do not follow somebody who got away, for example with an ender pearl. */
+    /** The blades do not follow somebody who was brought away, for example by a command. */
     private boolean reach(Cast cast, Location center, LivingEntity target, double damage) {
         return target.getWorld() == center.getWorld()
                 && target.getLocation().distance(center) <= 2 * cast.number("radius", 6.5)
@@ -94,7 +100,7 @@ final class TimeAbilities {
     }
 
     /** Blades that appear around a target one after another, and stay in the air until time runs again. */
-    private void surround(Cast cast, LivingEntity target, ItemStack blade, int duration, int cuts) {
+    private void surround(Cast cast, LivingEntity target, ItemStack blade, int duration, int cuts, boolean still) {
         double far = 1.6 + target.getWidth() / 2;
         for (int i = 0; i < cuts; i++) {
             Vector way = direction(i).setY(i % 3 * 0.45 - 0.2).normalize();
@@ -103,10 +109,13 @@ final class TimeAbilities {
             // The display needs two ticks before it can move.
             int waits = duration + (i + 1) * BLADE_TICKS - appears - 3;
             timeline.later(cast.player(), appears, () -> {
-                Location place = Cast.middle(target).add(way.clone().multiply(far));
-                cast.effects().props().thrown(blade, 1.5f, place, way.clone().multiply(-1), far,
-                        number, waits, BLADE_TICKS);
-                cast.visuals().draw(cast.weapon(), place, Shapes.sphere(0.3, 6), 1, 0);
+                if (!target.isValid()) {
+                    return;
+                }
+                Vector away = way.clone().multiply(far);
+                cast.effects().props().poised(blade, 1.5f, () -> target.isValid() ? Cast.middle(target) : null, away,
+                        number, waits, BLADE_TICKS, still);
+                cast.visuals().draw(cast.weapon(), Cast.middle(target).add(away), Shapes.sphere(0.3, 6), 1, 0);
             });
         }
     }

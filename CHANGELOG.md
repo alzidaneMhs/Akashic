@@ -10,6 +10,11 @@
 - Eclipse Twinblade, Duskbringer, the three spears and Phantom String can keep up with the swords. Both blades of
   Eclipse Twinblade cut everybody around and get stronger after the eclipse, Duskbringer is deadly from behind, Phoenix
   Lance heals and likes speed, and Moonfall leaves marks.
+- Soulreaper, Crimson Moon, Autumn's End, all axes and Leviathan can keep up as well. World Rend erupts below everybody
+  it throws up, the wyrms burst around their prey, and the roots, axes and jaws no longer miss whoever walks on.
+- Nobody escapes from Paradox any more. While time stands still, elytra shut and fireworks, horses and ender pearls are
+  of no use, and the blades hang around their target wherever it is. They also hurt about twice as much. Other abilities
+  that hold somebody shut elytra as well.
 - Weapons that players already have get the texts and values of a new version by themselves.
 - Axes and great axes fell whole trees.
 - Weapons other than pickaxes and the trident exist once and belong to the player who crafted them.
@@ -22,6 +27,8 @@
   server is slow. Before, a single ability could send more than 1700. What abilities do has not changed.
 - Swords and blocks that fly through the air send up to half as much, and small ones move in longer steps while the
   server is slow. Rings and clouds that turn slowly need half as many steps.
+- Abilities look for targets in a much smaller area, without missing anybody.
+- Crimson Moon no longer gets stuck when it is thrown against a wall.
 - The log tells when Akashic needed long for a tick, and how much of a slow tick it was.
 - Integration with BurEnchant.
 - Connects to BurCore, if it is installed, and tells it which weapon has hit.

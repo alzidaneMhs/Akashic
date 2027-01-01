@@ -27,8 +27,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -52,6 +55,19 @@ public final class Combat implements Listener {
     private record Near(LivingEntity target, double distance) {
     }
 
+    /** Somebody who cannot leave the place until the tick. */
+    private record Hold(LivingEntity target, Location place, int end) {
+
+        private boolean left(Location now) {
+            return now.getWorld() != place.getWorld() || now.distanceSquared(place) > LEEWAY * LEEWAY;
+        }
+    }
+
+    /** Less than this is not worth a correction, which everybody around would have to be told about. */
+    private static final double LEEWAY = 0.2;
+    /** Most servers kick players who hang in the air for 80 ticks. */
+    private static final int LONGEST_HOLD = 70;
+
     /** How players teleport by themselves. By name, because newer versions call eating a chorus fruit differently. */
     private static final Set<String> ESCAPES = Set.of("ENDER_PEARL", "CHORUS_FRUIT", "CONSUMABLE_EFFECT");
 
@@ -67,6 +83,9 @@ public final class Combat implements Listener {
     private final Map<UUID, Integer> starved = new HashMap<>();
     /** Who cannot teleport, and until which tick. */
     private final Map<UUID, Integer> bound = new HashMap<>();
+    /** Whose elytra stay shut, and until which tick. */
+    private final Map<UUID, Integer> grounded = new HashMap<>();
+    private final Map<UUID, Hold> held = new HashMap<>();
     private int tick;
     private Function<Player, String> heldWeapon = player -> null;
     private BooleanSupplier enchantmentRunning = () -> false;
@@ -74,6 +93,7 @@ public final class Combat implements Listener {
     private LivingEntity currentTarget;
     private boolean landed;
     private boolean steady;
+    private boolean returning;
 
     public Combat(Platform platform, Timeline timeline, Supplier<Settings> settings) {
         this.platform = platform;
@@ -87,6 +107,40 @@ public final class Combat implements Listener {
         bound.values().removeIf(end -> end <= tick);
         starved.values().removeIf(end -> end <= tick);
         briars.values().removeIf(armor -> armor.end() <= tick);
+        grounded.values().removeIf(end -> end <= tick);
+        if (!held.isEmpty()) {
+            List.copyOf(held.values()).forEach(this::keep);
+        }
+    }
+
+    private void keep(Hold hold) {
+        LivingEntity target = hold.target();
+        if (hold.end() <= tick || !isStillNear(target, hold.place())) {
+            release(target.getUniqueId());
+        } else if (!(target instanceof Player) && hold.left(target.getLocation())) {
+            // Players report every step they take, see onMove.
+            target.setVelocity(new Vector());
+            returning = true;
+            try {
+                target.teleport(hold.place());
+            } finally {
+                returning = false;
+            }
+        }
+    }
+
+    private void release(UUID id) {
+        Hold hold = held.remove(id);
+        if (hold != null) {
+            platform.still(hold.target(), false);
+            // What happened before does not count for the fall from here.
+            hold.target().setFallDistance(0);
+        }
+    }
+
+    /** Lets everybody go. */
+    void releaseAll() {
+        List.copyOf(held.keySet()).forEach(this::release);
     }
 
     /** Whether the damage, shot or broken block being processed comes from an ability. */
@@ -142,7 +196,8 @@ public final class Combat implements Listener {
         Location from = center.clone().add(0, 0.5, 0);
         // Abilities ask this in almost every tick, so the distance is only measured once.
         List<Near> near = new ArrayList<>();
-        for (LivingEntity target : center.getWorld().getNearbyLivingEntities(center, radius + 3)) {
+        // Only as wide as it must be, because the crowd is mostly beside the area and not above it.
+        for (LivingEntity target : center.getWorld().getNearbyLivingEntities(center, radius + 0.5, radius + 3)) {
             double distance = distance(center, target);
             if (distance <= radius && canTarget(player, target)) {
                 near.add(new Near(target, distance));
@@ -269,7 +324,7 @@ public final class Combat implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onKnockback(EntityKnockbackEvent event) {
-        if (steady && event.getEntity().equals(currentTarget)) {
+        if (steady && event.getEntity().equals(currentTarget) || held.containsKey(event.getEntity().getUniqueId())) {
             event.setCancelled(true);
         }
     }
@@ -287,12 +342,79 @@ public final class Combat implements Listener {
         }
     }
 
+    /**
+     * Nothing moves the target until the time is over, not even gravity, a horse or a firework.
+     *
+     * @param shut for how many ticks after that its elytra do not open
+     * @return for how many ticks it is held
+     */
+    int still(LivingEntity target, int ticks, int shut) {
+        int effective = Math.min(LONGEST_HOLD, (int) (ticks * control(target)));
+        if (effective <= 0) {
+            return 0;
+        }
+        target.leaveVehicle();
+        ground(target, effective + shut);
+        tether(target, ticks);
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, effective, 6));
+        target.setVelocity(new Vector());
+        platform.still(target, true);
+        held.put(target.getUniqueId(), new Hold(target, target.getLocation(), tick + effective));
+        return effective;
+    }
+
+    /** Commands and other plugins may still bring somebody away, and then the hold is over. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBroughtAway(PlayerTeleportEvent event) {
+        Hold hold = held.get(event.getPlayer().getUniqueId());
+        if (hold != null && hold.left(event.getTo())) {
+            release(event.getPlayer().getUniqueId());
+        }
+    }
+
+    /** The client moves its player by itself, for example with a firework, so the server has to take that back. */
+    @EventHandler(ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Hold hold = held.isEmpty() ? null : held.get(event.getPlayer().getUniqueId());
+        if (hold != null && hold.left(event.getTo())) {
+            Location back = hold.place().clone();
+            back.setYaw(event.getTo().getYaw());
+            back.setPitch(event.getTo().getPitch());
+            event.setTo(back);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMount(EntityMountEvent event) {
+        if (held.containsKey(event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Shuts the elytra of the target. Whoever glides is moved by the client and would just fly on. */
+    private void ground(LivingEntity target, int ticks) {
+        if (target instanceof Player player && ticks > 0) {
+            grounded.merge(player.getUniqueId(), tick + ticks, Math::max);
+            if (player.isGliding()) {
+                player.setGliding(false);
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onGlide(EntityToggleGlideEvent event) {
+        if (event.isGliding() && grounded.containsKey(event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
     /** Keeps the target in place. */
     public void root(Player player, LivingEntity target, int ticks) {
         int effective = (int) (ticks * control(target));
         if (effective <= 0) {
             return;
         }
+        ground(target, effective);
         // From level 7 on nobody can walk, but jumping still needs to be stopped.
         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, effective, 6));
         timeline.repeat(player, 1, 2, Math.max(1, effective / 2), step -> {
@@ -309,11 +431,12 @@ public final class Combat implements Listener {
         tether(target, ticks);
     }
 
-    /** Only prevents the target from teleporting. */
+    /** Only prevents the target from teleporting and from flying away with elytra. */
     public void tether(LivingEntity target, int ticks) {
         int effective = (int) (ticks * control(target));
         if (effective > 0) {
             bound.merge(target.getUniqueId(), tick + effective, Math::max);
+            ground(target, effective);
         }
     }
 
@@ -343,7 +466,7 @@ public final class Combat implements Listener {
     /** Endermen, shulkers and the like. */
     @EventHandler(ignoreCancelled = true)
     public void onTeleport(EntityTeleportEvent event) {
-        if (bound.containsKey(event.getEntity().getUniqueId())) {
+        if (!returning && bound.containsKey(event.getEntity().getUniqueId())) {
             event.setCancelled(true);
         }
     }
@@ -487,6 +610,8 @@ public final class Combat implements Listener {
         boosts.remove(player.getUniqueId());
         briars.remove(player.getUniqueId());
         bound.remove(player.getUniqueId());
+        grounded.remove(player.getUniqueId());
+        release(player.getUniqueId());
         starved.remove(player.getUniqueId());
     }
 

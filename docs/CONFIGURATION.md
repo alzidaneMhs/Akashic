@@ -103,6 +103,9 @@ Files of an older version are updated when the server starts:
 - Before `version: 16`, the same six weapons become stronger. New settings are `behind-damage` and
   `delayed-splash-damage` for hits, `umbra` and `umbra-damage` for Eclipse Waltz, `heal` for Phoenix Flight and `mark`
   for Moonfall.
+- Before `version: 17`, the other scythes, the axes, Leviathan and the ability of Paradox become stronger. New settings
+  are `elytra-shut` for Time Stop, `root` and `root-damage` for Ancient Treefall, `strikes` for Blood Hunt (how often the
+  same enemy can be struck) and `interval` for Maelstrom.
 - Weapons that players already have get the new text, damage and speed as soon as somebody carries them. Their name,
   enchantments and owner stay. The same happens when you change these values in `weapons.yml`.
 - `messages.yml` gets the new texts. The announcement of a crafted weapon only changes if you had not changed it.
