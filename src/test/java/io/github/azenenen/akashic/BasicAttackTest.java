@@ -68,7 +68,7 @@ class BasicAttackTest extends PluginTestBase {
     void bleedingEnds() {
         hitWith("thornfang");
         seconds(5);
-        assertEquals(13, lost(target));
+        assertEquals(10 + 2 * 2.5, lost(target));
     }
 
     @Test
@@ -131,7 +131,7 @@ class BasicAttackTest extends PluginTestBase {
         hitWith("seraphim");
         assertEquals(15, lost(target));
         seconds(0.5);
-        assertEquals(16, lost(target), "light that ignores armor");
+        assertEquals(16.5, lost(target), "light that ignores armor");
     }
 
     @Test

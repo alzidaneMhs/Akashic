@@ -42,7 +42,7 @@
 # "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 8
+version: 9
 
 weapons:
   echo_saber:
@@ -135,24 +135,27 @@ weapons:
     colors: ["#4f8a3a", "#ff8fae"]
     description:
       - "Thorns grow where you look. They hold"
-      - "enemies and keep hurting them."
+      - "enemies, pierce their armor and burst"
+      - "in the end."
     model-data: 7003
     attack-damage: 10
     attack:
-      text: "Hits leave thorns that make enemies bleed."
-      bleed-damage: 1
-      bleed-hits: 3
+      text: "Hits leave thorns under the armor that make enemies bleed."
+      bleed-piercing-damage: 2.5
+      bleed-hits: 2
       slow: 1.5
     ability:
       id: thorn_prison
       name: "Thorn Prison"
-      cooldown: 16
-      range: 6
-      radius: 3.5
+      cooldown: 14
+      range: 9
+      radius: 4
       root: 2.5
-      duration: 3
-      interval: 0.5
+      duration: 2.4
+      interval: 0.4
       damage: 2
+      piercing-damage: 2
+      burst-damage: 6
     sounds:
       - {id: "minecraft:block.rooted_dirt.break", volume: 1, pitch: 0.8, phase: cast}
       - {id: "minecraft:block.cave_vines.break", volume: 1.2, pitch: 0.7, phase: impact}
@@ -354,9 +357,9 @@ weapons:
     title: "<gradient:#fff3c4:#ffd25e>Angel</gradient>"
     colors: ["#ffd25e", "#fff3c4", "#ffffff"]
     description:
-      - "Light strikes down where you look and holds"
-      - "everybody. The ground stays holy: it burns your"
-      - "enemies and heals you."
+      - "Light gathers where you look and slows everybody,"
+      - "then strikes down and holds them. The ground stays"
+      - "holy: it burns your enemies and heals you."
     model-data: 7008
     attack-damage: 10
     attack:
@@ -364,15 +367,18 @@ weapons:
       undead-damage: 5
       glow: 4
       regeneration: 2.5
-      delayed-damage: 1
+      delayed-damage: 1.5
       delay: 0.25
     ability:
       id: divine_judgment
       name: "Divine Judgment"
-      cooldown: 20
+      cooldown: 18
       range: 16
       radius: 4.5
-      delay: 1
+      delay: 0.6
+      gather-damage: 1
+      gather-slow: 1
+      gather-slow-level: 4
       damage: 15
       piercing-damage: 6
       root: 0.75
@@ -401,22 +407,27 @@ weapons:
     title: "<#5fd36a>Venom"
     colors: ["#2f8f3a", "#8fe87a"]
     description:
-      - "Roots strike up to five enemies around you"
-      - "and slow them. You regenerate."
+      - "Poisonous roots strike up to five enemies around"
+      - "you through their armor and slow them. They bring"
+      - "you health, and you regenerate."
     model-data: 7009
     attack-damage: 10
     attack:
-      text: "Hits poison enemies and let you regenerate."
+      text: "Hits poison enemies through armor and let you regenerate."
       poison: 4
       poison-level: 2
+      delayed-damage: 1.5
+      delay: 0.3
       regeneration: 2.5
     ability:
       id: natures_wrath
       name: "Nature's Wrath"
-      cooldown: 18
-      radius: 6
+      cooldown: 16
+      radius: 7
       max-targets: 5
       damage: 8
+      piercing-damage: 4
+      heal: 2
       slow: 2
       slow-level: 2
       regeneration: 3

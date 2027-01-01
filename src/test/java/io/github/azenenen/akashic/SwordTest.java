@@ -111,7 +111,7 @@ class SwordTest extends PluginTestBase {
         seconds(0.5);
         assertEquals(6, target.getPotionEffect(PotionEffectType.SLOWNESS).getAmplifier());
         seconds(4);
-        assertEquals(6 * 2, lost(target), 1e-9);
+        assertEquals(6 * (2 + 2) + 6, lost(target), 1e-9);
     }
 
     @Test
@@ -310,10 +310,11 @@ class SwordTest extends PluginTestBase {
         platform.lookedAt = target;
         hold("seraphim");
         rightClick();
-        seconds(0.8);
-        assertEquals(0, lost(target));
+        seconds(0.4);
+        assertEquals(1, lost(target));
+        assertEquals(3, target.getPotionEffect(PotionEffectType.SLOWNESS).getAmplifier(), "cannot run away");
         seconds(0.45);
-        assertEquals(15 + 6, lost(target));
+        assertEquals(1 + 15 + 6, lost(target));
         assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
     }
 
@@ -324,11 +325,11 @@ class SwordTest extends PluginTestBase {
         platform.lookedAt = target;
         hold("seraphim");
         rightClick();
-        seconds(1.3);
+        seconds(0.9);
         player.setHealth(10);
         later.teleport(target.getLocation());
         seconds(5);
-        assertEquals(15 + 6 + 8, lost(target));
+        assertEquals(1 + 15 + 6 + 8, lost(target));
         assertEquals(8, lost(later));
         assertEquals(12, player.getHealth(), 1e-9);
         assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
@@ -340,9 +341,11 @@ class SwordTest extends PluginTestBase {
             zombie(1 + i * 0.4, 2);
         }
         hold("verdant_fang");
+        player.setHealth(10);
         rightClick();
+        assertEquals(12, player.getHealth(), 1e-9);
         assertEquals(5, player.getWorld().getEntitiesByClass(Zombie.class).stream()
-                .filter(zombie -> lost(zombie) == 8).count());
+                .filter(zombie -> lost(zombie) == 8 + 4).count());
         assertTrue(player.hasPotionEffect(PotionEffectType.REGENERATION));
     }
 

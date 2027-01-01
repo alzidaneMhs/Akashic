@@ -28,9 +28,9 @@ final class FileUpdate {
     /**
      * Version 2 changed almost every number, versions 3 and 4 the recipes, version 4 also the rarity. Version 5
      * added types of weapons and remade two abilities, version 6 added a sword and remade three. Version 7 added spears,
-     * version 8 made the titles short.
+     * version 8 made the titles short, version 9 made three swords stronger.
      */
-    private static final int WEAPONS_VERSION = 8;
+    private static final int WEAPONS_VERSION = 9;
     private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
     private static final Set<String> TYPES_OF_VERSION_7 = Set.of("SPEAR");
     private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");
@@ -134,12 +134,48 @@ final class FileUpdate {
         }
         addTypes(old, included, TYPES_OF_VERSION_7);
         shortenTitles(old, included);
+        List<String> kept = strengthen(old, included, included(plugin, "weapons-before-9.yml"));
         old.options().setHeader(included.options().getHeader());
         old.set("version", WEAPONS_VERSION);
         old.save(file);
-        plugin.getLogger().warning("weapons.yml has the new weapons and short titles now"
+        plugin.getLogger().warning("weapons.yml has the values, weapons and short titles of this version now"
                 + (remade.isEmpty() ? "" : ", and the abilities of " + String.join(", ", remade) + " were remade")
                 + ". The previous file is " + backup.getFileName() + ".");
+        if (!kept.isEmpty()) {
+            plugin.getLogger().warning("These became stronger in this version, but your own values were kept: "
+                    + String.join(", ", kept));
+        }
+    }
+
+    /**
+     * Replaces the hits and abilities that are still as the previous version had them.
+     *
+     * @return what somebody had changed, which stays
+     */
+    private static List<String> strengthen(YamlConfiguration weapons, YamlConfiguration included,
+                                           YamlConfiguration before) {
+        List<String> kept = new ArrayList<>();
+        for (String key : before.getConfigurationSection("weapons").getKeys(false)) {
+            if (!weapons.isConfigurationSection("weapons." + key)) {
+                continue;
+            }
+            for (String part : List.of("description", "attack", "ability")) {
+                String path = "weapons." + key + "." + part;
+                Object now = content(weapons, path);
+                if (content(before, path).equals(now)) {
+                    weapons.set(path, included.get(path));
+                } else if (!content(included, path).equals(now)) {
+                    kept.add(key + "." + part);
+                }
+            }
+        }
+        return kept;
+    }
+
+    /** Sections can only be compared by what is in them. */
+    private static Object content(YamlConfiguration yaml, String path) {
+        ConfigurationSection section = yaml.getConfigurationSection(path);
+        return section == null ? yaml.get(path) : section.getValues(true);
     }
 
     private static void addTypes(YamlConfiguration weapons, YamlConfiguration included, Set<String> types) {

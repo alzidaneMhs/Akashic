@@ -383,6 +383,13 @@ final class SwordAbilities {
         double radius = cast.number("radius", 3.5);
         int steps = Math.max(1, cast.ticks("delay", 1) / 4);
         cast.useSound();
+        // Whoever the first light touches does not get away so easily.
+        for (LivingEntity target : combat.around(cast.player(), center.clone().add(0, 0.5, 0), radius)) {
+            if (combat.pierce(cast.player(), target, cast.number("gather-damage", 0))) {
+                combat.slow(target, cast.ticks("gather-slow", 1), cast.params().integer("gather-slow-level", 4));
+                cast.visuals().draw(cast.weapon(), Cast.middle(target), Shapes.sphere(0.8, 14), 1.1, 5);
+            }
+        }
         // The blade lands together with the light.
         int fall = Math.min(5, steps * 4);
         cast.effects().props().fallingSword(center, cast.player().getInventory().getItemInMainHand().clone(), 5f,
@@ -438,15 +445,21 @@ final class SwordAbilities {
         cast.effects().rune(cast.weapon(), player.getLocation(), 2, 5, 0);
         cast.effects().swirl(cast.weapon(), player.getLocation(), 1.8, 2.4, 24);
         cast.effects().shockwave(cast.weapon(), player.getLocation(), cast.number("radius", 5));
+        boolean reached = false;
         for (LivingEntity target : combat.around(player, player.getLocation(), cast.number("radius", 5),
                 cast.params().integer("max-targets", 5))) {
             if (combat.hit(player, target, cast.number("damage", 7))) {
+                reached = true;
+                combat.pierce(player, target, cast.number("piercing-damage", 0));
                 cast.effects().tendril(cast.weapon(), player.getLocation().add(0, 0.2, 0), Cast.middle(target));
                 cast.effects().spikes(target.getLocation(), 0.8, Material.MOSS_BLOCK, 0.22f, 1.5f, 30);
                 cast.burst(Cast.middle(target), 0.4);
                 cast.impactSound(target.getLocation());
                 combat.slow(target, cast.ticks("slow", 2), cast.params().integer("slow-level", 2));
             }
+        }
+        if (reached) {
+            Combat.heal(player, cast.number("heal", 0));
         }
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, cast.ticks("regeneration", 3),
                 Math.max(0, cast.params().integer("regeneration-level", 2) - 1)));

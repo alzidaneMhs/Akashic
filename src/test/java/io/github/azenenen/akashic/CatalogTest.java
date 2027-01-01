@@ -338,7 +338,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("35 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(8, weapons.getInt("version"));
+        assertEquals(9, weapons.getInt("version"));
         assertEquals("time_stop", weapons.getString("weapons.paradox.ability.id"));
         assertEquals(8, weapons.getInt("weapons.void_reaver.ability.rifts"));
         assertFalse(weapons.contains("weapons.void_reaver.ability.duration"), "no longer has a meaning");
@@ -438,7 +438,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("35 weapons"), "this server is older than spears: " + answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(8, weapons.getInt("version"));
+        assertEquals(9, weapons.getInt("version"));
         assertEquals("sky_dive", weapons.getString("weapons.skypiercer.ability.id"));
         assertEquals("phoenix_flight", weapons.getString("weapons.phoenix_lance.ability.id"));
         assertEquals("moonfall", weapons.getString("weapons.lunaris.ability.id"));
@@ -475,7 +475,7 @@ class CatalogTest extends PluginTestBase {
         player.setOp(true);
         assertFalse(run("ak reload").contains("problems"));
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(8, weapons.getInt("version"));
+        assertEquals(9, weapons.getInt("version"));
         assertTrue(weapons.getString("weapons.leviathan.title").contains(">Deep<"));
         assertTrue(weapons.getString("weapons.winters_grasp.title").contains(">Snow<"));
         assertTrue(weapons.getString("weapons.skypiercer.title").contains(">Sky<"));
@@ -491,6 +491,39 @@ class CatalogTest extends PluginTestBase {
                 .getString("announcement.crafted-title"), "changed by the owner");
         assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
         assertFalse(Files.exists(file("messages-old-2.yml")), "only once");
+    }
+
+    /** Version 8 had three swords that could not keep up. */
+    @Test
+    void weakSwordsBecomeStrongerUnlessSomebodyChangedThem() throws IOException {
+        YamlConfiguration weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        YamlConfiguration included = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        YamlConfiguration before = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
+                plugin.getResource("weapons-before-9.yml"), java.nio.charset.StandardCharsets.UTF_8));
+        weapons.set("version", 8);
+        for (String key : List.of("thornfang", "seraphim", "verdant_fang")) {
+            for (String part : List.of("description", "attack", "ability")) {
+                weapons.set("weapons." + key + "." + part, before.get("weapons." + key + "." + part));
+            }
+        }
+        weapons.set("weapons.verdant_fang.ability.damage", 77);
+        weapons.set("weapons.thornfang.attack-damage", 12);
+        weapons.save(file("weapons.yml").toFile());
+        player.setOp(true);
+        assertFalse(run("ak reload").contains("problems"));
+        weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        for (String path : List.of("thornfang.attack", "thornfang.ability", "seraphim.attack", "seraphim.ability",
+                "verdant_fang.attack")) {
+            assertEquals(included.getConfigurationSection("weapons." + path).getValues(true),
+                    weapons.getConfigurationSection("weapons." + path).getValues(true), path);
+        }
+        assertEquals(included.getStringList("weapons.seraphim.description"),
+                weapons.getStringList("weapons.seraphim.description"));
+        assertEquals(77, weapons.getInt("weapons.verdant_fang.ability.damage"), "changed by the owner");
+        assertFalse(weapons.contains("weapons.verdant_fang.ability.heal"), "changed by the owner");
+        assertEquals(12, weapons.getInt("weapons.thornfang.attack-damage"), "changed by the owner");
+        run("ak reload");
+        assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
     }
 
     /** Before Minecraft 1.21.11 there is no item for them. */

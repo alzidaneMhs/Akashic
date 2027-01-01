@@ -9,13 +9,13 @@ except those of bows (sneak and shoot a fully drawn arrow), the trident and spea
 |---|---|---|---|---|
 | Echo Saber | `echo_saber` | Echo Strike | 14 s | Three waves of sound fly forward with shadows of the saber and ignore armor. In the end everyone they touched bursts with sound. |
 | Sunbreaker | `sunbreaker` | Solar Burst | 18 s | Releases the heat of the sun around you and sets enemies on fire. |
-| Thornfang | `thornfang` | Thorn Prison | 16 s | Thorns grow where you look. They hold enemies and keep hurting them. |
+| Thornfang | `thornfang` | Thorn Prison | 14 s | Thorns grow where you look. They hold enemies, pierce their armor and burst in the end. |
 | Tidecaller | `tidecaller` | Tidal Wave | 16 s | A wall of water rolls forward and carries enemies along. Where it breaks, geysers throw them into the air. |
 | Void Reaver | `void_reaver` | Void Collapse | 18 s | Rifts open all around the place you look at. The void holds everybody there while a blade shoots out of every rift and ignores armor. Then it all collapses. |
 | Glacial Edge | `glacial_edge` | Absolute Zero | 20 s | An explosion of frost where you look that slows everyone in it. |
 | Blood Oath | `blood_oath` | Blood Pact | 24 s | You give a tenth of your health and get golden hearts. Your next hit is much stronger, partly ignores armor, and drinks the blood of everybody around its target. What does not fit into your health becomes more golden hearts. |
-| Seraphim | `seraphim` | Divine Judgment | 20 s | Light strikes down where you look and holds everybody there. Part of it ignores armor. The ground stays holy for four seconds: it burns enemies and heals you. |
-| Verdant Fang | `verdant_fang` | Nature's Wrath | 18 s | Roots strike up to five enemies around you and slow them. You regenerate. |
+| Seraphim | `seraphim` | Divine Judgment | 18 s | Light gathers where you look and slows everybody there. Moments later it strikes down and holds them. Part of it ignores armor. The ground stays holy for four seconds: it burns enemies and heals you. |
+| Verdant Fang | `verdant_fang` | Nature's Wrath | 16 s | Poisonous roots strike up to five enemies around you, partly through armor, and slow them. They bring you health, and you regenerate. |
 | Stormcaller | `stormcaller` | Thunderclap | 20 s | Calls lightning on up to four enemies near the point you look at. |
 | Abyssal Verdict | `abyssal_verdict` | Execution Mark | 18 s | Marks the enemy you look at. Your next hit on it sets off the mark. |
 | Astral Devourer | `astral_devourer` | Event Horizon | 26 s | Creates a small black hole where you look. It slowly pulls enemies in, then explodes. |
@@ -99,13 +99,13 @@ fully charged. For bows the arrow has to be fully drawn, shot without sneaking. 
 |---|---|---|
 | Echo Saber | Echo | Every hit is followed by an echo of itself. |
 | Sunbreaker | Sun | Hits set enemies on fire. The flames leap to others. |
-| Thornfang | Thorn | Hits leave thorns that make enemies bleed. |
+| Thornfang | Thorn | Hits leave thorns under the armor that make enemies bleed. |
 | Tidecaller | Tide | Hits break like waves and wash enemies away. |
 | Void Reaver | Void | Hits wither enemies and drag them towards you. A second cut out of the void ignores armor. |
 | Glacial Edge | Frost | Hits freeze and slow enemies. |
 | Blood Oath | Blood | Hits make enemies bleed and heal you. At full health they give you golden hearts instead, up to three. |
 | Seraphim | Angel | Hits burn the undead, reveal enemies and heal you. A light follows each one and ignores armor. |
-| Verdant Fang | Venom | Hits poison enemies and let you regenerate. |
+| Verdant Fang | Venom | Hits poison enemies through armor and let you regenerate. |
 | Stormcaller | Storm | Some hits call lightning that jumps to others. |
 | Abyssal Verdict | Judge | Hits darken the sight. The weak are executed. |
 | Astral Devourer | Nova | Hits burst like a small star and pull others in. |

@@ -55,6 +55,8 @@ final class SharedMoves {
     void prison(Cast cast, Location center, Material spikes, float width) {
         double radius = cast.number("radius", 3.5);
         double damage = cast.number("damage", 2);
+        double piercing = cast.number("piercing-damage", 0);
+        double burst = cast.number("burst-damage", 0);
         int rootTicks = cast.ticks("root", 2);
         int interval = Math.max(1, cast.ticks("interval", 0.5));
         int duration = cast.ticks("duration", 3);
@@ -71,13 +73,26 @@ final class SharedMoves {
                     trapped.remove(target);
                     continue;
                 }
+                combat.pierce(cast.player(), target, piercing);
                 cast.effects().tendril(cast.weapon(), center, Cast.middle(target));
                 if (step == 0) {
                     combat.root(cast.player(), target, rootTicks);
                 }
             }
             return true;
-        }, () -> { });
+        }, () -> {
+            if (burst <= 0) {
+                return;
+            }
+            cast.impactSound(center);
+            cast.effects().shockwave(cast.weapon(), center, radius * 1.2);
+            for (LivingEntity target : trapped) {
+                if (combat.pierce(cast.player(), target, burst)) {
+                    cast.effects().nova(cast.weapon(), Cast.middle(target), 1.6);
+                    cast.burst(Cast.middle(target), 0.4);
+                }
+            }
+        });
     }
 
     /** Pulls everybody towards a point, which then explodes. */

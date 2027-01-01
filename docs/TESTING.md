@@ -55,15 +55,15 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 
 - [ ] Echo Saber: three waves with shadows of the saber, then everyone they hit bursts with sound
 - [ ] Sunbreaker: an explosion around you sets enemies on fire
-- [ ] Thornfang: enemies where you look are held and hurt repeatedly
+- [ ] Thornfang: enemies where you look are held and hurt repeatedly, then the thorns burst
 - [ ] Tidecaller: a wall of water carries enemies along, then geysers throw them into the air
 - [ ] Void Reaver: eight rifts open around the enemies, a blade flies out of each, then it collapses
 - [ ] Glacial Edge: enemies are slowed
 - [ ] Blood Oath: you lose a little health and get golden hearts. Your next hit is stronger, and blood flies to
       you from everybody near the target. Ordinary hits heal you, and give golden hearts at full health.
-- [ ] Seraphim: light strikes down about a second after the click. Then small swords stand around the place for
+- [ ] Seraphim: enemies are slowed at once, and light strikes down about 0.8 seconds after the click. Then small swords stand around the place for
       four seconds, which hurts enemies and heals you.
-- [ ] Verdant Fang: roots hit at most five enemies, you get Regeneration
+- [ ] Verdant Fang: roots hit at most five enemies, you get a heart back and Regeneration
 - [ ] Stormcaller: lightning hits at most four enemies and burns no blocks
 - [ ] Abyssal Verdict: look at an enemy, right-click, then hit that enemy
 - [ ] Astral Devourer: a black hole for about two seconds, then an explosion
@@ -71,7 +71,7 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
       strike one after another. Health you lost in between comes back.
 - [ ] Paradox: a circle around the enemy fills up with every hit, and the third one hurts much more
 - [ ] Fight a friend in netherite armor with Protection IV. Echo Saber, Void Reaver, Blood Oath, Seraphim,
-      Paradox and the three spears should all have a fair chance. If one is too strong, lower its values in
+      Thornfang, Verdant Fang, Paradox and the three spears should all have a fair chance. If one is too strong, lower its values in
       `weapons.yml`.
 
 **Scythes: right-click**

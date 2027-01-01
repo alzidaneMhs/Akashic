@@ -57,7 +57,9 @@ Files of an older version are updated when the server starts:
 - `weapons.yml` gets the weapons it lacks: the spears, before `version: 6` also Paradox, and before `version: 5` the
   scythes, axes and the trident.
 - Before `version: 8`, the long titles in `weapons.yml` become short ones, for example "Deep" instead of "Sovereign of
-  the Deep". Titles that you wrote yourself stay. A file with `version: 6` or `7` gets nothing else.
+  the Deep". Titles that you wrote yourself stay.
+- Before `version: 9`, Thornfang, Seraphim and Verdant Fang get stronger hits and abilities. Hits or abilities that
+  you changed yourself stay, and the log names them.
 - Before `version: 6`, Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new
   texts, sounds and particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of
   these swords, copy them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons
