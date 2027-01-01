@@ -42,7 +42,7 @@
 # "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 9
+version: 12
 
 weapons:
   echo_saber:
@@ -97,22 +97,34 @@ weapons:
     title: "<gradient:#ff9530:#ffe58a>Sun</gradient>"
     colors: ["#ff5a1f", "#ffb02e", "#fff1a8"]
     description:
-      - "Releases the heat of the sun around you"
-      - "and sets enemies on fire."
+      - "A sun rises above you and goes where you go. It"
+      - "burns whoever you look at and everybody near you,"
+      - "through any armor. In the end it falls on them."
     model-data: 7002
     attack-damage: 10
     attack:
-      text: "Hits set enemies on fire. The flames leap to others."
+      text: "Hits set enemies on fire, and sunlight burns through armor. The flames leap to others."
       burn: 4
-      splash-damage: 2
-      splash-radius: 2.2
+      delayed-damage: 5.5
+      delay: 0.2
+      splash-damage: 3
+      splash-radius: 2.5
     ability:
       id: solar_burst
       name: "Solar Burst"
       cooldown: 18
-      radius: 5.5
-      damage: 12
-      burn: 5
+      range: 20
+      radius: 7
+      max-targets: 6
+      damage: 6
+      burn: 4
+      stun: 1.5
+      flares: 8
+      interval: 0.5
+      flare-damage: 2
+      final-radius: 6
+      final-damage: 12
+      final-stun: 1
     sounds:
       - {id: "minecraft:item.firecharge.use", volume: 1, pitch: 0.8, phase: cast}
       - {id: "minecraft:entity.generic.explode", volume: 0.8, pitch: 1.2, phase: impact}
@@ -134,9 +146,9 @@ weapons:
     title: "<#ff8fae>Thorn"
     colors: ["#4f8a3a", "#ff8fae"]
     description:
-      - "Thorns grow where you look. They hold"
-      - "enemies, pierce their armor and burst"
-      - "in the end."
+      - "A cage of briars grows where you look. Nobody"
+      - "leaves it or teleports away. In the end a huge"
+      - "flower opens. Thorns guard you in the meantime."
     model-data: 7003
     attack-damage: 10
     attack:
@@ -148,14 +160,15 @@ weapons:
       id: thorn_prison
       name: "Thorn Prison"
       cooldown: 14
-      range: 9
-      radius: 4
-      root: 2.5
-      duration: 2.4
-      interval: 0.4
-      damage: 2
-      piercing-damage: 2
-      burst-damage: 6
+      range: 18
+      radius: 6
+      root: 4
+      duration: 4
+      interval: 0.5
+      damage: 3
+      burst-damage: 8
+      armor: 6
+      armor-damage: 3
     sounds:
       - {id: "minecraft:block.rooted_dirt.break", volume: 1, pitch: 0.8, phase: cast}
       - {id: "minecraft:block.cave_vines.break", volume: 1.2, pitch: 0.7, phase: impact}
@@ -176,28 +189,34 @@ weapons:
     title: "<#4fd6cb>Tide"
     colors: ["#1f6fd6", "#4fd6cb", "#e8ffff"]
     description:
-      - "A wall of water rolls forward and carries"
-      - "everybody along. Where it breaks, the sea"
-      - "throws them into the air."
+      - "A wall of water rolls away with everybody in its"
+      - "way, breaks, and brings them back to you. Nobody"
+      - "stands up at once after that."
     model-data: 7004
     attack-damage: 10
     attack:
-      text: "Hits break like waves and wash enemies away."
-      knockback: 0.9
+      text: "Waves follow your hits through armor, wash over others and heal you."
+      knockback: 0.5
       slow: 1.5
-      splash-damage: 1.5
-      splash-radius: 2
+      heal: 0.5
+      delayed-damage: 4
+      delay: 0.3
+      splash-damage: 3
+      splash-radius: 2.5
     ability:
       id: tidal_wave
       name: "Tidal Wave"
       cooldown: 16
-      range: 14
-      width: 8
-      height: 4
+      range: 18
+      width: 10
+      height: 5
       damage: 8
       knockback: 1.1
-      break-damage: 8
-      launch: 0.8
+      break-damage: 6
+      launch: 0.5
+      ebb-damage: 6
+      return-damage: 10
+      stun: 1.25
     sounds:
       - {id: "minecraft:item.trident.riptide_3", volume: 1.2, pitch: 0.7, phase: cast}
       - {id: "minecraft:entity.generic.splash", volume: 1, pitch: 0.6, phase: cast}
@@ -266,23 +285,31 @@ weapons:
     title: "<gradient:#7fd8ff:#ffffff>Frost</gradient>"
     colors: ["#4fb8ff", "#bdeaff", "#ffffff"]
     description:
-      - "An explosion of frost where you look"
-      - "that slows everyone in it."
+      - "Everybody where you look freezes into a block of"
+      - "ice and can hardly swing a weapon. In the end the"
+      - "ice shatters, through any armor."
     model-data: 7006
     attack-damage: 10
     attack:
-      text: "Hits freeze and slow enemies."
+      text: "Hits freeze and slow enemies. Frost bites through their armor."
       slow: 2
       slow-level: 2
       freeze: 3
+      delayed-damage: 4
+      delay: 0.5
     ability:
       id: absolute_zero
       name: "Absolute Zero"
-      cooldown: 20
-      range: 8
-      radius: 5
-      damage: 11
-      slow: 4
+      cooldown: 18
+      range: 18
+      radius: 6.5
+      freeze: 2.5
+      interval: 0.5
+      numb-level: 6
+      damage: 8
+      frost-damage: 1.5
+      shatter-damage: 12
+      slow: 2
       slow-level: 3
     sounds:
       - {id: "minecraft:block.glass.break", volume: 1, pitch: 0.8, phase: cast}
@@ -357,9 +384,9 @@ weapons:
     title: "<gradient:#fff3c4:#ffd25e>Angel</gradient>"
     colors: ["#ffd25e", "#fff3c4", "#ffffff"]
     description:
-      - "Light gathers where you look and slows everybody,"
-      - "then strikes down and holds them. The ground stays"
-      - "holy: it burns your enemies and heals you."
+      - "Light holds everybody where you look, while blades"
+      - "fall from the sky and a halo comes down. The ground"
+      - "stays holy. You get golden hearts."
     model-data: 7008
     attack-damage: 10
     attack:
@@ -373,18 +400,20 @@ weapons:
       id: divine_judgment
       name: "Divine Judgment"
       cooldown: 18
-      range: 16
-      radius: 4.5
-      delay: 0.6
+      range: 24
+      radius: 6.5
+      delay: 1.4
       gather-damage: 1
-      gather-slow: 1
-      gather-slow-level: 4
+      lances: 6
+      lance-damage: 1
       damage: 15
-      piercing-damage: 6
-      root: 0.75
-      holy-duration: 4
+      piercing-damage: 4
+      root: 1
+      absorption: 3
+      absorption-time: 6
+      holy-duration: 5
       holy-interval: 0.5
-      holy-damage: 1
+      holy-damage: 0.5
       holy-heal: 0.25
     sounds:
       - {id: "minecraft:block.beacon.activate", volume: 1, pitch: 1.4, phase: cast}
@@ -407,9 +436,9 @@ weapons:
     title: "<#5fd36a>Venom"
     colors: ["#2f8f3a", "#8fe87a"]
     description:
-      - "Poisonous roots strike up to five enemies around"
-      - "you through their armor and slow them. They bring"
-      - "you health, and you regenerate."
+      - "Roots run far in all directions and seize up to"
+      - "six enemies. Venom brings you their health until"
+      - "fangs snap shut around them."
     model-data: 7009
     attack-damage: 10
     attack:
@@ -423,15 +452,16 @@ weapons:
       id: natures_wrath
       name: "Nature's Wrath"
       cooldown: 16
-      radius: 7
-      max-targets: 5
+      radius: 11
+      max-targets: 6
+      root: 3.5
+      interval: 0.5
       damage: 8
       piercing-damage: 4
-      heal: 2
-      slow: 2
-      slow-level: 2
-      regeneration: 3
-      regeneration-level: 2
+      venom-damage: 2
+      bite-damage: 8
+      drain-heal: 0.25
+      max-heal: 2
     sounds:
       - {id: "minecraft:block.grass.break", volume: 1, pitch: 0.7, phase: cast}
       - {id: "minecraft:block.azalea_leaves.hit", volume: 1.2, pitch: 0.8, phase: impact}
@@ -453,24 +483,34 @@ weapons:
     title: "<gradient:#5ab8ff:#b57bff>Storm</gradient>"
     colors: ["#5ab8ff", "#ffffff", "#b57bff"]
     description:
-      - "Calls lightning on up to four enemies"
-      - "near the point you look at."
+      - "A thundercloud stuns your enemies, follows them"
+      - "and strikes seven times, through any armor. The"
+      - "storm makes you faster."
     model-data: 7010
     attack-damage: 10
     attack:
-      text: "Some hits call lightning that jumps to others."
-      chance: 35
+      text: "Most hits call lightning that ignores armor and jumps to others."
+      chance: 60
+      delayed-damage: 6
+      delay: 0.15
       chain-damage: 4
       chain-radius: 5
-      chain-targets: 2
+      chain-targets: 3
     ability:
       id: thunderclap
       name: "Thunderclap"
-      cooldown: 20
-      range: 10
-      radius: 5
-      strikes: 4
-      damage: 11
+      cooldown: 16
+      range: 20
+      radius: 6
+      max-targets: 6
+      strikes: 7
+      interval: 0.5
+      follow: 0.25
+      damage: 3.5
+      final-damage: 12
+      stun: 1.5
+      speed: 4
+      speed-level: 2
     sounds:
       - {id: "minecraft:entity.lightning_bolt.thunder", volume: 0.8, pitch: 1.2, phase: cast}
       - {id: "minecraft:entity.lightning_bolt.impact", volume: 1, pitch: 1, phase: impact}
@@ -491,24 +531,35 @@ weapons:
     title: "<gradient:#9fb4d8:#5f7aad>Judge</gradient>"
     colors: ["#0d1b38", "#2a6a9a", "#9fe0ff"]
     description:
-      - "Marks the enemy you look at. Your next hit"
-      - "on it sets off the mark."
+      - "Chains drag the enemy you look at to you. Then a"
+      - "giant blade falls on it, sooner if you strike it."
+      - "It is harder on the weak."
     model-data: 7011
     attack-damage: 12
     attack-speed: 1.2
     attack:
-      text: "Hits darken the sight. The weak are executed."
+      text: "Hits weaken enemies, and a shadow cuts through armor. The weak are executed."
       darkness: 3
       weakness: 3
+      delayed-damage: 5
+      delay: 0.3
       execute-percent: 40
       execute-damage: 5
     ability:
       id: execution_mark
       name: "Execution Mark"
       cooldown: 18
-      range: 10
-      duration: 5
-      damage: 16
+      range: 22
+      aim-radius: 4
+      chain-damage: 3
+      duration: 3
+      root: 2
+      damage: 8
+      verdict-damage: 16
+      execute-percent: 50
+      execute-damage: 6
+      radius: 5
+      shock-damage: 6
     sounds:
       - {id: "minecraft:block.sculk.charge", volume: 1.2, pitch: 0.8, phase: cast}
       - {id: "minecraft:entity.warden.sonic_boom", volume: 0.7, pitch: 1.3, phase: impact}
@@ -530,25 +581,33 @@ weapons:
     title: "<gradient:#7b5cff:#ff7bd5>Nova</gradient>"
     colors: ["#7b5cff", "#ff7bd5", "#ffffff"]
     description:
-      - "Creates a small black hole where you look."
-      - "It slowly pulls enemies in, then explodes."
+      - "A black hole where you look pulls enemies in and"
+      - "feeds you their life. Then it collapses, and stars"
+      - "fall on everybody who is left."
     model-data: 7012
     attack-damage: 10
     attack:
-      text: "Hits burst like a small star and pull others in."
+      text: "Hits burst like a small star, through armor, and pull others in."
+      delayed-damage: 4.5
+      delay: 0.4
       splash-damage: 3
       splash-radius: 3
       pull: 0.3
     ability:
       id: event_horizon
       name: "Event Horizon"
-      cooldown: 26
-      range: 10
-      radius: 5
-      duration: 2
-      pull: 0.28
-      pull-damage: 1
-      damage: 17
+      cooldown: 20
+      range: 20
+      radius: 7
+      duration: 2.5
+      interval: 0.5
+      pull: 0.5
+      pull-damage: 1.5
+      heal: 0.75
+      damage: 10
+      stun: 1.5
+      stars: 6
+      star-damage: 2
     sounds:
       - {id: "minecraft:block.respawn_anchor.charge", volume: 1, pitch: 0.7, phase: cast}
       - {id: "minecraft:entity.generic.explode", volume: 1, pitch: 0.6, phase: impact}

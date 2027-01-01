@@ -8,7 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -28,9 +30,14 @@ final class FileUpdate {
     /**
      * Version 2 changed almost every number, versions 3 and 4 the recipes, version 4 also the rarity. Version 5
      * added types of weapons and remade two abilities, version 6 added a sword and remade three. Version 7 added spears,
-     * version 8 made the titles short, version 9 made three swords stronger.
+     * version 8 made the titles short, version 9 made three swords stronger, version 10 remade their
+     * abilities, and versions 11 and 12 did both for six more.
      */
-    private static final int WEAPONS_VERSION = 9;
+    private static final int WEAPONS_VERSION = 12;
+    /** The files with what a version replaced, unless somebody had changed it. */
+    private static final List<String> REPLACED =
+            List.of("weapons-before-9.yml", "weapons-before-10.yml", "weapons-before-11.yml",
+                    "weapons-before-12.yml");
     private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
     private static final Set<String> TYPES_OF_VERSION_7 = Set.of("SPEAR");
     private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");
@@ -134,7 +141,11 @@ final class FileUpdate {
         }
         addTypes(old, included, TYPES_OF_VERSION_7);
         shortenTitles(old, included);
-        List<String> kept = strengthen(old, included, included(plugin, "weapons-before-9.yml"));
+        List<YamlConfiguration> replaced = new ArrayList<>();
+        for (String name : REPLACED) {
+            replaced.add(included(plugin, name));
+        }
+        List<String> kept = strengthen(old, included, replaced);
         old.options().setHeader(included.options().getHeader());
         old.set("version", WEAPONS_VERSION);
         old.save(file);
@@ -148,23 +159,25 @@ final class FileUpdate {
     }
 
     /**
-     * Replaces the hits and abilities that are still as the previous version had them.
+     * Replaces the hits and abilities that are still as an earlier version had them.
      *
      * @return what somebody had changed, which stays
      */
     private static List<String> strengthen(YamlConfiguration weapons, YamlConfiguration included,
-                                           YamlConfiguration before) {
+                                           List<YamlConfiguration> before) {
         List<String> kept = new ArrayList<>();
-        for (String key : before.getConfigurationSection("weapons").getKeys(false)) {
+        Set<String> keys = new LinkedHashSet<>();
+        before.forEach(earlier -> keys.addAll(earlier.getConfigurationSection("weapons").getKeys(false)));
+        for (String key : keys) {
             if (!weapons.isConfigurationSection("weapons." + key)) {
                 continue;
             }
             for (String part : List.of("description", "attack", "ability")) {
                 String path = "weapons." + key + "." + part;
                 Object now = content(weapons, path);
-                if (content(before, path).equals(now)) {
+                if (now != null && before.stream().anyMatch(earlier -> now.equals(content(earlier, path)))) {
                     weapons.set(path, included.get(path));
-                } else if (!content(included, path).equals(now)) {
+                } else if (!Objects.equals(content(included, path), now)) {
                     kept.add(key + "." + part);
                 }
             }

@@ -1,0 +1,77 @@
+# What version 11 of weapons.yml changed, as it was before. The update only replaces what is still the same.
+weapons:
+  tidecaller:
+    description:
+      - "A wall of water rolls forward and carries"
+      - "everybody along. Where it breaks, the sea"
+      - "throws them into the air."
+    attack:
+      text: "Hits break like waves and wash enemies away."
+      knockback: 0.9
+      slow: 1.5
+      splash-damage: 1.5
+      splash-radius: 2
+    ability:
+      id: tidal_wave
+      name: "Tidal Wave"
+      cooldown: 16
+      range: 14
+      width: 8
+      height: 4
+      damage: 8
+      knockback: 1.1
+      break-damage: 8
+      launch: 0.8
+  glacial_edge:
+    description:
+      - "An explosion of frost where you look"
+      - "that slows everyone in it."
+    attack:
+      text: "Hits freeze and slow enemies."
+      slow: 2
+      slow-level: 2
+      freeze: 3
+    ability:
+      id: absolute_zero
+      name: "Absolute Zero"
+      cooldown: 20
+      range: 8
+      radius: 5
+      damage: 11
+      slow: 4
+      slow-level: 3
+  stormcaller:
+    description:
+      - "Calls lightning on up to four enemies"
+      - "near the point you look at."
+    attack:
+      text: "Some hits call lightning that jumps to others."
+      chance: 35
+      chain-damage: 4
+      chain-radius: 5
+      chain-targets: 2
+    ability:
+      id: thunderclap
+      name: "Thunderclap"
+      cooldown: 20
+      range: 10
+      radius: 5
+      strikes: 4
+      damage: 11
+  abyssal_verdict:
+    description:
+      - "Marks the enemy you look at. Your next hit"
+      - "on it sets off the mark."
+    attack:
+      text: "Hits darken the sight. The weak are executed."
+      darkness: 3
+      weakness: 3
+      execute-percent: 40
+      execute-damage: 5
+    ability:
+      id: execution_mark
+      name: "Execution Mark"
+      cooldown: 18
+      range: 10
+      duration: 5
+      damage: 16

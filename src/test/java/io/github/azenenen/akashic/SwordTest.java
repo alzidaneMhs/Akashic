@@ -10,6 +10,8 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
@@ -21,11 +23,18 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityTeleportEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockbukkit.mockbukkit.entity.EntityMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+@SuppressWarnings({"UnstableApiUsage", "deprecation"})
 class SwordTest extends PluginTestBase {
 
     @Test
@@ -70,61 +79,257 @@ class SwordTest extends PluginTestBase {
     }
 
     @Test
-    void theTidalWaveCarriesEverybodyAndBreaks() {
-        floor(20);
+    void theTidalWaveComesBack() {
+        floor(24);
         Zombie near = zombie(3.5, 4);
         Zombie end = zombie(0.5, 14);
-        Zombie beside = zombie(9, 4);
+        Zombie beside = zombie(9.5, 4);
+        double[] piercing = countPiercing(near);
         hold("tidecaller");
         rightClick();
-        seconds(0.5);
+        seconds(0.4);
         assertEquals(8, lost(near));
         assertTrue(near.getVelocity().getZ() > 0.5);
         assertEquals(0, lost(end));
         assertTrue(player.getWorld().getEntitiesByClass(Display.class).size() > 20, "the water");
-        seconds(3);
-        assertEquals(16, lost(end), "carried and then thrown");
-        assertTrue(end.getVelocity().getY() > 0.5);
+        seconds(0.9);
+        assertEquals(8 + 6, lost(end), "carried and then thrown");
+        assertTrue(end.getVelocity().getY() > 0.3);
+        seconds(1);
+        assertTrue(end.getVelocity().getZ() < -0.5, "back to the player");
+        seconds(0.7);
+        assertEquals(8 + 6 + 6, lost(end));
+        assertEquals(8 + 6 + 10, lost(near));
+        assertEquals(24, piercing[0]);
+        assertTrue(teleportIsPrevented(near), "cannot stand up at once");
+        seconds(2);
+        assertFalse(teleportIsPrevented(near));
         assertEquals(0, lost(beside));
         assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
     }
 
+    /** As commands such as /home do. Nobody there must be hurt, and nothing may run through the world behind them. */
+    @ParameterizedTest
+    @ValueSource(strings = {"tidecaller", "sunbreaker", "stormcaller", "glacial_edge", "astral_devourer", "thornfang",
+            "seraphim", "verdant_fang", "abyssal_verdict"})
+    void abilitiesDoNotFollowATargetThatTeleports(String key) {
+        Location home = new Location(player.getWorld(), 3000, 5, 0.5);
+        double reached = 0;
+        for (int after : new int[] {5, 57, 85}) {
+            Zombie target = zombie(0.5, 5);
+            Zombie friend = zombie(3001, 0.5);
+            platform.lookedAt = target;
+            player.setOp(true);
+            run("ak reset " + player.getName());
+            hold(key);
+            if (after == 5) {
+                rightClick();
+            } else {
+                rightClickAgain();
+            }
+            server.getScheduler().performTicks(after);
+            double before = lost(target);
+            reached = Math.max(reached, before);
+            ((EntityMock) target).setLocation(home);
+            seconds(5);
+            assertEquals(before, lost(target), "after " + after + " ticks");
+            assertEquals(0, lost(friend), "after " + after + " ticks");
+            target.remove();
+            friend.remove();
+        }
+        assertTrue(reached > 10, "the ability worked: " + reached);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"tidecaller", "sunbreaker", "crimson_moon", "astral_devourer", "abyssal_verdict"})
+    void abilitiesDoNotRunAfterAPlayerWhoTeleports(String key) {
+        platform.lookedAt = zombie(0.5, 5);
+        hold(key);
+        rightClick();
+        seconds(0.5);
+        player.setLocation(new Location(player.getWorld(), 3000, 5, 0.5));
+        for (int tick = 0; tick < 160; tick++) {
+            server.getScheduler().performOneTick();
+            for (Display display : player.getWorld().getEntitiesByClass(Display.class)) {
+                double x = display.getLocation().getX();
+                assertTrue(x < 60 || x > 2900, "at " + x);
+            }
+        }
+        platform.particles = 0;
+        seconds(1);
+        assertEquals(0, platform.particles, "it has ended");
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
+    }
+
+    /** Whoever died and is back must not be hit by what was meant for their last life. */
     @Test
-    void solarBurstBurnsOnlyThoseInRange() {
+    void theBladeFallsWhereTheMarkedTargetDies() {
+        Zombie marked = zombie(0.5, 8);
+        Zombie beside = zombie(3, 8);
+        platform.lookedAt = marked;
+        hold("abyssal_verdict");
+        rightClick();
+        seconds(1);
+        assertEquals(0, lost(beside));
+        marked.setHealth(0);
+        seconds(0.4);
+        assertEquals(6, lost(beside));
+        seconds(4);
+        assertEquals(6, lost(beside), "only once");
+    }
+
+    @Test
+    void theSunFollowsThePlayerAndFallsOnTheTarget() {
         Zombie near = zombie(3, 0.5);
-        Zombie far = zombie(9, 0.5);
+        Zombie aimed = zombie(0.5, 16);
+        Zombie far = zombie(10, 0.5);
         double health = player.getHealth();
+        platform.lookedAt = aimed;
+        double[] piercing = countPiercing(aimed);
         hold("sunbreaker");
         rightClick();
-        assertEquals(12, lost(near));
-        assertEquals(100, near.getFireTicks());
+        for (Zombie target : new Zombie[] {near, aimed}) {
+            assertEquals(6, lost(target));
+            assertEquals(80, target.getFireTicks());
+            assertTrue(teleportIsPrevented(target));
+        }
         assertEquals(0, lost(far));
+        platform.lookedAt = null;
+        seconds(2.2);
+        assertEquals(6 + 4 * 2, lost(near));
+        assertEquals(6 + 4 * 2, lost(aimed), "still burns whom the player looked at");
+        assertFalse(teleportIsPrevented(aimed));
+        // Everything the sun shines on is near the player, wherever that is.
+        player.teleport(new Location(player.getWorld(), 10.5, 5, 3));
+        seconds(1.9);
+        assertEquals(4 * 2, lost(far), "the sun came along");
+        assertEquals(6 + 8 * 2, lost(aimed));
+        seconds(0.6);
+        assertEquals(6 + 8 * 2 + 12, lost(aimed));
+        assertEquals(6 + 8 * 2 + 12, piercing[0]);
+        assertTrue(teleportIsPrevented(aimed), "held once more");
+        assertEquals(4 * 2, lost(far), "out of reach of the explosion");
         assertEquals(health, player.getHealth());
+        seconds(3);
+        assertEquals(6 + 8 * 2 + 12, lost(aimed));
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
     }
 
     @Test
-    void thornPrisonHoldsAndHurtsRepeatedly() {
-        Zombie target = zombie(0.5, 5);
+    void nobodyLeavesTheThornPrison() {
+        Zombie target = zombie(0.5, 17);
+        Zombie late = zombie(0.5, 40);
+        Zombie outside = zombie(0.5, 9);
         platform.lookedAt = target;
+        double[] piercing = countPiercing(target);
         hold("thornfang");
         rightClick();
-        seconds(0.5);
+        seconds(0.2);
+        assertEquals(3, lost(target), "held at once");
         assertEquals(6, target.getPotionEffect(PotionEffectType.SLOWNESS).getAmplifier());
-        seconds(4);
-        assertEquals(6 * (2 + 2) + 6, lost(target), 1e-9);
+        assertTrue(teleportIsPrevented(target));
+        assertFalse(teleportIsPrevented(late));
+        seconds(2);
+        double before = lost(target);
+        late.teleport(target.getLocation());
+        seconds(0.5);
+        assertTrue(lost(target) > before);
+        assertTrue(teleportIsPrevented(late), "whoever comes in is caught as well");
+        seconds(1.1);
+        assertEquals(8 * 3, lost(target), 1e-9);
+        seconds(0.5);
+        assertEquals(8 * 3 + 8, lost(target), 1e-9);
+        assertEquals(lost(target), piercing[0], 1e-9);
+        assertEquals(0, lost(outside));
+        assertFalse(teleportIsPrevented(target));
+        assertFalse(teleportIsPrevented(late));
+        seconds(2);
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
+    }
+
+    /** What an enderman does to get away. */
+    private static boolean teleportIsPrevented(LivingEntity mob) {
+        return !new EntityTeleportEvent(mob, mob.getLocation(), mob.getLocation().add(9, 0, 0)).callEvent();
+    }
+
+    private static boolean teleportIsPrevented(Player target, TeleportCause cause) {
+        return !new PlayerTeleportEvent(target, target.getLocation(), target.getLocation().add(9, 0, 0), cause)
+                .callEvent();
     }
 
     @Test
-    void singularitiesPullAndExplode() {
-        Zombie center = zombie(0.5, 7);
-        Zombie side = zombie(3, 7);
+    void heldPlayersCanOnlyBeTeleportedByTheServer() {
+        PlayerMock other = addPlayer("Other");
+        other.teleport(new Location(player.getWorld(), 0.5, 5, 6));
+        other.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(200);
+        platform.lookedAt = other;
+        for (String key : new String[] {"thornfang", "seraphim", "verdant_fang"}) {
+            other.setHealth(200);
+            assertFalse(teleportIsPrevented(other, TeleportCause.ENDER_PEARL), key);
+            hold(key);
+            rightClickAgain();
+            seconds(0.5);
+            assertTrue(teleportIsPrevented(other, TeleportCause.ENDER_PEARL), key);
+            assertTrue(teleportIsPrevented(other, TeleportCause.CHORUS_FRUIT), key);
+            assertFalse(teleportIsPrevented(other, TeleportCause.COMMAND), key);
+            assertFalse(teleportIsPrevented(player, TeleportCause.ENDER_PEARL), key);
+            seconds(5);
+        }
+    }
+
+    @Test
+    void thornsHurtWhoeverStrikesTheirOwner() {
+        Zombie attacker = zombie(0.5, 1.5);
+        platform.lookedAt = zombie(0.5, 17);
+        hold("thornfang");
+        strike(attacker);
+        seconds(0.1);
+        assertEquals(0, lost(attacker));
+        rightClick();
+        strike(attacker);
+        seconds(0.1);
+        assertEquals(3, lost(attacker));
+        seconds(6);
+        strike(attacker);
+        seconds(0.1);
+        assertEquals(3, lost(attacker), "they wither");
+    }
+
+    private void strike(LivingEntity attacker) {
+        new EntityDamageByEntityEvent(attacker, player, DamageCause.ENTITY_ATTACK,
+                DamageSource.builder(DamageType.MOB_ATTACK).withCausingEntity(attacker).withDirectEntity(attacker)
+                        .build(), 1).callEvent();
+    }
+
+
+    @Test
+    void theBlackHoleFeedsThePlayerAndStarsFallInTheEnd() {
+        Zombie center = zombie(0.5, 17);
+        Zombie side = zombie(5, 17);
+        Zombie outside = zombie(9.5, 17);
         platform.lookedAt = center;
+        double[] piercing = countPiercing(side);
+        player.setHealth(10);
         hold("astral_devourer");
         rightClick();
-        seconds(0.5);
-        assertTrue(side.getVelocity().getX() < 0);
-        seconds(3);
-        assertEquals(18, lost(side));
+        seconds(0.3);
+        assertEquals(1.5, lost(side));
+        assertTrue(side.getVelocity().getX() < -0.3);
+        assertTrue(teleportIsPrevented(side));
+        assertEquals(10, player.getHealth(), "the life is still on its way");
+        seconds(2.1);
+        assertEquals(5 * 1.5, lost(side));
+        assertTrue(player.getHealth() > 12, "" + player.getHealth());
+        seconds(0.3);
+        assertEquals(5 * 1.5 + 10, lost(side));
+        seconds(2);
+        assertEquals(5 * 1.5 + 10 + 3 * 2, lost(side));
+        assertEquals(5 * 1.5 + 10 + 3 * 2, lost(center), "the stars take turns");
+        assertEquals(5 * 1.5 + 10 + 3 * 2, piercing[0]);
+        assertEquals(10 + 5 * 0.75, player.getHealth());
+        assertEquals(0, lost(outside));
+        seconds(2);
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
     }
 
     /** Counts the damage that ignores armor. */
@@ -245,17 +450,27 @@ class SwordTest extends PluginTestBase {
     }
 
     @Test
-    void bossesCannotBeSlowed() {
-        Zombie target = zombie(0.5, 5);
-        Zombie boss = zombie(1.5, 5);
+    void everybodyButBossesFreezesUntilTheIceShatters() {
+        Zombie target = zombie(0.5, 17);
+        Zombie boss = zombie(1.5, 17);
         boss.addScoreboardTag("akashic.boss");
         platform.lookedAt = target;
         hold("glacial_edge");
         rightClick();
-        assertEquals(11, lost(target));
-        assertEquals(11, lost(boss));
-        assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
+        assertEquals(8, lost(target));
+        assertEquals(8, lost(boss));
+        assertEquals(6, target.getPotionEffect(PotionEffectType.SLOWNESS).getAmplifier());
+        assertEquals(5, target.getPotionEffect(PotionEffectType.MINING_FATIGUE).getAmplifier(), "heavy arms");
+        assertTrue(teleportIsPrevented(target));
         assertFalse(boss.hasPotionEffect(PotionEffectType.SLOWNESS));
+        assertFalse(boss.hasPotionEffect(PotionEffectType.MINING_FATIGUE));
+        assertFalse(teleportIsPrevented(boss));
+        seconds(2.2);
+        assertEquals(8 + 4 * 1.5, lost(target));
+        seconds(0.4);
+        assertEquals(8 + 4 * 1.5 + 12, lost(target));
+        assertEquals(lost(target), lost(boss));
+        assertFalse(teleportIsPrevented(target));
     }
 
     @Test
@@ -305,77 +520,162 @@ class SwordTest extends PluginTestBase {
     }
 
     @Test
-    void divineJudgmentComesLater() {
-        Zombie target = zombie(0.5, 8);
+    void divineJudgmentHoldsFromFarAway() {
+        Zombie target = zombie(0.5, 22);
         platform.lookedAt = target;
         hold("seraphim");
         rightClick();
-        seconds(0.4);
         assertEquals(1, lost(target));
-        assertEquals(3, target.getPotionEffect(PotionEffectType.SLOWNESS).getAmplifier(), "cannot run away");
-        seconds(0.45);
-        assertEquals(1 + 15 + 6, lost(target));
-        assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
+        assertTrue(teleportIsPrevented(target));
+        assertEquals(3, player.getAbsorptionAmount(), "golden hearts");
+        seconds(1.3);
+        assertEquals(1 + 6, lost(target), "six blades");
+        seconds(0.15);
+        assertEquals(1 + 6 + 15 + 4, lost(target));
+        assertTrue(teleportIsPrevented(target));
+        seconds(1.1);
+        assertFalse(teleportIsPrevented(target));
     }
 
     @Test
     void thePlaceStaysHoly() {
         Zombie target = zombie(0.5, 3);
-        Zombie later = zombie(0.5, 20);
+        Zombie later = zombie(0.5, 30);
         platform.lookedAt = target;
         hold("seraphim");
         rightClick();
-        seconds(0.9);
+        seconds(1.5);
         player.setHealth(10);
         later.teleport(target.getLocation());
-        seconds(5);
-        assertEquals(1 + 15 + 6 + 8, lost(target));
-        assertEquals(8, lost(later));
+        seconds(6);
+        assertEquals(1 + 6 + 15 + 4 + 10 * 0.5, lost(target));
+        assertEquals(10 * 0.5, lost(later));
+        assertEquals(12.5, player.getHealth(), 1e-9);
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
+    }
+
+    @Test
+    void naturesWrathSeizesSixEnemiesAndBites() {
+        for (int i = 0; i < 8; i++) {
+            zombie(1 + i * 0.4, 2);
+        }
+        hold("verdant_fang");
+        rightClick();
+        seconds(0.3);
+        assertEquals(6, player.getWorld().getEntitiesByClass(Zombie.class).stream()
+                .filter(zombie -> lost(zombie) == 8 + 4 && teleportIsPrevented(zombie)).count());
+        assertEquals(2, player.getWorld().getEntitiesByClass(Zombie.class).stream()
+                .filter(zombie -> lost(zombie) == 0).count());
+    }
+
+    @Test
+    void venomBringsHealthUntilTheFangsSnapShut() {
+        Zombie target = zombie(0.5, 10.5);
+        Zombie away = zombie(-4, 0.5);
+        Zombie far = zombie(0.5, 14);
+        hold("verdant_fang");
+        player.setHealth(10);
+        rightClick();
+        seconds(1);
+        assertEquals(8 + 4 + 2, lost(target));
+        // As another plugin could do it. An ordinary teleport would be prevented.
+        ((EntityMock) away).setLocation(new Location(player.getWorld(), 0.5, 5, 60));
+        double before = lost(away);
+        seconds(2.5);
+        assertEquals(8 + 4 + 6 * 2, lost(target));
+        assertTrue(teleportIsPrevented(target));
+        seconds(0.4);
+        assertEquals(8 + 4 + 6 * 2 + 8, lost(target));
+        assertFalse(teleportIsPrevented(target));
+        assertEquals(before, lost(away));
+        assertEquals(0, lost(far));
+        seconds(2);
         assertEquals(12, player.getHealth(), 1e-9);
         assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
     }
 
     @Test
-    void naturesWrathIsLimitedToFiveTargets() {
-        for (int i = 0; i < 7; i++) {
-            zombie(1 + i * 0.4, 2);
-        }
-        hold("verdant_fang");
-        player.setHealth(10);
-        rightClick();
-        assertEquals(12, player.getHealth(), 1e-9);
-        assertEquals(5, player.getWorld().getEntitiesByClass(Zombie.class).stream()
-                .filter(zombie -> lost(zombie) == 8 + 4).count());
-        assertTrue(player.hasPotionEffect(PotionEffectType.REGENERATION));
-    }
-
-    @Test
     void thunderclapHasALimitAndNeverBurnsBlocks() {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
             zombie(i * 0.5, 7);
         }
         platform.lookedAt = player.getWorld().getEntitiesByClass(Zombie.class).iterator().next();
         hold("stormcaller");
         rightClick();
-        assertEquals(4, platform.lightning.size());
+        seconds(0.2);
+        assertEquals(6, player.getWorld().getEntitiesByClass(Zombie.class).stream()
+                .filter(zombie -> lost(zombie) == 3.5 && teleportIsPrevented(zombie)).count());
+        assertEquals(1, platform.lightning.size(), "only looks like lightning, and only once at a time");
+        assertTrue(player.hasPotionEffect(PotionEffectType.SPEED));
+        seconds(4);
+        assertEquals(7, platform.lightning.size());
     }
 
     @Test
-    void executionMarkOnlyWorksOnTheMarkedTarget() {
-        Zombie marked = zombie(0.5, 5);
-        Zombie other = zombie(2, 5);
+    void theStormFollowsItsTarget() {
+        Zombie target = zombie(0.5, 18);
+        platform.lookedAt = target;
+        hold("stormcaller");
+        rightClick();
+        seconds(0.2);
+        assertEquals(3.5, lost(target));
+        ((EntityMock) target).setLocation(new Location(player.getWorld(), 5.5, 5, 18));
+        seconds(1.5);
+        assertEquals(4 * 3.5, lost(target));
+        ((EntityMock) target).setLocation(new Location(player.getWorld(), 10.5, 5, 18));
+        seconds(1.8);
+        assertEquals(6 * 3.5 + 12, lost(target), "out of reach of the place where it began");
+        seconds(2);
+        assertEquals(6 * 3.5 + 12, lost(target));
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
+    }
+
+    @Test
+    void executionMarkWaitsForTheHitOnTheMarkedTarget() {
+        Zombie marked = zombie(0.5, 18);
+        Zombie other = zombie(0.5, 2);
         hold("abyssal_verdict");
+        player.setRotation(90, 0);
         rightClick();
         assertTrue(actionBar().contains("No target"));
+        player.setRotation(0, 0);
         platform.lookedAt = marked;
         rightClickAgain();
+        assertEquals(3, lost(marked));
+        seconds(0.2);
+        assertTrue(marked.getVelocity().getZ() < -0.5, "dragged to the player");
+        assertTrue(teleportIsPrevented(marked));
         swing(other, 4);
         assertEquals(4, lost(other));
-        swing(marked, 4);
-        assertEquals(20, lost(marked));
         marked.setNoDamageTicks(0);
         swing(marked, 4);
-        assertEquals(24, lost(marked));
+        assertEquals(3 + 4 + 8, lost(marked));
+        seconds(0.1);
+        assertEquals(3 + 4 + 8 + 16, lost(marked));
+        marked.setNoDamageTicks(0);
+        swing(marked, 4);
+        seconds(4);
+        assertEquals(3 + 4 + 8 + 16 + 4, lost(marked), "only once");
+        assertEquals(4, lost(other));
+        assertEquals(0, player.getWorld().getEntitiesByClass(Display.class).size());
+    }
+
+    @Test
+    void theVerdictComesWithoutAHitAsWell() {
+        Zombie marked = zombie(0.5, 10);
+        Zombie beside = zombie(3, 10);
+        marked.setHealth(90);
+        hold("abyssal_verdict");
+        // Nobody is in the middle of the view, but somebody is close to it.
+        player.getWorld().getBlockAt(0, 6, 12).setType(Material.STONE);
+        rightClick();
+        assertEquals(87, marked.getHealth());
+        seconds(2.9);
+        assertEquals(87, marked.getHealth());
+        assertEquals(0, lost(beside));
+        seconds(0.3);
+        assertEquals(87 - 16 - 6, marked.getHealth(), "harder on the weak");
+        assertEquals(6, lost(beside));
     }
 
     @Test
@@ -383,20 +683,20 @@ class SwordTest extends PluginTestBase {
         Zombie near = zombie(2, 0.5);
         hold("sunbreaker");
         rightClick();
-        assertEquals(12, lost(near));
+        assertEquals(6, lost(near));
         hold("sunbreaker");
         rightClickAgain();
-        assertEquals(12, lost(near));
+        assertEquals(6, lost(near));
         assertTrue(actionBar().contains("ready in"));
         player.disconnect();
         player.reconnect();
         hold("sunbreaker");
         rightClickAgain();
-        assertEquals(12, lost(near));
+        assertEquals(6, lost(near));
         player.setOp(true);
         run("ak reset " + player.getName());
         rightClickAgain();
-        assertEquals(24, lost(near));
+        assertEquals(12, lost(near));
     }
 
     @Test
@@ -410,9 +710,10 @@ class SwordTest extends PluginTestBase {
         Zombie target = zombie(0.5, 4);
         platform.lookedAt = target;
         for (String key : new String[] {"sunbreaker", "tidecaller", "void_reaver", "thornfang", "glacial_edge",
-                "seraphim", "paradox"}) {
+                "seraphim", "verdant_fang", "paradox", "stormcaller", "abyssal_verdict", "astral_devourer"}) {
             hold(key);
             rightClickAgain();
+            assertFalse(teleportIsPrevented(target), key);
             seconds(3);
         }
         assertEquals(0, lost(target));
@@ -439,10 +740,10 @@ class SwordTest extends PluginTestBase {
         other.teleport(new Location(player.getWorld(), 0.5, 5, 2));
         hold("sunbreaker");
         rightClick();
-        assertEquals(12, lost(golem));
-        assertEquals(12, lost(snowman));
-        assertEquals(12, lost(chicken));
-        assertEquals(8, other.getHealth());
+        assertEquals(6, lost(golem));
+        assertEquals(6, lost(snowman));
+        assertEquals(6, lost(chicken));
+        assertEquals(14, other.getHealth());
     }
 
     @Test
@@ -472,14 +773,16 @@ class SwordTest extends PluginTestBase {
         run("ak reload");
         run("ak reset " + player.getName());
         rightClickAgain();
-        assertEquals(12, lost(wolf));
+        assertEquals(6, lost(wolf));
     }
 
     @Test
     void shownBlocksAndItemsDisappear() {
-        platform.lookedAt = zombie(0.5, 6);
+        Zombie target = zombie(0.5, 6);
+        platform.lookedAt = target;
         for (String key : new String[] {"sunbreaker", "thornfang", "void_reaver", "glacial_edge", "seraphim",
-                "verdant_fang", "abyssal_verdict", "astral_devourer", "paradox"}) {
+                "verdant_fang", "stormcaller", "abyssal_verdict", "astral_devourer", "paradox"}) {
+            target.setHealth(200);
             hold(key);
             rightClickAgain();
             seconds(0.3);

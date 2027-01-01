@@ -70,9 +70,11 @@ class BurEnchantTest extends PluginTestBase {
     void enchantmentsWorkOnSwingsButNotOnAbilities() {
         Zombie target = zombie(2, 0.5);
         target.setHealth(20);
-        holdEnchanted("sunbreaker", "executioner");
+        platform.lookedAt = target;
+        holdEnchanted("void_reaver", "executioner");
         rightClick();
-        assertEquals(8, target.getHealth());
+        seconds(0.2);
+        assertEquals(19, target.getHealth());
         assertEquals(List.of(), activated);
         swing(target, 1);
         assertEquals(List.of("executioner"), activated);
@@ -85,8 +87,10 @@ class BurEnchantTest extends PluginTestBase {
         run("ak reload");
         Zombie target = zombie(2, 0.5);
         target.setHealth(20);
-        holdEnchanted("sunbreaker", "executioner");
+        platform.lookedAt = target;
+        holdEnchanted("void_reaver", "executioner");
         rightClick();
+        seconds(0.2);
         assertEquals(List.of("executioner"), activated);
     }
 

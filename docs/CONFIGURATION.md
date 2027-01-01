@@ -58,8 +58,10 @@ Files of an older version are updated when the server starts:
   scythes, axes and the trident.
 - Before `version: 8`, the long titles in `weapons.yml` become short ones, for example "Deep" instead of "Sovereign of
   the Deep". Titles that you wrote yourself stay.
-- Before `version: 9`, Thornfang, Seraphim and Verdant Fang get stronger hits and abilities. Hits or abilities that
-  you changed yourself stay, and the log names them.
+- Before `version: 10`, Thornfang, Seraphim and Verdant Fang get stronger hits and new abilities, and before
+  `version: 11` also Stormcaller, Glacial Edge, Abyssal Verdict and Tidecaller, and before `version: 12` Sunbreaker
+  and Astral Devourer. Hits or abilities that you changed
+  yourself stay, and the log names them.
 - Before `version: 6`, Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new
   texts, sounds and particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of
   these swords, copy them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons

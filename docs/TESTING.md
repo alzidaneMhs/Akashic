@@ -54,24 +54,34 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 **Swords: right-click**
 
 - [ ] Echo Saber: three waves with shadows of the saber, then everyone they hit bursts with sound
-- [ ] Sunbreaker: an explosion around you sets enemies on fire
-- [ ] Thornfang: enemies where you look are held and hurt repeatedly, then the thorns burst
-- [ ] Tidecaller: a wall of water carries enemies along, then geysers throw them into the air
+- [ ] Sunbreaker: a sun rises above you and follows you. It burns the enemy you look at and everybody near you, and
+      after four seconds it falls on that enemy.
+- [ ] Thornfang: a cage of briars grows up to 18 blocks away. Enemies in it are held for four seconds, then
+      a huge flower opens. Mobs that strike you in the meantime are hurt.
+- [ ] Tidecaller: a wall of water carries enemies away, breaks, and brings them back to you. Then they cannot
+      move for a moment.
 - [ ] Void Reaver: eight rifts open around the enemies, a blade flies out of each, then it collapses
-- [ ] Glacial Edge: enemies are slowed
+- [ ] Glacial Edge: enemies up to 18 blocks away freeze into blocks of ice, which shatter after 2.5 seconds. Players in
+      them swing their weapons more slowly.
 - [ ] Blood Oath: you lose a little health and get golden hearts. Your next hit is stronger, and blood flies to
       you from everybody near the target. Ordinary hits heal you, and give golden hearts at full health.
-- [ ] Seraphim: enemies are slowed at once, and light strikes down about 0.8 seconds after the click. Then small swords stand around the place for
-      four seconds, which hurts enemies and heals you.
-- [ ] Verdant Fang: roots hit at most five enemies, you get a heart back and Regeneration
-- [ ] Stormcaller: lightning hits at most four enemies and burns no blocks
-- [ ] Abyssal Verdict: look at an enemy, right-click, then hit that enemy
-- [ ] Astral Devourer: a black hole for about two seconds, then an explosion
+- [ ] Seraphim: enemies up to 24 blocks away are held at once. Six swords fall around them, then a giant one
+      together with a golden ring. The small swords and the ring stay for five seconds,
+      which hurts enemies and heals you. You get golden hearts.
+- [ ] Verdant Fang: roots hold at most six enemies within eleven blocks, a green snake winds around you, and
+      teeth snap shut around the enemies in the end. You get a little health.
+- [ ] Stormcaller: a cloud follows the nearest enemy and strikes seven times. It burns no blocks, and you run faster.
+- [ ] Abyssal Verdict: look at an enemy up to 22 blocks away and right-click. Chains drag it to you, and a giant blade
+      falls on it after three seconds, or when you hit it
+- [ ] Astral Devourer: a black hole pulls enemies in for 2.5 seconds and heals you. Then it explodes, and six stars
+      fall on them.
+- [ ] Endermen cannot teleport away while Thornfang, Seraphim, Verdant Fang, Glacial Edge, Tidecaller, Stormcaller,
+      Abyssal Verdict, Sunbreaker or Astral Devourer holds them, and players cannot use ender pearls.
 - [ ] Paradox: a clock appears under you and enemies cannot move for two seconds. Blades hang around them and
       strike one after another. Health you lost in between comes back.
 - [ ] Paradox: a circle around the enemy fills up with every hit, and the third one hurts much more
 - [ ] Fight a friend in netherite armor with Protection IV. Echo Saber, Void Reaver, Blood Oath, Seraphim,
-      Thornfang, Verdant Fang, Paradox and the three spears should all have a fair chance. If one is too strong, lower its values in
+      Thornfang, Verdant Fang, Paradox, Stormcaller, Glacial Edge, Abyssal Verdict, Tidecaller, Sunbreaker, Astral Devourer and the three spears should all have a fair chance. If one is too strong, lower its values in
       `weapons.yml`.
 
 **Scythes: right-click**

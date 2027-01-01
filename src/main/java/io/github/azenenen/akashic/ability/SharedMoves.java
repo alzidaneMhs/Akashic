@@ -2,11 +2,9 @@ package io.github.azenenen.akashic.ability;
 
 import io.github.azenenen.akashic.core.Platform;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -55,8 +53,6 @@ final class SharedMoves {
     void prison(Cast cast, Location center, Material spikes, float width) {
         double radius = cast.number("radius", 3.5);
         double damage = cast.number("damage", 2);
-        double piercing = cast.number("piercing-damage", 0);
-        double burst = cast.number("burst-damage", 0);
         int rootTicks = cast.ticks("root", 2);
         int interval = Math.max(1, cast.ticks("interval", 0.5));
         int duration = cast.ticks("duration", 3);
@@ -73,61 +69,13 @@ final class SharedMoves {
                     trapped.remove(target);
                     continue;
                 }
-                combat.pierce(cast.player(), target, piercing);
                 cast.effects().tendril(cast.weapon(), center, Cast.middle(target));
                 if (step == 0) {
                     combat.root(cast.player(), target, rootTicks);
                 }
             }
             return true;
-        }, () -> {
-            if (burst <= 0) {
-                return;
-            }
-            cast.impactSound(center);
-            cast.effects().shockwave(cast.weapon(), center, radius * 1.2);
-            for (LivingEntity target : trapped) {
-                if (combat.pierce(cast.player(), target, burst)) {
-                    cast.effects().nova(cast.weapon(), Cast.middle(target), 1.6);
-                    cast.burst(Cast.middle(target), 0.4);
-                }
-            }
-        });
-    }
-
-    /** Pulls everybody towards a point, which then explodes. */
-    void singularity(Cast cast, Location ground, Material core) {
-        double radius = cast.number("radius", 5);
-        double strength = cast.number("pull", 0.35);
-        double touch = cast.number("pull-damage", 1);
-        int duration = cast.ticks("duration", 1);
-        Location center = ground.clone().add(0, 1.3, 0);
-        // Whether the first small hit went through decides if the target may be pulled.
-        Map<UUID, Boolean> pulled = new HashMap<>();
-        int steps = Math.max(1, duration / 2);
-        cast.effects().props().core(center, core, (float) (radius * 0.35), duration + 2);
-        cast.effects().swirl(cast.weapon(), center.clone().subtract(0, 0.3, 0), radius, 0.6, duration);
-        timeline.repeat(cast.player(), 0, 2, steps, step -> {
-            double shrinking = radius * (1 - (double) step / steps);
-            // Everything that falls in runs along these lines.
-            cast.visuals().draw(cast.weapon(), center, Shapes.circle(shrinking, 20, step * 0.6), 1.4, 5);
-            cast.visuals().draw(cast.weapon(), center, Shapes.sphere(0.4 + radius * 0.2 * step / steps, 14), 1, 7);
-            for (LivingEntity target : combat.around(cast.player(), center, radius)) {
-                if (pulled.computeIfAbsent(target.getUniqueId(),
-                        id -> combat.hit(cast.player(), target, touch))) {
-                    combat.pull(target, center, strength);
-                    if (step % 3 == 0) {
-                        cast.effects().bolt(cast.weapon(), center, Cast.middle(target), 0.15);
-                    }
-                }
-            }
-            return true;
-        }, () -> {
-            explode(cast, center, radius, cast.number("damage", 10), target -> { });
-            cast.effects().nova(cast.weapon(), center, radius);
-            cast.effects().shockwave(cast.weapon(), ground, radius * 1.3);
-            cast.effects().pillar(cast.weapon(), ground, 7);
-        });
+        }, () -> { });
     }
 
     /** A picture of the weapon in the hand. */

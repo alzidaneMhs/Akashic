@@ -1,0 +1,59 @@
+# What version 10 of weapons.yml changed, as it was before. The update only replaces what is still the same.
+weapons:
+  thornfang:
+    description:
+      - "Thorns grow where you look. They hold"
+      - "enemies, pierce their armor and burst"
+      - "in the end."
+    ability:
+      id: thorn_prison
+      name: "Thorn Prison"
+      cooldown: 14
+      range: 9
+      radius: 4
+      root: 2.5
+      duration: 2.4
+      interval: 0.4
+      damage: 2
+      piercing-damage: 2
+      burst-damage: 6
+  seraphim:
+    description:
+      - "Light gathers where you look and slows everybody,"
+      - "then strikes down and holds them. The ground stays"
+      - "holy: it burns your enemies and heals you."
+    ability:
+      id: divine_judgment
+      name: "Divine Judgment"
+      cooldown: 18
+      range: 16
+      radius: 4.5
+      delay: 0.6
+      gather-damage: 1
+      gather-slow: 1
+      gather-slow-level: 4
+      damage: 15
+      piercing-damage: 6
+      root: 0.75
+      holy-duration: 4
+      holy-interval: 0.5
+      holy-damage: 1
+      holy-heal: 0.25
+  verdant_fang:
+    description:
+      - "Poisonous roots strike up to five enemies around"
+      - "you through their armor and slow them. They bring"
+      - "you health, and you regenerate."
+    ability:
+      id: natures_wrath
+      name: "Nature's Wrath"
+      cooldown: 16
+      radius: 7
+      max-targets: 5
+      damage: 8
+      piercing-damage: 4
+      heal: 2
+      slow: 2
+      slow-level: 2
+      regeneration: 3
+      regeneration-level: 2

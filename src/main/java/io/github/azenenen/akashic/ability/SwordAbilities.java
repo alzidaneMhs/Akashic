@@ -1,7 +1,6 @@
 package io.github.azenenen.akashic.ability;
 
 import io.github.azenenen.akashic.core.Platform;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -12,14 +11,13 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /** The abilities of the swords. The numbers here only apply when weapons.yml leaves them out. */
 final class SwordAbilities {
+
+    /** How long the chains of Abyssal Verdict pull at most. */
+    private static final int DRAG_TICKS = 16;
 
     private final Combat combat;
     private final Timeline timeline;
@@ -36,17 +34,9 @@ final class SwordAbilities {
     Map<String, ActiveAbility> all() {
         return Map.ofEntries(
                 Map.entry("echo_strike", this::echoStrike),
-                Map.entry("solar_burst", this::solarBurst),
-                Map.entry("thorn_prison", this::thornPrison),
-                Map.entry("tidal_wave", this::tidalWave),
                 Map.entry("void_collapse", this::voidCollapse),
-                Map.entry("absolute_zero", this::absoluteZero),
                 Map.entry("blood_pact", this::bloodPact),
-                Map.entry("divine_judgment", this::divineJudgment),
-                Map.entry("natures_wrath", this::naturesWrath),
-                Map.entry("thunderclap", this::thunderclap),
-                Map.entry("execution_mark", this::executionMark),
-                Map.entry("event_horizon", this::eventHorizon));
+                Map.entry("execution_mark", this::executionMark));
     }
 
     /** Several cries, each carried by a shadow of the saber. Everybody they touched resonates in the end. */
@@ -122,120 +112,6 @@ final class SwordAbilities {
         }
     }
 
-    private String solarBurst(Cast cast) {
-        double radius = cast.number("radius", 4.5);
-        cast.useSound();
-        moves.explode(cast, cast.body(), radius, cast.number("damage", 9),
-                target -> combat.ignite(target, cast.ticks("burn", 3)));
-        Location center = cast.player().getLocation();
-        // A small sun rises above the player while its fire spreads.
-        cast.effects().props().core(center.clone().add(0, 3.4, 0), Material.SHROOMLIGHT, 1.3f, 26);
-        cast.effects().nova(cast.weapon(), cast.body(), radius);
-        cast.effects().shockwave(cast.weapon(), center, radius * 1.2);
-        cast.effects().swirl(cast.weapon(), center, radius * 0.7, 3.2, 24);
-        timeline.later(cast.player(), 6, () -> cast.effects().shockwave(cast.weapon(), center, radius));
-        return null;
-    }
-
-    private String thornPrison(Cast cast) {
-        cast.useSound();
-        moves.prison(cast, combat.aimedPoint(cast.player(), cast.number("range", 6)),
-                Material.POINTED_DRIPSTONE, 1.1f);
-        return null;
-    }
-
-    /** A wall of water that carries everybody along until it breaks. */
-    private String tidalWave(Cast cast) {
-        Player player = cast.player();
-        Vector direction = SharedMoves.flatDirection(player);
-        Vector side = Effects.sideOf(direction);
-        double width = Math.clamp(cast.number("width", 8), 1, 16);
-        double height = cast.number("height", 4);
-        double speed = 0.6;
-        int ticks = Math.max(1, (int) Math.ceil(cast.number("range", 14) / speed));
-        Location[] front = {combat.ground(player.getLocation())};
-        boolean[] rolling = {true};
-        // Whether the first hit went through decides if the target may be moved.
-        Map<UUID, Boolean> caught = new HashMap<>();
-        cast.useSound();
-        cast.effects().swirl(cast.weapon(), player.getLocation(), 2, 2.6, 12);
-        wall(cast, direction, side, width, height, ticks, front, rolling);
-        timeline.repeat(player, 0, 1, ticks, step -> {
-            Location next = front[0].clone().add(direction.clone().multiply(speed));
-            // It rolls over steps, but not over walls.
-            if (platform.isSolid(next)) {
-                next.setY(Math.floor(next.getY()) + 1);
-            }
-            if (platform.isSolid(next)) {
-                return false;
-            }
-            front[0] = combat.ground(next);
-            if (step % 2 == 0) {
-                cast.effects().wavefront(cast.weapon(), front[0], direction, side, width, height * 0.8);
-            }
-            if (step % 8 == 7) {
-                cast.useSound();
-            }
-            for (LivingEntity target : combat.around(player, front[0].clone().add(0, 1, 0), width / 2 + 0.5)) {
-                double ahead = target.getLocation().toVector().subtract(front[0].toVector()).dot(direction);
-                if (ahead < -1.5 || ahead > 2) {
-                    continue;
-                }
-                if (caught.computeIfAbsent(target.getUniqueId(),
-                        id -> combat.hit(player, target, cast.number("damage", 8)))) {
-                    combat.carry(target, direction, cast.number("knockback", 1.1) * speed);
-                    target.setFireTicks(0);
-                }
-            }
-            return true;
-        }, () -> {
-            rolling[0] = false;
-            crash(cast, front[0], side, width, height);
-        });
-        return null;
-    }
-
-    /** The water itself, higher in the middle, with a crest that hangs over and foam on top. */
-    private static void wall(Cast cast, Vector direction, Vector side, double width, double height, int ticks,
-                             Location[] front, boolean[] rolling) {
-        int columns = Math.max(1, (int) Math.round(width));
-        Quaternionf leaning = new Quaternionf().rotateY(Effects.yawOf(direction)).rotateX(0.35f);
-        Quaternionf falling = new Quaternionf().rotateY(Effects.yawOf(direction)).rotateX(1.1f);
-        for (int i = 0; i < columns; i++) {
-            double offset = (i + 0.5 - columns / 2.0) * width / columns;
-            double share = Math.cos(offset / width * 2.2);
-            float high = (float) (height * share);
-            int phase = i;
-            Vector across = side.clone().multiply(offset).subtract(direction.clone().multiply(1.2 * (1 - share)));
-            carry(cast, Material.BLUE_STAINED_GLASS, new Vector3f(1.02f, high * 0.8f, 1), leaning, ticks, front, rolling,
-                    phase, across.clone().setY(-0.3));
-            carry(cast, Material.LIGHT_BLUE_STAINED_GLASS, new Vector3f(1.02f, high * 0.45f, 0.7f), falling, ticks, front,
-                    rolling, phase, across.clone().add(direction.clone().multiply(high * 0.26)).setY(high * 0.72 - 0.3));
-            carry(cast, Material.WHITE_STAINED_GLASS, new Vector3f(1.02f, 0.3f, 0.5f), falling, ticks, front, rolling,
-                    phase, across.clone().add(direction.clone().multiply(high * 0.66)).setY(high * 0.92 - 0.3));
-        }
-    }
-
-    private static void carry(Cast cast, Material material, Vector3f size, Quaternionf rotation, int ticks,
-                              Location[] front, boolean[] rolling, int phase, Vector offset) {
-        cast.effects().props().carried(material, size, rotation, ticks + 2, step -> rolling[0]
-                ? front[0].clone().add(offset).add(0, Math.sin(step * 0.8 + phase) * 0.15, 0) : null);
-    }
-
-    private void crash(Cast cast, Location front, Vector side, double width, double height) {
-        double radius = width / 2 + 1;
-        for (double offset = -width / 3; offset <= width / 3 + 0.01; offset += width / 3) {
-            Location place = front.clone().add(side.clone().multiply(offset));
-            cast.effects().geyser(cast.weapon(), place, height * 1.5);
-        }
-        cast.effects().shockwave(cast.weapon(), front, radius * 1.4);
-        cast.effects().nova(cast.weapon(), front.clone().add(0, 0.5, 0), radius * 0.8);
-        moves.scatter(cast, front, 12, radius,
-                List.of(Material.LIGHT_BLUE_STAINED_GLASS, Material.WHITE_STAINED_GLASS, Material.BLUE_STAINED_GLASS));
-        moves.explode(cast, front.clone().add(0, 0.8, 0), radius, cast.number("break-damage", 8),
-                target -> combat.launch(target, front, cast.number("launch", 0.8)));
-    }
-
     /** Rifts open all around a place, and a blade comes out of each. Then the void in the middle collapses. */
     private String voidCollapse(Cast cast) {
         Player player = cast.player();
@@ -295,27 +171,6 @@ final class SwordAbilities {
                 }
             }
         });
-    }
-
-    private String eventHorizon(Cast cast) {
-        cast.useSound();
-        moves.singularity(cast, combat.aimedPoint(cast.player(), cast.number("range", 10)), Material.BLACK_CONCRETE);
-        return null;
-    }
-
-    private String absoluteZero(Cast cast) {
-        Location center = combat.aimedPoint(cast.player(), cast.number("range", 8));
-        double radius = cast.number("radius", 4);
-        cast.useSound();
-        cast.effects().spikes(center, radius, Material.BLUE_ICE, 0.45f, 2.6f, 50);
-        cast.effects().shockwave(cast.weapon(), center, radius * 1.2);
-        cast.effects().nova(cast.weapon(), center.clone().add(0, 0.8, 0), radius * 0.8);
-        cast.effects().swirl(cast.weapon(), center, radius, 3, 36);
-        moves.explode(cast, center.clone().add(0, 0.8, 0), radius, cast.number("damage", 8), target -> {
-            combat.slow(target, cast.ticks("slow", 4), cast.params().integer("slow-level", 3));
-            combat.freeze(target, cast.ticks("slow", 4) + 140);
-        });
-        return null;
     }
 
     @SuppressWarnings("deprecation") // The replacement for getMaxHealth has a different name in every version.
@@ -378,155 +233,115 @@ final class SwordAbilities {
         }
     }
 
-    private String divineJudgment(Cast cast) {
-        Location center = combat.aimedPoint(cast.player(), cast.number("range", 12));
-        double radius = cast.number("radius", 3.5);
-        int steps = Math.max(1, cast.ticks("delay", 1) / 4);
-        cast.useSound();
-        // Whoever the first light touches does not get away so easily.
-        for (LivingEntity target : combat.around(cast.player(), center.clone().add(0, 0.5, 0), radius)) {
-            if (combat.pierce(cast.player(), target, cast.number("gather-damage", 0))) {
-                combat.slow(target, cast.ticks("gather-slow", 1), cast.params().integer("gather-slow-level", 4));
-                cast.visuals().draw(cast.weapon(), Cast.middle(target), Shapes.sphere(0.8, 14), 1.1, 5);
-            }
-        }
-        // The blade lands together with the light.
-        int fall = Math.min(5, steps * 4);
-        cast.effects().props().fallingSword(center, cast.player().getInventory().getItemInMainHand().clone(), 5f,
-                Math.max(0, steps * 4 - fall - 2), fall, 25);
-        timeline.repeat(cast.player(), 0, 4, steps, step -> {
-            cast.effects().rune(cast.weapon(), center, radius, 6, step * 0.25);
-            return true;
-        }, () -> timeline.later(cast.player(), 4, () -> {
-            cast.effects().pillar(cast.weapon(), center, 12);
-            cast.effects().shockwave(cast.weapon(), center, radius * 1.4);
-            cast.effects().nova(cast.weapon(), center.clone().add(0, 0.5, 0), radius);
-            moves.explode(cast, center.clone().add(0, 0.5, 0), radius, cast.number("damage", 12), target -> {
-                combat.pierce(cast.player(), target, cast.number("piercing-damage", 8));
-                combat.root(cast.player(), target, cast.ticks("root", 0.75));
-            });
-            sanctify(cast, center, radius);
-        }));
-        return null;
-    }
-
-    /** Smaller blades stand around the place, which stays holy for a while. */
-    private void sanctify(Cast cast, Location center, double radius) {
-        Player player = cast.player();
-        int interval = Math.max(1, cast.ticks("holy-interval", 0.5));
-        int pulses = cast.ticks("holy-duration", 4) / interval;
-        if (pulses < 1) {
-            return;
-        }
-        int blades = 6;
-        for (int i = 0; i < blades; i++) {
-            double angle = 2 * Math.PI * i / blades;
-            Location place = combat.ground(center.clone().add(Math.cos(angle) * radius, 0.5, Math.sin(angle) * radius));
-            cast.effects().props().fallingSword(place, moves.held(player), 1.8f, i, 4, pulses * interval - i);
-        }
-        timeline.repeat(player, interval, interval, pulses, step -> {
-            cast.effects().rune(cast.weapon(), center, radius, 6, step * 0.12);
-            cast.visuals().draw(cast.weapon(), center, Shapes.helix(radius * 0.95, 1.8, 0.2, 6, 30, step * 0.4), 1.2, 6);
-            for (LivingEntity target : combat.around(player, center.clone().add(0, 0.5, 0), radius)) {
-                if (combat.pierce(player, target, cast.number("holy-damage", 1))) {
-                    cast.visuals().draw(cast.weapon(), Cast.middle(target), Shapes.sphere(0.6, 10), 1.1, 5);
-                }
-            }
-            if (player.getWorld() == center.getWorld() && player.getLocation().distance(center) <= radius + 0.5) {
-                Combat.heal(player, cast.number("holy-heal", 0.5));
-            }
-            return true;
-        }, () -> { });
-    }
-
-    private String naturesWrath(Cast cast) {
-        Player player = cast.player();
-        cast.useSound();
-        cast.effects().rune(cast.weapon(), player.getLocation(), 2, 5, 0);
-        cast.effects().swirl(cast.weapon(), player.getLocation(), 1.8, 2.4, 24);
-        cast.effects().shockwave(cast.weapon(), player.getLocation(), cast.number("radius", 5));
-        boolean reached = false;
-        for (LivingEntity target : combat.around(player, player.getLocation(), cast.number("radius", 5),
-                cast.params().integer("max-targets", 5))) {
-            if (combat.hit(player, target, cast.number("damage", 7))) {
-                reached = true;
-                combat.pierce(player, target, cast.number("piercing-damage", 0));
-                cast.effects().tendril(cast.weapon(), player.getLocation().add(0, 0.2, 0), Cast.middle(target));
-                cast.effects().spikes(target.getLocation(), 0.8, Material.MOSS_BLOCK, 0.22f, 1.5f, 30);
-                cast.burst(Cast.middle(target), 0.4);
-                cast.impactSound(target.getLocation());
-                combat.slow(target, cast.ticks("slow", 2), cast.params().integer("slow-level", 2));
-            }
-        }
-        if (reached) {
-            Combat.heal(player, cast.number("heal", 0));
-        }
-        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, cast.ticks("regeneration", 3),
-                Math.max(0, cast.params().integer("regeneration-level", 2) - 1)));
-        return null;
-    }
-
-    private String thunderclap(Cast cast) {
-        Location center = combat.aimedPoint(cast.player(), cast.number("range", 10));
-        List<LivingEntity> targets = new ArrayList<>(combat.around(cast.player(), center,
-                cast.number("radius", 4), cast.params().integer("strikes", 3)));
-        cast.useSound();
-        // A storm gathers over the place, and every strike comes out of it.
-        Location cloud = center.clone().add(0, 6, 0);
-        cast.effects().animate(3, 7, step -> {
-            cast.visuals().draw(cast.weapon(), cloud, Shapes.circle(2.6, 26, step * 0.4), 3, 4);
-            cast.visuals().draw(cast.weapon(), cloud, Shapes.circle(1.3, 14, -step * 0.4), 3.5, 0);
-        });
-        cast.effects().shockwave(cast.weapon(), center, cast.number("radius", 4));
-        if (targets.isEmpty()) {
-            platform.lightning(center);
-            cast.effects().bolt(cast.weapon(), cloud, center, 0.8);
-            cast.burst(center, 0.5);
-        }
-        for (LivingEntity target : targets) {
-            if (combat.hit(cast.player(), target, cast.number("damage", 9))) {
-                platform.lightning(target.getLocation());
-                cast.effects().bolt(cast.weapon(), cloud, target.getLocation(), 0.8);
-                cast.effects().shockwave(cast.weapon(), target.getLocation(), 1.8);
-                cast.impactSound(target.getLocation());
-                cast.burst(target.getLocation().add(0, 1, 0), 0.4);
-            }
-        }
-        return null;
-    }
-
+    /** Chains drag the target to the player. Then a blade falls on it, sooner if the player strikes it. */
     private String executionMark(Cast cast) {
         Player player = cast.player();
-        LivingEntity target = combat.lookedAt(player, cast.number("range", 8));
+        double range = cast.number("range", 22);
+        LivingEntity looked = combat.lookedAt(player, range);
+        // Otherwise whoever is closest to that place.
+        LivingEntity target = looked != null ? looked : combat.around(player, combat.aimedPoint(player, range),
+                cast.number("aim-radius", 4), 1).stream().findFirst().orElse(null);
         if (target == null) {
             return "ability.no-target";
         }
-        double seconds = cast.number("duration", 5);
-        boolean[] marked = {true};
         cast.useSound();
-        // The key allows one mark per player, so a new one replaces the old.
-        combat.boostNextHit(player, "execution_mark", target, null, seconds, cast.number("damage", 12),
-                (hit, dealt) -> {
-                    marked[0] = false;
-                    Location middle = Cast.middle(target);
-                    cast.impactSound(middle);
-                    cast.burst(middle, 0.5);
-                    // The blade above the target comes down on it.
-                    cast.effects().props().fallingSword(target.getLocation(),
-                            player.getInventory().getItemInMainHand().clone(), 3.5f, 0, 3, 16);
-                    cast.effects().cross(cast.weapon(), middle, SharedMoves.flatDirection(player), 2);
-                    cast.effects().nova(cast.weapon(), middle, 2.4);
-                    cast.effects().shockwave(cast.weapon(), target.getLocation(), 3.5);
-                });
-        cast.effects().hang(player.getInventory().getItemInMainHand().clone(), target, (int) (seconds * 20),
-                () -> marked[0]);
-        timeline.repeat(player, 0, 4, (int) (seconds * 5), step -> {
-            if (!marked[0] || !target.isValid()) {
+        // Whether the chains go through decides if the target may be moved.
+        if (!combat.pierce(player, target, cast.number("chain-damage", 3))) {
+            return null;
+        }
+        int ticks = Math.max(DRAG_TICKS + 5, cast.ticks("duration", 3));
+        double seconds = ticks / 20.0;
+        boolean[] marked = {true};
+        Location[] last = {target.getLocation()};
+        Runnable verdict = () -> {
+            if (marked[0]) {
+                marked[0] = false;
+                // Who got away, for example with a command, is not followed there.
+                if (!target.isValid() || Combat.isStillNear(target, last[0])) {
+                    judge(cast, target);
+                }
+            }
+        };
+        // The key allows one mark per player, so a new one replaces the old. Later, so that the hit is finished first.
+        combat.boostNextHit(player, "execution_mark", target, null, seconds, cast.number("damage", 8),
+                (hit, dealt) -> timeline.later(player, 1, verdict));
+        timeline.later(player, ticks, verdict);
+        combat.tether(target, ticks);
+        int[] dragged = {0};
+        timeline.repeat(player, 0, 1, DRAG_TICKS, step -> {
+            dragged[0] = step;
+            if (!target.isValid() || target.getWorld() != player.getWorld()) {
                 return false;
             }
-            cast.effects().rune(cast.weapon(), target.getLocation(), 0.8 + target.getWidth() / 2, 3, step * 0.35);
+            double far = target.getLocation().distance(player.getLocation());
+            if (far > 3) {
+                combat.pull(target, player.getLocation(), Math.min(1.3, far * 0.22));
+            }
+            if (step % 2 == 0) {
+                chains(cast, target);
+            }
+            return far > 3;
+        }, () -> {
+            if (marked[0]) {
+                combat.bind(player, target, cast.ticks("root", 2));
+                // They close together with the fall of the blade.
+                int left = ticks - dragged[0];
+                cast.effects().jaws(target.getLocation(), 1.9 + target.getWidth() / 2, Material.SCULK, 6,
+                        Math.max(6, left - 5), left + 8);
+            }
+        });
+        cast.effects().hang(moves.held(player), target, ticks, () -> marked[0]);
+        timeline.repeat(player, 0, 4, ticks / 4, step -> {
+            if (marked[0] && !target.isValid()) {
+                // At once, before a player who died is back.
+                verdict.run();
+            } else if (marked[0] && !Combat.isStillNear(target, last[0])) {
+                marked[0] = false;
+            }
+            if (!marked[0]) {
+                return false;
+            }
+            last[0] = target.getLocation();
+            cast.effects().rune(cast.weapon(), target.getLocation(), 1.4 + target.getWidth() / 2, 3, step * 0.35);
+            cast.visuals().draw(cast.weapon(), target.getLocation(), Shapes.helix(0.5 + target.getWidth() / 2,
+                    target.getHeight() + 1.5, 2, 2, 22, -step * 0.6), 1.3, 6);
             return true;
         }, () -> { });
         return null;
+    }
+
+    private void chains(Cast cast, LivingEntity target) {
+        Location body = cast.body();
+        Vector way = Cast.middle(target).toVector().subtract(body.toVector());
+        Vector side = Effects.sideOf(way.lengthSquared() < 0.01 ? new Vector(1, 0, 0) : way.clone().normalize());
+        for (double offset : new double[] {-0.5, 0.5}) {
+            cast.visuals().draw(cast.weapon(), body, Shapes.arch(side.clone().multiply(offset), way, offset, 0.3), 1.3, 9);
+        }
+    }
+
+    /** The blade above the target comes down on it, and its shadow cuts everybody beside it. */
+    private void judge(Cast cast, LivingEntity target) {
+        Player player = cast.player();
+        if (target.getWorld() != player.getWorld()) {
+            return;
+        }
+        Location ground = target.getLocation();
+        Location middle = Cast.middle(target);
+        boolean weak = Combat.healthPercent(target) < cast.number("execute-percent", 50);
+        combat.pierce(player, target, cast.number("verdict-damage", 16) + (weak ? cast.number("execute-damage", 6) : 0));
+        cast.impactSound(middle);
+        cast.burst(middle, 0.5);
+        cast.effects().props().fallingSword(ground, moves.held(player), 6, 0, 3, 18);
+        cast.effects().cross(cast.weapon(), middle, SharedMoves.flatDirection(player), 2.4);
+        cast.effects().nova(cast.weapon(), middle, weak ? 4 : 2.8);
+        cast.effects().pillar(cast.weapon(), ground, 12);
+        double radius = cast.number("radius", 5);
+        cast.effects().shockwave(cast.weapon(), ground, radius);
+        cast.effects().spikes(ground, radius * 0.6, Material.SCULK, 0.35f, 2, 22);
+        for (LivingEntity other : combat.around(player, ground.clone().add(0, 0.5, 0), radius)) {
+            if (!other.equals(target) && combat.pierce(player, other, cast.number("shock-damage", 6))) {
+                cast.effects().cross(cast.weapon(), Cast.middle(other), SharedMoves.flatDirection(player), 0.9);
+            }
+        }
     }
 }

@@ -8,9 +8,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.bukkit.GameMode;
@@ -25,6 +27,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityTeleportEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scoreboard.Team;
@@ -40,10 +44,27 @@ public final class Combat implements Listener {
                          BiConsumer<LivingEntity, Double> onHit) {
     }
 
+    /** Whoever strikes a player before the tick is hurt in return. */
+    private record Briars(int end, double damage, Consumer<LivingEntity> onReturn) {
+    }
+
+    private record Near(LivingEntity target, double distance) {
+    }
+
+    /** How players teleport by themselves. By name, because newer versions call eating a chorus fruit differently. */
+    private static final Set<String> ESCAPES = Set.of("ENDER_PEARL", "CHORUS_FRUIT", "CONSUMABLE_EFFECT");
+
     private final Platform platform;
     private final Timeline timeline;
     private final Supplier<Settings> settings;
     private final Map<UUID, Map<String, Boost>> boosts = new HashMap<>();
+    /** Nobody falls or flies this many blocks in a few ticks. */
+    private static final double FAR = 20;
+
+    private final Map<UUID, Briars> briars = new HashMap<>();
+    /** Who cannot teleport, and until which tick. */
+    private final Map<UUID, Integer> bound = new HashMap<>();
+    private int tick;
     private Function<Player, String> heldWeapon = player -> null;
     private BooleanSupplier enchantmentRunning = () -> false;
     private int abilityDepth;
@@ -55,6 +76,13 @@ public final class Combat implements Listener {
         this.platform = platform;
         this.timeline = timeline;
         this.settings = settings;
+    }
+
+    /** Must be called in every tick. */
+    void nextTick() {
+        tick++;
+        bound.values().removeIf(end -> end <= tick);
+        briars.values().removeIf(armor -> armor.end() <= tick);
     }
 
     /** Whether the damage, shot or broken block being processed comes from an ability. */
@@ -108,12 +136,27 @@ public final class Combat implements Listener {
 
     public List<LivingEntity> around(Player player, Location center, double radius, int limit) {
         Location from = center.clone().add(0, 0.5, 0);
-        List<LivingEntity> near = new ArrayList<>(center.getWorld().getNearbyLivingEntities(center, radius + 3,
-                target -> distance(center, target) <= radius && canTarget(player, target)));
-        near.sort(Comparator.comparingDouble(target -> distance(center, target)));
+        // Abilities ask this in almost every tick, so the distance is only measured once.
+        List<Near> near = new ArrayList<>();
+        for (LivingEntity target : center.getWorld().getNearbyLivingEntities(center, radius + 3)) {
+            double distance = distance(center, target);
+            if (distance <= radius && canTarget(player, target)) {
+                near.add(new Near(target, distance));
+            }
+        }
+        near.sort(Comparator.comparingDouble(Near::distance));
         // Looking for walls takes the longest by far, so that ends as soon as there are enough.
-        return near.stream().filter(target -> platform.isClear(from, target))
+        return near.stream().map(Near::target).filter(target -> platform.isClear(from, target))
                 .limit(Math.max(0, Math.min(limit, settings.get().maxTargets()))).toList();
+    }
+
+    /**
+     * Whether the target is still about where it was. Otherwise it was brought away, for example by a command, and an
+     * ability must not follow it there.
+     */
+    static boolean isStillNear(LivingEntity target, Location place) {
+        return target.isValid() && target.getWorld() == place.getWorld()
+                && target.getLocation().distanceSquared(place) <= FAR * FAR;
     }
 
     private static double distance(Location point, LivingEntity target) {
@@ -242,6 +285,44 @@ public final class Combat implements Listener {
         }, () -> { });
     }
 
+    /** Keeps the target in place, and does not let it teleport away either. */
+    public void bind(Player player, LivingEntity target, int ticks) {
+        root(player, target, ticks);
+        tether(target, ticks);
+    }
+
+    /** Only prevents the target from teleporting. */
+    public void tether(LivingEntity target, int ticks) {
+        int effective = (int) (ticks * control(target));
+        if (effective > 0) {
+            bound.merge(target.getUniqueId(), tick + effective, Math::max);
+        }
+    }
+
+    /** Makes the arms of the target heavy. Players get ready for their next swing a tenth slower for every level. */
+    public void numb(LivingEntity target, int ticks, int level) {
+        int effective = (int) (ticks * control(target));
+        if (effective > 0 && level > 0) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, effective, level - 1));
+        }
+    }
+
+    /** Endermen, shulkers and the like. */
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(EntityTeleportEvent event) {
+        if (bound.containsKey(event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Commands and other plugins may still move a player. */
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (bound.containsKey(event.getPlayer().getUniqueId()) && ESCAPES.contains(event.getCause().name())) {
+            event.setCancelled(true);
+        }
+    }
+
     public void pull(LivingEntity target, Location center, double strength) {
         Vector way = center.toVector().subtract(target.getLocation().toVector());
         double force = strength * control(target);
@@ -343,8 +424,37 @@ public final class Combat implements Listener {
                 System.nanoTime() + (long) (seconds * 1e9), damage, onHit));
     }
 
+    /**
+     * Hurts whoever strikes the player in the next ticks. Abilities and projectiles do not count.
+     *
+     * @param damage   ignores armor
+     * @param onReturn receives everybody who was hurt
+     */
+    void retaliate(Player player, int ticks, double damage, Consumer<LivingEntity> onReturn) {
+        briars.put(player.getUniqueId(), new Briars(tick + ticks, damage, onReturn));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onStruck(EntityDamageByEntityEvent event) {
+        if (isAbilityRunning() || isEnchantmentRunning() || event.getCause() != DamageCause.ENTITY_ATTACK
+                || !(event.getEntity() instanceof Player player) || !(event.getDamager() instanceof LivingEntity attacker)) {
+            return;
+        }
+        Briars armor = briars.get(player.getUniqueId());
+        if (armor != null) {
+            // Later, so that the hit itself is finished first.
+            timeline.later(player, 1, () -> {
+                if (pierce(player, attacker, armor.damage())) {
+                    armor.onReturn().accept(attacker);
+                }
+            });
+        }
+    }
+
     void forget(Player player) {
         boosts.remove(player.getUniqueId());
+        briars.remove(player.getUniqueId());
+        bound.remove(player.getUniqueId());
     }
 
     /** Sets how to find out which weapon a player holds. */

@@ -8,18 +8,23 @@ except those of bows (sneak and shoot a fully drawn arrow), the trident and spea
 | Weapon | ID | Ability | Cooldown | Effect |
 |---|---|---|---|---|
 | Echo Saber | `echo_saber` | Echo Strike | 14 s | Three waves of sound fly forward with shadows of the saber and ignore armor. In the end everyone they touched bursts with sound. |
-| Sunbreaker | `sunbreaker` | Solar Burst | 18 s | Releases the heat of the sun around you and sets enemies on fire. |
-| Thornfang | `thornfang` | Thorn Prison | 14 s | Thorns grow where you look. They hold enemies, pierce their armor and burst in the end. |
-| Tidecaller | `tidecaller` | Tidal Wave | 16 s | A wall of water rolls forward and carries enemies along. Where it breaks, geysers throw them into the air. |
+| Sunbreaker | `sunbreaker` | Solar Burst | 18 s | A sun rises above you and follows you for four seconds. Twice a second it burns whoever you look at, up to 20 blocks away, and everybody within seven blocks of you. Then it falls on the enemy you looked at and explodes. All of it ignores armor, and nobody can move for a moment after the first ray. |
+| Thornfang | `thornfang` | Thorn Prison | 14 s | A cage of briars grows where you look, up to 18 blocks away. It holds everybody inside, and whoever comes in later, and stabs them through their armor. In the end a huge flower opens. For six seconds, thorns hurt whoever strikes you. |
+| Tidecaller | `tidecaller` | Tidal Wave | 16 s | A wall of water rolls 18 blocks away with everybody in its way and breaks. Then it comes back to you and brings them along, and they cannot move for a moment. All of it ignores armor. |
 | Void Reaver | `void_reaver` | Void Collapse | 18 s | Rifts open all around the place you look at. The void holds everybody there while a blade shoots out of every rift and ignores armor. Then it all collapses. |
-| Glacial Edge | `glacial_edge` | Absolute Zero | 20 s | An explosion of frost where you look that slows everyone in it. |
+| Glacial Edge | `glacial_edge` | Absolute Zero | 18 s | Everybody where you look, up to 18 blocks away, freezes into a block of ice. They cannot move and swing their weapons much more slowly. After 2.5 seconds the ice shatters. All of it ignores armor. |
 | Blood Oath | `blood_oath` | Blood Pact | 24 s | You give a tenth of your health and get golden hearts. Your next hit is much stronger, partly ignores armor, and drinks the blood of everybody around its target. What does not fit into your health becomes more golden hearts. |
-| Seraphim | `seraphim` | Divine Judgment | 18 s | Light gathers where you look and slows everybody there. Moments later it strikes down and holds them. Part of it ignores armor. The ground stays holy for four seconds: it burns enemies and heals you. |
-| Verdant Fang | `verdant_fang` | Nature's Wrath | 16 s | Poisonous roots strike up to five enemies around you, partly through armor, and slow them. They bring you health, and you regenerate. |
-| Stormcaller | `stormcaller` | Thunderclap | 20 s | Calls lightning on up to four enemies near the point you look at. |
-| Abyssal Verdict | `abyssal_verdict` | Execution Mark | 18 s | Marks the enemy you look at. Your next hit on it sets off the mark. |
-| Astral Devourer | `astral_devourer` | Event Horizon | 26 s | Creates a small black hole where you look. It slowly pulls enemies in, then explodes. |
+| Seraphim | `seraphim` | Divine Judgment | 18 s | Light holds everybody where you look, up to 24 blocks away. Six blades fall from the sky, then a giant one together with a halo. Part of it ignores armor. The ground stays holy for five seconds: it burns enemies and heals you. You get golden hearts. |
+| Verdant Fang | `verdant_fang` | Nature's Wrath | 16 s | Roots run eleven blocks in all directions and seize up to six enemies, while a snake of venom winds around you. Venom ignores armor and brings you health. In the end fangs snap shut around everybody. |
+| Stormcaller | `stormcaller` | Thunderclap | 16 s | A thundercloud appears up to 20 blocks away. It stuns enemies, follows the nearest one and strikes seven times, the last time much harder. All of it ignores armor. You are faster for four seconds. |
+| Abyssal Verdict | `abyssal_verdict` | Execution Mark | 18 s | Chains drag the enemy you look at to you, from up to 22 blocks away. After three seconds a giant blade falls on it, or as soon as you strike it. That ignores armor, hurts more below half health, and also hurts others nearby. |
+| Astral Devourer | `astral_devourer` | Event Horizon | 20 s | A black hole opens where you look, up to 20 blocks away. For 2.5 seconds it pulls enemies in and heals you. Then it collapses, and six stars fall one after another on the enemies it held. All of it ignores armor. |
 | Paradox | `paradox` | Time Stop | 18 s | Time stops for everybody around you, and blades gather in the air. They all strike when it runs again and ignore armor. Up to four hearts that you lost in between come back. |
+
+Nobody teleports out of the abilities of Thornfang, Seraphim, Verdant Fang, Stormcaller, Glacial Edge, Abyssal Verdict,
+Tidecaller, Sunbreaker and Astral Devourer: not endermen, and not players with
+ender pearls or chorus fruit. Commands still work. Mobs in `crowd-control-resistance` are held for a shorter time or
+not at all.
 
 ## Scythes
 
@@ -98,17 +103,17 @@ fully charged. For bows the arrow has to be fully drawn, shot without sneaking. 
 | Weapon | Title | Ordinary hits |
 |---|---|---|
 | Echo Saber | Echo | Every hit is followed by an echo of itself. |
-| Sunbreaker | Sun | Hits set enemies on fire. The flames leap to others. |
+| Sunbreaker | Sun | Hits set enemies on fire, and sunlight burns through armor. The flames leap to others. |
 | Thornfang | Thorn | Hits leave thorns under the armor that make enemies bleed. |
-| Tidecaller | Tide | Hits break like waves and wash enemies away. |
+| Tidecaller | Tide | Waves follow your hits through armor, wash over others and heal you. |
 | Void Reaver | Void | Hits wither enemies and drag them towards you. A second cut out of the void ignores armor. |
-| Glacial Edge | Frost | Hits freeze and slow enemies. |
+| Glacial Edge | Frost | Hits freeze and slow enemies. Frost bites through their armor. |
 | Blood Oath | Blood | Hits make enemies bleed and heal you. At full health they give you golden hearts instead, up to three. |
 | Seraphim | Angel | Hits burn the undead, reveal enemies and heal you. A light follows each one and ignores armor. |
 | Verdant Fang | Venom | Hits poison enemies through armor and let you regenerate. |
-| Stormcaller | Storm | Some hits call lightning that jumps to others. |
-| Abyssal Verdict | Judge | Hits darken the sight. The weak are executed. |
-| Astral Devourer | Nova | Hits burst like a small star and pull others in. |
+| Stormcaller | Storm | Six of ten hits call lightning that ignores armor and jumps to up to three others. |
+| Abyssal Verdict | Judge | Hits darken the sight and weaken enemies, and a shadow cuts through armor. The weak are executed. |
+| Astral Devourer | Nova | Hits burst like a small star, through armor, and pull others in. |
 | Paradox | Aeon | Every third hit in a row on the same enemy strikes again with all three, and ignores armor. |
 | Soulreaper | Soul | Hits wither enemies and finish the weak ones. |
 | Crimson Moon | Omen | Hits make enemies bleed and give you their blood. |

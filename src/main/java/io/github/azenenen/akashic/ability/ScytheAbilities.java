@@ -105,7 +105,8 @@ final class ScytheAbilities {
             if (returning[0]) {
                 Vector way = cast.body().toVector().subtract(here.toVector());
                 double speed = Math.min(1.8, 0.4 + (step - out) * 0.12);
-                if (way.length() <= speed + 0.6) {
+                // Back in the hand, or the player teleported away.
+                if (way.length() <= speed + 0.6 || way.length() > range * 4) {
                     return false;
                 }
                 here.add(way.normalize().multiply(Math.max(0.4, speed)));

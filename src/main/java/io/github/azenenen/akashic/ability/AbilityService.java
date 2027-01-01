@@ -82,6 +82,10 @@ public final class AbilityService implements Listener {
         SharedMoves moves = new SharedMoves(combat, timeline, platform);
         active.putAll(new SwordAbilities(combat, timeline, platform, moves).all());
         active.putAll(new TimeAbilities(combat, timeline, moves).all());
+        active.putAll(new GroveAbilities(combat, timeline, moves).all());
+        active.putAll(new LightAbilities(combat, timeline, moves).all());
+        active.putAll(new ElementAbilities(combat, timeline, platform, moves).all());
+        active.putAll(new SkyAbilities(combat, timeline, platform, moves).all());
         active.putAll(new ScytheAbilities(combat, timeline, platform, moves).all());
         active.putAll(new AxeAbilities(combat, timeline, platform, moves).all());
         active.putAll(new TridentAbilities(combat, timeline, platform, moves).all());
@@ -115,6 +119,7 @@ public final class AbilityService implements Listener {
     /** Must be called in every tick. */
     public void nextTick() {
         visuals.nextTick();
+        combat.nextTick();
         basic.nextTick(plugin.getServer().getOnlinePlayers());
     }
 

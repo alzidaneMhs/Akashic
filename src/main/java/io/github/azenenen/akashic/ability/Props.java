@@ -130,17 +130,40 @@ final class Props {
         }
     }
 
+    /** Blocks that turn inside each other, the next one always a little larger. */
+    void orb(List<Material> layers, float size, int life, IntFunction<Location> place) {
+        Location start = place.apply(0);
+        if (start == null) {
+            return;
+        }
+        for (int i = 0; i < layers.size(); i++) {
+            int layer = i;
+            float spin = i % 2 == 0 ? 0.3f : -0.22f;
+            float full = size * (1 + i * 0.22f);
+            block(start, layers.get(i), middle(new Quaternionf(), 0.05f), display -> move(display, 1, life / 2, place,
+                    step -> middle(new Quaternionf().rotateY(step * spin + layer).rotateX(layer * 0.8f + step * 0.12f),
+                            full * Math.min(1, step / 5f))), life + 4);
+        }
+    }
+
     private void move(Display display, int step, int steps, IntFunction<Location> place,
+                      IntFunction<Transformation> look) {
+        move(display, step, steps, 1, place, look);
+    }
+
+    /** @param stride how many steps at once; the client fills the gap, and the server sends less */
+    private void move(Display display, int step, int steps, int stride, IntFunction<Location> place,
                       IntFunction<Transformation> look) {
         Location next = step > steps ? null : place.apply(step);
         if (next == null || next.getWorld() != display.getWorld()) {
             remove(display);
             return;
         }
-        display.setTeleportDuration(2);
+        int ticks = stride * 2;
+        display.setTeleportDuration(ticks);
         display.teleport(upright(next));
-        change(display, 2, look.apply(step));
-        later(2, display, () -> move(display, step + 1, steps, place, look));
+        change(display, ticks, look.apply(step));
+        later(ticks, display, () -> move(display, step + stride, steps, stride, place, look));
     }
 
     private static Transformation turned(Quaternionf plane, float angle, float size) {
@@ -204,6 +227,37 @@ final class Props {
                     new Vector3f(width, 0.08f, length + width), new Quaternionf());
         };
         block(center, material, look.apply(0), display -> move(display, 1, life / 2, step -> center, look), life + 4);
+    }
+
+    /** A huge flower that stays a bud for a while and then opens upwards. */
+    void bloom(Location ground, Material flower, float size, int delay, int open, int stay) {
+        block(ground, flower, flower(0.01f, 0.01f, 0), display -> {
+            change(display, Math.max(1, delay), flower(size * 0.25f, size * 0.5f, 0.4f));
+            later(delay, display, () -> change(display, open, flower(size, size, 1.6f)));
+            later(delay + open + stay - 5, display, () -> change(display, 5, flower(0.01f, 0.01f, 2.4f)));
+        }, delay + open + stay);
+    }
+
+    /** Spore blossoms hang from a ceiling. This turns them over and puts that end on the location. */
+    private static Transformation flower(float width, float height, float turn) {
+        Quaternionf rotation = new Quaternionf().rotateY(turn).rotateX((float) Math.PI);
+        Vector3f stem = new Vector3f(width / 2, height, width / 2).rotate(rotation).negate();
+        return new Transformation(stem, rotation, new Vector3f(width, height, width), new Quaternionf());
+    }
+
+    /** A ring that lies in the air and turns. */
+    void halo(Material material, double radius, int parts, int life, IntFunction<Location> center) {
+        Vector3f size = new Vector3f((float) (2 * Math.PI * radius / parts * 0.6), 0.18f, 0.3f);
+        for (int i = 0; i < parts; i++) {
+            double start = 2 * Math.PI * i / parts;
+            IntFunction<Location> place = step -> {
+                double angle = start + step * 0.06;
+                return center.apply(step).clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+            };
+            block(place.apply(0), material, middle(new Quaternionf(), 0.01f), display -> move(display, 2, life / 2, 2, place,
+                    step -> middle(new Quaternionf().rotateY((float) (-start - step * 0.06 - Math.PI / 2)), size)),
+                    life + 4);
+        }
     }
 
     /** One tooth of {@link Effects#jaws}. */

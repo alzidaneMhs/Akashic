@@ -43,8 +43,10 @@ class BasicAttackTest extends PluginTestBase {
         hitWith("sunbreaker");
         assertEquals(10, lost(target));
         assertTrue(target.getFireTicks() > 70);
-        assertEquals(2, lost(beside));
+        assertEquals(3, lost(beside));
         assertTrue(beside.getFireTicks() > 70);
+        seconds(0.3);
+        assertEquals(15.5, lost(target), "sunlight");
     }
 
     @Test
@@ -154,7 +156,7 @@ class BasicAttackTest extends PluginTestBase {
             target.setHealth(200);
             beside.setHealth(200);
         }
-        assertTrue(chained > 10 && chained < 65, "35 of 100 expected, not " + chained);
+        assertTrue(chained > 35 && chained < 85, "60 of 100 expected, not " + chained);
     }
 
     @Test

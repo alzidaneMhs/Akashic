@@ -1,0 +1,37 @@
+# What version 12 of weapons.yml changed, as it was before. The update only replaces what is still the same.
+weapons:
+  sunbreaker:
+    description:
+      - "Releases the heat of the sun around you"
+      - "and sets enemies on fire."
+    attack:
+      text: "Hits set enemies on fire. The flames leap to others."
+      burn: 4
+      splash-damage: 2
+      splash-radius: 2.2
+    ability:
+      id: solar_burst
+      name: "Solar Burst"
+      cooldown: 18
+      radius: 5.5
+      damage: 12
+      burn: 5
+  astral_devourer:
+    description:
+      - "Creates a small black hole where you look."
+      - "It slowly pulls enemies in, then explodes."
+    attack:
+      text: "Hits burst like a small star and pull others in."
+      splash-damage: 3
+      splash-radius: 3
+      pull: 0.3
+    ability:
+      id: event_horizon
+      name: "Event Horizon"
+      cooldown: 26
+      range: 10
+      radius: 5
+      duration: 2
+      pull: 0.28
+      pull-damage: 1
+      damage: 17

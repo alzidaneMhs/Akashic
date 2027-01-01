@@ -33,7 +33,8 @@ public final class Visuals {
     /** With many abilities at once every effect gets thinner, instead of the server and players lagging. */
     private boolean isOverBudget(int index) {
         shown++;
-        return shown > settings.get().particleBudget() && index % 4 != 0;
+        int budget = settings.get().particleBudget();
+        return shown > budget && index % (shown > budget * 2 ? 16 : 4) != 0;
     }
 
     public void sounds(Weapon weapon, Location location, boolean impact) {
@@ -103,7 +104,8 @@ public final class Visuals {
 
     private void spawn(ParticleSpec particle, Location location, int count, double spread) {
         double density = settings.get().particleDensity();
-        int scaled = (int) Math.ceil(count * density);
+        shown++;
+        int scaled = (int) Math.ceil(count * density / (shown > settings.get().particleBudget() ? 4 : 1));
         if (scaled > 0) {
             platform.particle(particle, location, scaled, spread);
         }

@@ -31,7 +31,8 @@ particles:
   # Lower this to send fewer particles, from 0.0 to 1.0.
   density: 1.0
   # Above this number of particle effects in one tick (a twentieth of a second),
-  # all abilities together only show every fourth. Keeps big fights smooth.
+  # all abilities together only show every fourth, and above twice the number
+  # even fewer. Keeps big fights smooth.
   max-per-tick: 2500
   # Ice spikes, thorns, falling swords and black holes. They are display entities:
   # they do not change the world and disappear by themselves.
