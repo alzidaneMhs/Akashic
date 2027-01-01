@@ -22,7 +22,11 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -40,6 +44,8 @@ public abstract class PluginTestBase {
     protected TestPlugin plugin;
     protected FakePlatform platform;
     protected PlayerMock player;
+    /** Receives every swing of a left arm. */
+    protected Runnable leftSwing = () -> { };
     protected final List<LogRecord> severe = new ArrayList<>();
 
     @BeforeEach
@@ -82,6 +88,11 @@ public abstract class PluginTestBase {
     protected PlayerMock addPlayer(String name) {
         PlayerMock added = new PlayerMock(server, name) {
             private int noDamageTicks;
+
+            @Override
+            public void swingOffHand() {
+                leftSwing.run();
+            }
 
             @Override
             public void heal(double amount, EntityRegainHealthEvent.RegainReason reason) {
@@ -154,6 +165,20 @@ public abstract class PluginTestBase {
     /** An ordinary hit with the held item. */
     protected void swing(LivingEntity target, double damage) {
         platform.damage(target, damage, player, false);
+    }
+
+    /** Counts the damage that ignores armor. */
+    protected double[] countPiercing(LivingEntity target) {
+        double[] sum = {0};
+        server.getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void on(EntityDamageByEntityEvent event) {
+                if (event.getEntity().equals(target) && event.getCause() == DamageCause.MAGIC) {
+                    sum[0] += event.getDamage();
+                }
+            }
+        }, plugin);
+        return sum;
     }
 
     protected Path file(String name) {

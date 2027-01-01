@@ -78,9 +78,14 @@ public final class CatalogLoader {
             problems.add(path + ".ability.id: no ability for a " + type + " is called " + abilityId);
             return null;
         }
+        boolean pair = entry.getBoolean("pair");
+        if (pair && !type.canBePair()) {
+            problems.add(path + ".pair: only works for swords, scythes and axes");
+            pair = false;
+        }
         return new Weapon(key, rarity, type, entry.getString("name", key), entry.getString("title"),
                 entry.getStringList("description"), colors(entry, path), entry.getInt("model-data"),
-                Math.max(0, entry.getDouble("attack-damage")), Math.max(0, entry.getDouble("attack-speed")),
+                Math.max(0, entry.getDouble("attack-damage")), Math.max(0, entry.getDouble("attack-speed")), pair,
                 enchantments(entry.getConfigurationSection("enchantments"), path + ".enchantments"),
                 attack(entry.getConfigurationSection("attack"), path + ".attack"), abilityId,
                 ability.getString("name", abilityId),

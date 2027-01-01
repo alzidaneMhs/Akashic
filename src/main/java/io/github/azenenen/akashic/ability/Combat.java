@@ -27,6 +27,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
@@ -62,6 +63,8 @@ public final class Combat implements Listener {
     private static final double FAR = 20;
 
     private final Map<UUID, Briars> briars = new HashMap<>();
+    /** Who cannot regain health, and until which tick. */
+    private final Map<UUID, Integer> starved = new HashMap<>();
     /** Who cannot teleport, and until which tick. */
     private final Map<UUID, Integer> bound = new HashMap<>();
     private int tick;
@@ -82,6 +85,7 @@ public final class Combat implements Listener {
     void nextTick() {
         tick++;
         bound.values().removeIf(end -> end <= tick);
+        starved.values().removeIf(end -> end <= tick);
         briars.values().removeIf(armor -> armor.end() <= tick);
     }
 
@@ -155,16 +159,21 @@ public final class Combat implements Listener {
      * ability must not follow it there.
      */
     static boolean isStillNear(LivingEntity target, Location place) {
-        return target.isValid() && target.getWorld() == place.getWorld()
-                && target.getLocation().distanceSquared(place) <= FAR * FAR;
+        return target.isValid() && isWithin(target, place, FAR);
     }
 
+    static boolean isWithin(LivingEntity target, Location place, double distance) {
+        return target.getWorld() == place.getWorld()
+                && target.getLocation().distanceSquared(place) <= distance * distance;
+    }
+
+    /** Abilities ask this for everybody around in almost every tick, so it does not create any objects. */
     private static double distance(Location point, LivingEntity target) {
-        Location feet = target.getLocation();
-        double x = point.getX() - feet.getX();
-        double z = point.getZ() - feet.getZ();
+        double x = point.getX() - target.getX();
+        double z = point.getZ() - target.getZ();
         double flat = Math.max(0, Math.sqrt(x * x + z * z) - target.getWidth() / 2);
-        double y = point.getY() - Math.clamp(point.getY(), feet.getY(), feet.getY() + target.getHeight());
+        double feet = target.getY();
+        double y = point.getY() - Math.clamp(point.getY(), feet, feet + target.getHeight());
         return Math.sqrt(flat * flat + y * y);
     }
 
@@ -236,14 +245,23 @@ public final class Combat implements Listener {
     }
 
     /**
-     * Ignores armor and does not push the target. Otherwise many small hits would throw it out of the very area
+     * Hurts like a blade and does not push the target. Otherwise many small hits would throw it out of the very area
      * that is hurting it.
      */
+    public boolean strike(Player player, LivingEntity target, double amount) {
+        return hitSteadily(player, target, amount, false);
+    }
+
+    /** The same, but ignores armor. Of the weapons that are included only Echo Saber does that. */
     public boolean pierce(Player player, LivingEntity target, double amount) {
+        return hitSteadily(player, target, amount, true);
+    }
+
+    private boolean hitSteadily(Player player, LivingEntity target, double amount, boolean magic) {
         boolean outer = steady;
         steady = true;
         try {
-            return hit(player, target, amount, true);
+            return hit(player, target, amount, magic);
         } finally {
             steady = outer;
         }
@@ -304,6 +322,21 @@ public final class Combat implements Listener {
         int effective = (int) (ticks * control(target));
         if (effective > 0 && level > 0) {
             target.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, effective, level - 1));
+        }
+    }
+
+    /** The target cannot regain health, whether by food, potions or abilities. Golden hearts still work. */
+    public void denyHealing(LivingEntity target, int ticks) {
+        int effective = (int) (ticks * control(target));
+        if (effective > 0) {
+            starved.merge(target.getUniqueId(), tick + effective, Math::max);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onRegain(EntityRegainHealthEvent event) {
+        if (starved.containsKey(event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
         }
     }
 
@@ -427,7 +460,6 @@ public final class Combat implements Listener {
     /**
      * Hurts whoever strikes the player in the next ticks. Abilities and projectiles do not count.
      *
-     * @param damage   ignores armor
      * @param onReturn receives everybody who was hurt
      */
     void retaliate(Player player, int ticks, double damage, Consumer<LivingEntity> onReturn) {
@@ -444,7 +476,7 @@ public final class Combat implements Listener {
         if (armor != null) {
             // Later, so that the hit itself is finished first.
             timeline.later(player, 1, () -> {
-                if (pierce(player, attacker, armor.damage())) {
+                if (strike(player, attacker, armor.damage())) {
                     armor.onReturn().accept(attacker);
                 }
             });
@@ -455,6 +487,7 @@ public final class Combat implements Listener {
         boosts.remove(player.getUniqueId());
         briars.remove(player.getUniqueId());
         bound.remove(player.getUniqueId());
+        starved.remove(player.getUniqueId());
     }
 
     /** Sets how to find out which weapon a player holds. */

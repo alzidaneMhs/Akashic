@@ -56,6 +56,11 @@ public enum WeaponType {
         return this != BOW && this != PICKAXE;
     }
 
+    /** Whether there can be a second one in the left hand. It must not do anything there when it is right-clicked. */
+    public boolean canBePair() {
+        return category == Category.CLOSE && this != SPEAR;
+    }
+
     /** Whether right-clicking already does something else, so that the ability needs sneaking as well. */
     public boolean needsSneaking() {
         return this == TRIDENT || this == SPEAR;

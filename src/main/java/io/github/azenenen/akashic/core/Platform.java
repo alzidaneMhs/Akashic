@@ -2,10 +2,12 @@ package io.github.azenenen.akashic.core;
 
 import io.github.azenenen.akashic.weapon.ParticleSpec;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
@@ -26,7 +28,9 @@ public interface Platform {
     /** Shows a short text above the hotbar. */
     void hint(Player player, Component text);
 
-    void particle(ParticleSpec particle, Location location, int count, double spread);
+    /** Every call is sent on its own to each of the viewers, however many particles it has. */
+    void particle(ParticleSpec particle, List<Player> viewers, World world, double x, double y, double z, int count,
+                  double spread);
 
     /** Only looks like lightning: no damage and no fire. */
     void lightning(Location location);

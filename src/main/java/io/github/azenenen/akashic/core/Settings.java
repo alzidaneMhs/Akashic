@@ -63,7 +63,7 @@ public record Settings(Set<String> disabledWorlds, boolean allowInCreative, Set<
                 config.getBoolean("tree-felling.enabled", true),
                 Math.clamp(config.getInt("tree-felling.max-logs", 160), 1, 1000),
                 config.getBoolean("tree-felling.leaves", true),
-                Math.max(100, config.getInt("particles.max-per-tick", 2500)),
+                Math.max(100, config.getInt("particles.max-per-tick", 400)),
                 Set.copyOf(config.getStringList("burenchant.ignore-abilities")),
                 config.getBoolean("burenchant.bonus-drops-from-enchantments"),
                 config.getString("resource-pack.url", "").trim(),

@@ -1,5 +1,6 @@
 package io.github.azenenen.akashic.ability;
 
+import io.github.azenenen.akashic.item.WeaponItems;
 import io.github.azenenen.akashic.weapon.Params;
 import io.github.azenenen.akashic.weapon.Weapon;
 import org.bukkit.Location;
@@ -19,6 +20,12 @@ public record Cast(Player player, Weapon weapon, Visuals visuals, Effects effect
 
     public int ticks(String key, double fallbackSeconds) {
         return params().ticks(key, fallbackSeconds);
+    }
+
+    /** Whether the player has the blades of a pair in both hands. */
+    boolean holdsPair() {
+        return weapon.key().equals(WeaponItems.key(player.getInventory().getItemInMainHand()))
+                && weapon.key().equals(WeaponItems.pairOf(player.getInventory().getItemInOffHand()));
     }
 
     public void useSound() {

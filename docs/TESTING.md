@@ -15,7 +15,7 @@ then parts 1 and 2 on another.
    turn it on in Options > Resource Packs.
 3. Start the server. 1.21.x servers need Java 21, 26.x servers need Java 25.
 
-The log must contain `Loaded 39 weapons.` (36 before Minecraft 1.21.11, which has no spears) and `Connected to BurEnchant.`, without errors from either plugin.
+The log must contain `Loaded 40 weapons.` (37 before Minecraft 1.21.11, which has no spears) and `Connected to BurEnchant.`, without errors from either plugin.
 
 ## 2. Looks
 
@@ -80,17 +80,59 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 - [ ] Paradox: a clock appears under you and enemies cannot move for two seconds. Blades hang around them and
       strike one after another. Health you lost in between comes back.
 - [ ] Paradox: a circle around the enemy fills up with every hit, and the third one hurts much more
-- [ ] Fight a friend in netherite armor with Protection IV. Echo Saber, Void Reaver, Blood Oath, Seraphim,
-      Thornfang, Verdant Fang, Paradox, Stormcaller, Glacial Edge, Abyssal Verdict, Tidecaller, Sunbreaker, Astral Devourer and the three spears should all have a fair chance. If one is too strong, lower its values in
-      `weapons.yml`.
+- [ ] Gemini: see below
+- [ ] Fight a friend in netherite armor with Protection IV. Echo Saber should be one of the best there, and others
+      should be better against somebody without armor. All swords and the three spears should have a fair chance,
+      but only Echo Saber ignores armor. If one is too strong,
+      lower its values in `weapons.yml`.
+
+**Swords: what each one is good at**
+
+- [ ] Echo Saber: hit somebody in netherite armor. A ring of sound follows a moment later and hurts through the armor.
+- [ ] Sunbreaker: the second hit on a burning enemy hurts about twice as much as the first one.
+- [ ] Thornfang: with every hit there is one more thorn in the enemy, up to five, and the hits get stronger.
+- [ ] Tidecaller: every second hit is a high wave that gives you health.
+- [ ] Void Reaver: eat a golden apple right after you were hit. You get golden hearts, but no health for four seconds.
+- [ ] Glacial Edge: after a hit your friend swings more slowly for two seconds.
+- [ ] Blood Oath: with three hearts left you hit much harder than with full health.
+- [ ] Seraphim: zombies and skeletons die much faster than other mobs.
+- [ ] Verdant Fang: everybody close to the one you hit is poisoned as well.
+- [ ] Stormcaller: you can strike faster than with the others, and every charged hit calls lightning.
+- [ ] Abyssal Verdict: below half health every hit shows a cross and hurts much more.
+- [ ] Astral Devourer: in a crowd of zombies every hit is much stronger than against a single one.
+- [ ] A sword from before the update gets its new text and damage within a few seconds. Its name, enchantments and owner
+      stay.
+
+**Gemini, the pair of swords**
+
+- [ ] `/ak give <you> gemini`, hold it with an empty left hand: a burning sword on the right, an icy one on the left. In
+      the inventory, both are crossed in one picture.
+- [ ] Left-click: the right arm swings, then the left one. Hit something several times in a row, always waiting until the
+      sword is ready: every hit has to be as strong as the first one, with two slashes. Also swing into the air.
+- [ ] Hold the button down on a block, and use the sword for a while with a bad connection: the left arm must never swing
+      by itself.
+- [ ] Right-click: both swords circle the enemies up to 20 blocks away, cross and come back to you.
+- [ ] Switch to another slot: the left sword disappears. Switch back: it returns.
+- [ ] Try to get hold of the left sword: click it in the inventory, press F, press Q on it, press F or a number key above
+      a chest, put it on an armor stand, into an item frame, a decorated pot or a shelf. None of this may work.
+- [ ] With BurPath: sneak and press F while holding Gemini. The skill of your path starts, as with an empty hand, and the
+      left sword stays where it is.
+- [ ] Carry a totem or a shield in the left hand and hold Gemini: it stays there, a hint appears, and right-clicking says
+      that both blades are needed.
+- [ ] Die, leave and join again, and change the world with Gemini in your hand: you still have exactly one, and no left
+      sword lies around.
+- [ ] `/ak owners` lists Gemini once.
 
 **Scythes: right-click**
 
 - [ ] Soulreaper: a blade goes once around you, souls fly to you and heal you
 - [ ] Crimson Moon: the scythe flies away and comes back, both ways hurt
 - [ ] Duskbringer: you move past enemies without getting stuck in a wall, then the cuts open
+- [ ] Duskbringer: a hit in the back of an enemy hurts much more than one from the front, and looks different
 - [ ] Autumn's End: the leaf storm moves, pulls enemies in and throws them away
-- [ ] Eclipse Twinblade: two blades around you, then the eclipse
+- [ ] Eclipse Twinblade: two blades around you, then the eclipse. Afterwards two small moons go around you for eight
+      seconds, and your hits are stronger.
+- [ ] Eclipse Twinblade: every hit shows two cuts right after each other, and both hurt everybody close to the target
 
 **Great axes and axes: right-click**
 
@@ -113,7 +155,9 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 - [ ] Left click stabs and holding the right mouse button charges, both like an ordinary netherite spear
 - [ ] Skypiercer: put two zombies in a row and stab the first one. The wind also hurts the one behind it.
 - [ ] Phoenix Lance: a stab while sprinting hurts more than one while standing
-- [ ] Lunaris: a stab leaves a small moon above an enemy. The next one hurts much more, most of all in good armor.
+- [ ] Lunaris: a stab leaves a small moon above an enemy. The next one hurts much more. The giant spear leaves such a
+      moon as well.
+- [ ] Phoenix Lance: the flight gives three hearts back
 - [ ] A charge with each spear also causes these effects, but not faster than stabs would
 
 **Trident**
@@ -124,7 +168,7 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 **Bows: sneak, draw fully, shoot**
 
 - [ ] Solstice Bow: explodes where it lands
-- [ ] Phantom String: flies through up to four enemies
+- [ ] Phantom String: flies through up to five enemies
 - [ ] Wildheart Longbow: roots grow where the arrow lands
 - [ ] Winter's Grasp: five arrows in a row, the four extra ones cannot be picked up
 - [ ] Bloodstring: more damage, and it heals you
@@ -199,5 +243,7 @@ then use `/be reload`. If the section is missing because the file is from an old
 - Type and version of the server (from `/version`), and the Minecraft version you joined with.
 - Which points failed, and what happened.
 - `logs/latest.log` if there was an error, and a screenshot if something looks wrong.
+- If the server lagged: a screenshot of `/spark tps`, and the link from `/spark profiler`. Type
+  `/spark profiler start --timeout 60`, fight for a minute, and wait for the link in the chat.
 - Which weapons are too strong or too weak. The values are in `plugins/Akashic/weapons.yml` and apply after
   `/ak reload`.

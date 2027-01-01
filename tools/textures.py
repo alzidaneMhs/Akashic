@@ -510,6 +510,68 @@ def paradox(u, v, p):
     return None
 
 
+def twin_star(u, v, cu, cv, size):
+    """A star with four points. Returns how far inside, or None."""
+    a, b = abs(u - cu), abs(v - cv)
+    reach = sqrt_sum(a, b) / sqrt_sum(size, 0)
+    return 1 - reach if reach <= 1 else None
+
+
+def sqrt_sum(a, b):
+    return math.sqrt(a) + math.sqrt(b)
+
+
+def gemini_blade(u, v, p, body, metal, light, ice):
+    """One of the two blades. Both have the same shape, but one burns on its back and the other one has crystals."""
+    P = 2 * pi * p
+    s = ball(u, v, 4.2, 0, 2.5)
+    if s is not None: return light, s
+    star = twin_star(u, v, 20.5, 0, 6.2 + .7 * sin(P))                 # the same star in both guards
+    if star is not None: return light, .35 + .9 * star
+    found = grip(u, v, 6.5, 16.5, "black", metal, 1.8)
+    if found: return found
+    for side, reach in ((1, 9), (-1, 7)):                             # wings of the guard, bent towards the tip
+        q = v * side
+        if 1 <= q <= reach:
+            middle = 18.8 + .055 * q * q
+            thick = 2.3 * (1 - (q / reach) ** 2.2) + 1.1
+            if abs(u - middle) <= thick: return metal, .8 - .2 * (u - middle) / thick - (.12 if side > 0 else 0)
+    if not 21 <= u <= 62.6: return None
+    t = (u - 21) / 41.6
+    r = v + 2.6 * sin(t * pi) - 1.1 * t                                # a slight curve
+    edge, back = (4.1 + .8 * sin(t * pi)) * (1 - t ** 3.2) + .2, 2.7 * (1 - t ** 2.4) + .2
+    if -back <= r <= edge:
+        if edge - r < 1.15: return light, .99 - .3 * wave(t - p, .2)
+        if edge - r < 2.3 and t < .93: return light, .3 + .5 * wave(t - p, .25)
+        if r < -back + .95: return metal, .9
+        groove = abs(r + .2)
+        if groove < .62 and .1 < t < .82: return light, .45 + .54 * wave(t * 1.5 - p * 2, .3)
+        if groove < 1.15 and .08 < t < .85: return body, .12
+        return body, .62 - .07 * r + .25 * wave(t - p, .14)
+    q = -back - r
+    if q <= 0: return None
+    if ice:                                                            # crystals that stand on the back
+        for t0, size in ((.1, 4.6), (.24, 3.6), (.38, 4.4), (.54, 3.2), (.69, 2.6)):
+            a = (t - t0) * 41.6 - q * .75
+            if q <= size and -.3 - 1.3 * (1 - q / size) <= a <= .3 + 1.3 * (1 - q / size):
+                return light, .35 + .5 * q / size + .3 * wave(t0 - p, .18)
+        return None
+    for i in range(6):                                                 # flames that run to the tip
+        t0 = .06 + .14 * i
+        size = (4.9 - .45 * i) * (.72 + .28 * sin(P * 2 + i * 2.1))
+        a = (t - t0) * 41.6 - q * (.95 + .25 * sin(P + i * 1.7))
+        if q <= size and abs(a) <= 1.9 * (1 - q / size) ** .8 + .15: return light, .95 - .75 * q / size
+    return None
+
+
+def gemini(u, v, p):
+    return gemini_blade(u, v, p, "black", "gold", "*sun", False)
+
+
+def gemini_left(u, v, p):
+    return gemini_blade(u, v, p, "storm", "steel", "*ice", True)
+
+
 # ------------------------------------------------------------------ bows
 
 PULLS = {"": (0, 1.5, None), "_pulling_0": (1.5, 6, 0), "_pulling_1": (3, 11, 1), "_pulling_2": (4.5, 16, 2)}
@@ -1304,7 +1366,10 @@ SWORDS = {
     "abyssal_verdict": (abyssal_verdict, lambda p: drift(p, "*rune", 6, 28, 54, 8, 6)),
     "astral_devourer": (astral_devourer, lambda p: drift(p, "*star", 9, 28, 58, 6, 8)),
     "paradox": (paradox, lambda p: drift(p, "*sand", 6, 30, 58, 7, 7) + drift(1 - p, "*time", 4, 26, 52, 9, 5)),
+    "gemini": (gemini, lambda p: drift(p, "*sun", 8, 26, 58, 6, 8)),
 }
+# What the left hand holds. In menus and on the ground, a pair is shown crossed.
+LEFT = {"gemini": (gemini_left, lambda p: drift(p, "*ice", 8, 26, 58, 6, 6))}
 SCYTHES = {
     "soulreaper": (soulreaper, lambda p: drift(p, "*soul", 9, 26, 52, 9, 8)),
     "crimson_moon": (crimson_moon, lambda p: drift(p, "*blood", 5, 20, 50, 5, 5)),
@@ -1472,8 +1537,22 @@ def held_parent(name):
     return "minecraft:item/handheld"
 
 
+def crossed(name):
+    """Both blades of a pair, the right one in front."""
+    frames = []
+    for right, left in zip(drawn(name), drawn(f"{name}_left")):
+        frame = left.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        frame.alpha_composite(right)
+        frames.append(frame)
+    return frames
+
+
 def drawn(name):
     """All pictures of a weapon that is not a bow. Runs in a process of its own."""
+    if name.endswith("_pair"):
+        return crossed(name.removesuffix("_pair"))
+    if name.endswith("_left"):
+        return draw(*LEFT[name.removesuffix("_left")])
     in_hand = name.endswith("_in_hand")
     if name.removesuffix("_in_hand") in TRIDENTS:
         inventory, hand, sparks = TRIDENTS[name.removesuffix("_in_hand")]
@@ -1503,19 +1582,28 @@ def in_hands(name, held):
             "cases": [{"when": both, "model": held}], "fallback": plain(name)}
 
 
+def lying(name):
+    """Another model in menus, in item frames and on the ground than in the hands, and when it flies."""
+    return {"type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": ["gui", "ground", "fixed"], "model": plain(f"{name}_pair")}], "fallback": plain(name)}
+
+
 def main():
     TEXTURES.mkdir(parents=True, exist_ok=True)
     write_held_models()
     in_hand = [f"{name}_in_hand" for name in (*SPEARS, *TRIDENTS)]
-    names = [*SWORDS, *SCYTHES, *AXES, *SPEARS, *in_hand, *TRIDENTS, *PICKAXES]
+    pairs = [f"{name}{part}" for name in LEFT for part in ("_left", "_pair")]
+    names = [*SWORDS, *pairs, *SCYTHES, *AXES, *SPEARS, *in_hand, *TRIDENTS, *PICKAXES]
     with ProcessPoolExecutor() as pool:
         preview = dict(zip(names, pool.map(drawn, names)))
     for name in names:
         if name not in SWORDS or SWORDS[name]:
             save(name, preview[name])
         model(name, held_parent(name))
-        if name not in in_hand:
+        if name not in in_hand and not name.endswith("_pair"):
             write_json(f"assets/akashic/items/{name}.json", {"model": plain(name)})
+    for name in LEFT:
+        write_json(f"assets/akashic/items/{name}.json", {"model": lying(name)})
     for name in SPEARS:
         write_json(f"assets/akashic/items/{name}.json", {
             "model": in_hands(name, plain(f"{name}_in_hand")), "swap_animation_scale": 1.95})
@@ -1557,6 +1645,8 @@ def write_vanilla_models():
     def numbered(names, start, pulls=False):
         entries = []
         for i, name in enumerate(names):
+            if name.endswith("_left"):
+                i = [*SWORDS].index(name.removesuffix("_left"))
             entries.append({"predicate": {"custom_model_data": start + i}, "model": f"akashic:item/{name}"})
             if pulls:
                 for stage, pull in enumerate((None, .65, .9)):
@@ -1567,7 +1657,8 @@ def write_vanilla_models():
         return entries
 
     # The trident is missing: before 1.21.4 its model in the hand is not a file that a number could choose.
-    for item, overrides in (("netherite_sword", numbered(SWORDS, 7001) + numbered(SCYTHES, 7301)),
+    for item, overrides in (("netherite_sword", numbered(SWORDS, 7001) + numbered(SCYTHES, 7301)
+                             + numbered([f"{name}_left" for name in LEFT], 7501)),
                             ("netherite_axe", numbered(AXES, 7401)), ("netherite_pickaxe", numbered(PICKAXES, 7201))):
         write_json(f"assets/minecraft/models/item/{item}.json", {
             "parent": "minecraft:item/handheld", "textures": {"layer0": f"minecraft:item/{item}"},

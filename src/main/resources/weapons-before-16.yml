@@ -1,0 +1,122 @@
+# What version 16 of weapons.yml changed, as it was before. The update only replaces what is still the same.
+weapons:
+  duskbringer:
+    description:
+      - "You step through the dusk, past everybody in"
+      - "your way. A moment later all cuts open at once"
+      - "and the light leaves their eyes."
+    attack-damage: 11
+    attack:
+      text: "Hits bring darkness, and a second cut out of it."
+      darkness: 3
+      delayed-damage: 3
+      delay: 0.5
+    ability:
+      id: dusk_step
+      name: "Dusk Step"
+      cooldown: 12
+      range: 9
+      radius: 2.2
+      delay: 0.5
+      damage: 15
+      darkness: 3
+  eclipse_twinblade:
+    description:
+      - "Sun and moon, one blade at each end. They dance"
+      - "around you and cut everybody nearby, until they"
+      - "meet and the eclipse falls on your enemies."
+    attack-damage: 13
+    attack-speed: 1.3
+    attack:
+      text: "Both blades cut, one right after the other."
+      delayed-damage: 4
+      delay: 0.25
+      splash-damage: 2
+      splash-radius: 2.5
+    ability:
+      id: eclipse_waltz
+      name: "Eclipse Waltz"
+      cooldown: 24
+      radius: 3.6
+      duration: 3.2
+      interval: 0.4
+      damage: 1.5
+      speed-level: 2
+      eclipse-radius: 5.5
+      eclipse-damage: 10
+      knockback: 0.8
+  skypiercer:
+    attack-damage: 13
+    attack-speed: 1.1
+    attack:
+      text: "Wind follows every stab and cuts whoever stands behind."
+      delayed-damage: 5
+      delay: 0.1
+      lance-damage: 6
+      lance-length: 6
+    ability:
+      id: sky_dive
+      name: "Sky Dive"
+      cooldown: 15
+      height: 8
+      dive-speed: 2.2
+      radius: 5
+      damage: 22
+      fling: 1.4
+  phoenix_lance:
+    description:
+      - "You become the phoenix and rush through everybody"
+      - "in your way. Behind you the air keeps burning."
+    attack-damage: 12
+    attack:
+      text: "Hits burn, and hurt more the faster you move."
+      burn: 4
+      speed-damage: 0.8
+      max-speed-damage: 7
+    ability:
+      id: phoenix_flight
+      name: "Phoenix Flight"
+      cooldown: 15
+      range: 13
+      speed: 1.5
+      width: 4.4
+      damage: 19
+      burn: 5
+      trail-duration: 3
+      trail-damage: 1
+  lunaris:
+    description:
+      - "The moon rises where you look. Spears of its light"
+      - "fall in a line towards it, one after another, and"
+      - "the last one is as large as a tree."
+    attack-damage: 12
+    attack:
+      text: "Hits mark an enemy. The next one is much stronger."
+      mark: 6
+      mark-damage: 8
+    ability:
+      id: moonfall
+      name: "Moonfall"
+      cooldown: 16
+      range: 14
+      spears: 5
+      damage: 4
+      slow: 1.5
+      radius: 4.5
+      final-damage: 18
+  phantom_string:
+    description:
+      - "The arrow flies through up to four enemies"
+      - "and loses strength with each."
+    attack:
+      text: "A phantom follows every arrow and strikes as well."
+      delayed-damage: 3
+      delay: 0.3
+      darkness: 2
+    ability:
+      id: phantom_shot
+      name: "Phantom Shot"
+      cooldown: 16
+      max-targets: 4
+      damage: 7
+      loss-percent: 25

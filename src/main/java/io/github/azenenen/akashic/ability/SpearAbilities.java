@@ -52,10 +52,12 @@ final class SpearAbilities implements Listener {
     private final Timeline timeline;
     private final Platform platform;
     private final SharedMoves moves;
+    private final BasicAttacks basic;
     /** Players who must not be hurt by the end of their own jump, with the time until when. */
     private final Map<UUID, Long> safe = new HashMap<>();
 
-    SpearAbilities(Combat combat, Timeline timeline, Platform platform, SharedMoves moves) {
+    SpearAbilities(Combat combat, Timeline timeline, Platform platform, SharedMoves moves, BasicAttacks basic) {
+        this.basic = basic;
         this.combat = combat;
         this.timeline = timeline;
         this.platform = platform;
@@ -163,8 +165,7 @@ final class SpearAbilities implements Listener {
         cast.effects().swirl(cast.weapon(), ground, radius, 1.4, 12);
         moves.scatter(cast, ground, 12, radius, List.of(Material.QUARTZ_BLOCK, Material.WHITE_STAINED_GLASS,
                 Material.LIGHT_BLUE_STAINED_GLASS));
-        moves.explode(cast, ground.clone().add(0, 0.5, 0), radius, cast.number("damage", 12), target -> {
-            combat.pierce(player, target, cast.number("piercing-damage", 8));
+        moves.explode(cast, ground.clone().add(0, 0.5, 0), radius, cast.number("damage", 28), target -> {
             combat.fling(target, ground, cast.number("fling", 1.4), 0.6);
         });
     }
@@ -190,6 +191,8 @@ final class SpearAbilities implements Listener {
         cast.effects().props().thrown(moves.held(player), 2.6f, start.clone().add(way), way, range, 0, 1,
                 (int) Math.ceil(range / speed) + 1);
         burn(cast, trail);
+        // Reborn from the flames.
+        Combat.heal(player, cast.number("heal", 0));
         timeline.repeat(player, 0, 1, (int) Math.ceil(range / speed), step -> {
             protect(player);
             Location here = cast.body();
@@ -198,8 +201,7 @@ final class SpearAbilities implements Listener {
                 trail.add(here);
             }
             for (LivingEntity target : combat.around(player, here, cast.number("width", 4.4) / 2)) {
-                if (reached.add(target.getUniqueId()) && combat.hit(player, target, cast.number("damage", 11))) {
-                    combat.pierce(player, target, cast.number("piercing-damage", 6));
+                if (reached.add(target.getUniqueId()) && combat.hit(player, target, cast.number("damage", 19))) {
                     combat.ignite(target, cast.ticks("burn", 5));
                     combat.launch(target, here, 0.4);
                     cast.impactSound(target.getLocation());
@@ -245,7 +247,7 @@ final class SpearAbilities implements Listener {
                 }
             }
             for (LivingEntity target : burning) {
-                if (combat.pierce(cast.player(), target, cast.number("trail-damage", 1))) {
+                if (combat.strike(cast.player(), target, cast.number("trail-damage", 2))) {
                     combat.ignite(target, cast.ticks("burn", 5));
                 }
             }
@@ -288,7 +290,7 @@ final class SpearAbilities implements Listener {
                 cast.visuals().draw(cast.weapon(), place, Shapes.line(new Vector(), new Vector(0, 5, 0), 0.3), 1.6, 5);
                 for (LivingEntity target : combat.around(player, place.clone().add(0, 0.5, 0), 2)) {
                     if (hits.getOrDefault(target.getUniqueId(), 0) < 2
-                            && combat.hit(player, target, cast.number("damage", 4))) {
+                            && combat.hit(player, target, cast.number("damage", 7))) {
                         hits.merge(target.getUniqueId(), 1, Integer::sum);
                         combat.slow(target, cast.ticks("slow", 1.5), 3);
                     }
@@ -302,9 +304,9 @@ final class SpearAbilities implements Listener {
             cast.effects().shockwave(cast.weapon(), end, radius * 1.6);
             cast.effects().nova(cast.weapon(), end.clone().add(0, 0.5, 0), radius);
             cast.effects().spikes(end, radius * 0.7, Material.PEARLESCENT_FROGLIGHT, 0.3f, 1.6f, 24);
-            moves.explode(cast, end.clone().add(0, 0.5, 0), radius, cast.number("final-damage", 10), target -> {
-                combat.pierce(player, target, cast.number("final-piercing-damage", 7));
+            moves.explode(cast, end.clone().add(0, 0.5, 0), radius, cast.number("final-damage", 26), target -> {
                 combat.launch(target, end, 0.6);
+                basic.leaveMark(cast, target, cast.ticks("mark", 0));
             });
         });
         return null;

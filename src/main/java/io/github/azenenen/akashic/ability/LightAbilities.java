@@ -5,6 +5,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 /** The judgment of Seraphim. The numbers here only apply when weapons.yml leaves them out. */
@@ -41,11 +43,15 @@ final class LightAbilities {
         cast.useSound();
         double shield = cast.number("absorption", 3);
         Combat.shield(player, shield, shield, cast.ticks("absorption-time", 6));
+        int guarded = cast.ticks("resistance", 5);
+        if (guarded > 0) {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, guarded, 0));
+        }
         wings(cast, delay);
         heaven(cast, center, radius, delay, holy);
         for (LivingEntity target : combat.around(player, middle, radius)) {
             // Whether this first touch goes through decides if the target may be held.
-            if (combat.pierce(player, target, cast.number("gather-damage", 1))) {
+            if (combat.strike(player, target, cast.number("gather-damage", 1))) {
                 combat.bind(player, target, delay + cast.ticks("root", 1));
                 cast.visuals().draw(cast.weapon(), Cast.middle(target), Shapes.sphere(0.9, 18), 1.2, 5);
             }
@@ -58,8 +64,7 @@ final class LightAbilities {
             cast.effects().swirl(cast.weapon(), center, radius, 5, 20);
             cast.effects().shockwave(cast.weapon(), center, radius * 1.5);
             cast.effects().nova(cast.weapon(), middle, radius);
-            moves.explode(cast, middle, radius, cast.number("damage", 15), target ->
-                    combat.pierce(player, target, cast.number("piercing-damage", 4)));
+            moves.explode(cast, middle, radius, cast.number("damage", 15), target -> { });
             sanctify(cast, center, radius, interval, pulses);
         });
         return null;
@@ -79,7 +84,7 @@ final class LightAbilities {
                     center.toVector().subtract(place.toVector()).multiply(2), 0.35), 1.2, 9);
             int shown = 0;
             for (LivingEntity target : combat.around(player, center.clone().add(0, 0.5, 0), radius)) {
-                if (combat.pierce(player, target, cast.number("lance-damage", 1)) && shown++ < 6) {
+                if (combat.strike(player, target, cast.number("lance-damage", 1)) && shown++ < 6) {
                     cast.effects().cross(cast.weapon(), Cast.middle(target), new Vector(Math.cos(angle), 0,
                             Math.sin(angle)), 0.9);
                 }
@@ -91,7 +96,7 @@ final class LightAbilities {
     private void heaven(Cast cast, Location center, double radius, int delay, int holy) {
         int fall = 5;
         cast.effects().props().fallingSword(center, moves.held(cast.player()), 7.5f, delay - fall - 2, fall, 30);
-        cast.effects().props().halo(Material.OCHRE_FROGLIGHT, radius, 14, delay + holy, step -> {
+        cast.effects().props().halo(Material.OCHRE_FROGLIGHT, radius, 14, delay + holy, delay / 2 + 2, step -> {
             double share = Math.min(1, step * 2.0 / delay);
             return center.clone().add(0, HEAVEN + (0.3 - HEAVEN) * share * share * share, 0);
         });
@@ -123,7 +128,7 @@ final class LightAbilities {
             cast.effects().rune(cast.weapon(), center, radius, 6, step * 0.12);
             cast.visuals().draw(cast.weapon(), center, Shapes.helix(radius * 0.95, 2.4, 0.25, 6, 42, step * 0.4), 1.3, 6);
             for (LivingEntity target : combat.around(player, center.clone().add(0, 0.5, 0), radius)) {
-                if (combat.pierce(player, target, cast.number("holy-damage", 0.5))) {
+                if (combat.strike(player, target, cast.number("holy-damage", 0.5))) {
                     cast.visuals().draw(cast.weapon(), Cast.middle(target), Shapes.sphere(0.6, 10), 1.1, 5);
                 }
             }

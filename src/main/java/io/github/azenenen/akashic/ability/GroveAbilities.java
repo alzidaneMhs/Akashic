@@ -60,7 +60,7 @@ final class GroveAbilities {
             int shown = 0;
             // Whoever comes in later is caught as well.
             for (LivingEntity target : combat.around(player, middle, radius)) {
-                if (!combat.pierce(player, target, cast.number("damage", 3))) {
+                if (!combat.strike(player, target, cast.number("damage", 3))) {
                     continue;
                 }
                 int left = end - step * interval;
@@ -143,7 +143,7 @@ final class GroveAbilities {
                 List.of(Material.CHERRY_LEAVES, Material.PINK_CONCRETE, Material.MOSS_BLOCK));
         int shown = 0;
         for (LivingEntity target : combat.around(cast.player(), center.clone().add(0, 0.5, 0), radius)) {
-            if (combat.pierce(cast.player(), target, cast.number("burst-damage", 8)) && shown++ < DECORATED) {
+            if (combat.strike(cast.player(), target, cast.number("burst-damage", 8)) && shown++ < DECORATED) {
                 cast.effects().cross(cast.weapon(), Cast.middle(target), new Vector(1, 0, 0), 1.6);
                 cast.burst(Cast.middle(target), 0.4);
             }
@@ -188,7 +188,6 @@ final class GroveAbilities {
             for (LivingEntity target : combat.around(player, middle, radius * (step + 1) / GROWTH)) {
                 if (seized.size() < limit && tried.add(target.getUniqueId())
                         && combat.hit(player, target, cast.number("damage", 8))) {
-                    combat.pierce(player, target, cast.number("piercing-damage", 4));
                     combat.bind(player, target, end - step);
                     seized.add(target);
                     seize(cast, center, target, end - step, seized.size() <= DECORATED);
@@ -203,7 +202,7 @@ final class GroveAbilities {
                 LivingEntity target = seized.get(i);
                 // Who was brought away, for example by another plugin, is free.
                 if (target.getWorld() != center.getWorld() || target.getLocation().distance(center) > radius * 1.5
-                        || !combat.pierce(player, target, cast.number(bite ? "bite-damage" : "venom-damage",
+                        || !combat.strike(player, target, cast.number(bite ? "bite-damage" : "venom-damage",
                                 bite ? 8 : 2))) {
                     continue;
                 }

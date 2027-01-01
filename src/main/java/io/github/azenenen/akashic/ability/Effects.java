@@ -25,12 +25,22 @@ public final class Effects {
     private final Visuals visuals;
     private final Props props;
     private final DoubleSupplier random;
+    private final Workload workload;
 
-    Effects(Plugin plugin, Visuals visuals, Props props, DoubleSupplier random) {
+    Effects(Plugin plugin, Visuals visuals, Props props, DoubleSupplier random, Workload workload) {
         this.plugin = plugin;
         this.visuals = visuals;
         this.props = props;
         this.random = random;
+        this.workload = workload;
+    }
+
+    /** Must be called in every tick. */
+    void nextTick() {
+        props.nextTick();
+        if (!visuals.isEmpty()) {
+            workload.measure("particles", visuals::nextTick);
+        }
     }
 
     Props props() {
@@ -43,12 +53,14 @@ public final class Effects {
         if (steps <= 1) {
             return;
         }
+        String part = workload.part();
         new BukkitRunnable() {
             private int count = 1;
 
             @Override
             public void run() {
-                step.accept(count++);
+                int now = count++;
+                workload.measure(part, () -> step.accept(now));
                 if (count >= steps) {
                     cancel();
                 }
@@ -58,7 +70,15 @@ public final class Effects {
 
     /** A ring that runs over the ground. */
     void shockwave(Weapon weapon, Location center, double radius) {
-        int steps = 7;
+        shockwave(weapon, center, radius, 7);
+    }
+
+    /** A lighter one for ordinary hits, which come several times as often as abilities. */
+    void ripple(Weapon weapon, Location center, double radius) {
+        shockwave(weapon, center, radius, 4);
+    }
+
+    private void shockwave(Weapon weapon, Location center, double radius, int steps) {
         animate(1, steps, step -> {
             double reached = radius * (step + 1) / steps;
             visuals.draw(weapon, center.clone().add(0, 0.2, 0), Shapes.circle(reached, points(reached), step * 0.2),
@@ -245,7 +265,16 @@ public final class Effects {
 
     /** Lightning that jumps from one place to another. */
     void bolt(Weapon weapon, Location from, Location to, double jitter) {
-        animate(2, 3, step -> visuals.draw(weapon, from,
+        bolt(weapon, from, to, jitter, 3);
+    }
+
+    /** A shorter one for ordinary hits. */
+    void spark(Weapon weapon, Location from, Location to, double jitter) {
+        bolt(weapon, from, to, jitter, 2);
+    }
+
+    private void bolt(Weapon weapon, Location from, Location to, double jitter, int pictures) {
+        animate(2, pictures, step -> visuals.draw(weapon, from,
                 Shapes.bolt(new Vector(), to.toVector().subtract(from.toVector()), jitter, random), 1.1, 6));
     }
 
@@ -313,6 +342,7 @@ public final class Effects {
     }
 
     void clear() {
+        visuals.clear();
         props.clear();
     }
 }

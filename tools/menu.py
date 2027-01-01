@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
 
-from textures import (AXES, BOWS, FRAMES, PACK, PICKAXES, RAMPS, SCYTHES, SIZE, SPEARS, SWORDS, TEXTURES, TRIDENTS,
+from textures import (AXES, BOWS, FRAMES, LEFT, PACK, PICKAXES, RAMPS, SCYTHES, SIZE, SPEARS, SWORDS, TEXTURES, TRIDENTS,
                       model, noise, plain, render, save, segment, wave, write_json)
 
 FONT = PACK / "assets/akashic/textures/font"
@@ -736,7 +736,7 @@ def write_large_weapons():
     """Three times as large, for the finished weapon next to its recipe."""
     for name in (*SWORDS, *SCYTHES, *AXES, *SPEARS, *TRIDENTS, *PICKAXES, *BOWS):
         write_json(f"assets/akashic/models/item/large/{name}.json", {
-            "parent": "minecraft:item/generated", "textures": {"layer0": f"akashic:item/{name}"},
+            "parent": "minecraft:item/generated", "textures": {"layer0": f"akashic:item/{name}{'_pair' if name in LEFT else ''}"},
             "display": {"gui": {"scale": [3, 3, 3]}}})
         write_json(f"assets/akashic/items/large/{name}.json", {"model": plain(f"large/{name}"),
                                                                "oversized_in_gui": True})

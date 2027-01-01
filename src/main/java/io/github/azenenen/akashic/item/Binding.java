@@ -304,13 +304,13 @@ public final class Binding implements Listener {
         for (int i = -1; i < inventory.getSize(); i++) {
             int slot = i < 0 ? held : i;
             ItemStack item = i == held ? null : inventory.getItem(slot);
-            ItemStack kept = settle(player, item, found);
+            ItemStack kept = settle(player, items.renew(item), found);
             if (kept != item) {
                 inventory.setItem(slot, kept);
             }
         }
         ItemStack cursor = player.getItemOnCursor();
-        ItemStack kept = settle(player, cursor, found);
+        ItemStack kept = settle(player, items.renew(cursor), found);
         if (kept != cursor) {
             player.setItemOnCursor(kept);
         }

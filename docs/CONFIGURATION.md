@@ -49,23 +49,62 @@ player who carries it and has room. If the player may not have it, it falls to t
 other item. Players in creative mode or with `akashic.bypass.limit` are left out: they can carry everything,
 and what they carry gets no owner. `enabled: false` turns all of this off.
 
+A weapon with `pair: true` in `weapons.yml`, such as Gemini, is one item with one owner. The blade in the left hand is
+made by the plugin whenever somebody holds the weapon with an empty left hand, and is not saved anywhere. `left-damage`
+below `attack` is what it deals.
+
+## If the server lags
+
+Particles are the most expensive part of an ability, because the server sends each of them on its own to every player who
+sees it. `particles` in `config.yml` decides about them:
+
+- `max-per-tick: 400` is the most that all abilities together send a player in one tick. Up to a third of it nothing is
+  left out. Above that, all effects get thinner together. Try 200 on a weak server.
+- `density: 0.5` leaves out every second particle, always.
+- `displays: false` turns off the blocks and flying weapons.
+
+While the server needs more than 35 ms for a tick, effects get thinner by themselves, down to a quarter at 50 ms. Damage,
+range and duration of abilities never change.
+
+The log tells whether Akashic is the reason, at most once in a minute each:
+
+```
+Akashic needed 21 ms in one tick, of which 18 ms for stormcaller.
+The server is too slow: 63 ms per tick, of which Akashic needs 1.8 ms. Abilities show less until it is faster.
+```
+
+If Akashic needs only a few of these milliseconds, something else is slow. `/spark profiler` shows what it is.
+
 ## Updating from an older version
 
 Files of an older version are updated when the server starts:
 
 - `config.yml` keeps your values and gets the new settings. `carry-limit` is replaced by `ownership`.
-- `weapons.yml` gets the weapons it lacks: the spears, before `version: 6` also Paradox, and before `version: 5` the
-  scythes, axes and the trident.
+  Before `version: 5`, `particles.max-per-tick` becomes 400, unless you had changed it from 2500.
+- `weapons.yml` gets the weapons it lacks: Gemini, before `version: 7` also the spears, before `version: 6` also
+  Paradox, and before `version: 5` the scythes, axes and the trident.
 - Before `version: 8`, the long titles in `weapons.yml` become short ones, for example "Deep" instead of "Sovereign of
   the Deep". Titles that you wrote yourself stay.
 - Before `version: 10`, Thornfang, Seraphim and Verdant Fang get stronger hits and new abilities, and before
   `version: 11` also Stormcaller, Glacial Edge, Abyssal Verdict and Tidecaller, and before `version: 12` Sunbreaker
   and Astral Devourer. Hits or abilities that you changed
   yourself stay, and the log names them.
+- Before `version: 14`, all swords but Echo Saber stop ignoring armor. Each gets a strength of its own instead, and Echo
+  Saber and Blood Oath get stronger. Hits, abilities, `attack-damage` and `attack-speed` that you changed yourself stay,
+  and the log names them. To see the new ones, rename `weapons.yml` and restart: that
+  creates a new file.
 - Before `version: 6`, Void Reaver, Blood Oath and Seraphim get their new abilities and ordinary hits, with new
   texts, sounds and particles, before `version: 5` also Echo Saber and Tidecaller. If you had changed the values of
   these swords, copy them from the previous file. Files with `version: 2` or `3` also get the new recipes, and their legendary weapons
   become mythical. Everything else stays. A file from before that is replaced.
+- Before `version: 15`, Skypiercer, Phoenix Lance, Lunaris, Duskbringer, Eclipse Twinblade and Phantom String stop
+  ignoring armor as well. `delayed-damage`, `speed-damage` and `mark-damage` work like any other hit now. Only
+  `echo-damage`, `echo-percent` and `bleed-piercing-damage` ignore armor.
+- Before `version: 16`, the same six weapons become stronger. New settings are `behind-damage` and
+  `delayed-splash-damage` for hits, `umbra` and `umbra-damage` for Eclipse Waltz, `heal` for Phoenix Flight and `mark`
+  for Moonfall.
+- Weapons that players already have get the new text, damage and speed as soon as somebody carries them. Their name,
+  enchantments and owner stay. The same happens when you change these values in `weapons.yml`.
 - `messages.yml` gets the new texts. The announcement of a crafted weapon only changes if you had not changed it.
 
 The previous files stay in the folder as `config-old.yml`, `weapons-old.yml` and `messages-old.yml`

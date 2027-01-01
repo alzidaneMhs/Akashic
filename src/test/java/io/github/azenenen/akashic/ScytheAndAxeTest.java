@@ -28,6 +28,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** The abilities of scythes, axes and the trident, and felling trees. */
@@ -63,11 +64,141 @@ class ScytheAndAxeTest extends PluginTestBase {
             seconds(0.05);
         }
         // The mocked zombie is not moved, so storms and cracks that wander on leave it behind.
-        assertTrue(lost(target) >= 7 && lost(target) <= 24, key + " " + lost(target));
+        assertTrue(lost(target) >= 7 && lost(target) <= (key.equals("eclipse_twinblade") ? 8 * 5 + 28 : 24), key + " " + lost(target));
         assertTrue(platform.particles > 500, key + " " + platform.particles);
         assertTrue(most > 0 || key.equals("wyrmcleaver"), key);
         seconds(8);
         assertEquals(0, displays(), key);
+    }
+
+    /** That is what Echo Saber is for. */
+    @ParameterizedTest
+    @ValueSource(strings = {"soulreaper", "crimson_moon", "duskbringer", "autumns_end", "eclipse_twinblade",
+            "worldsplitter", "wyrmcleaver", "ragnarok", "elderwood", "bloodhowl", "leviathan"})
+    void theyDoNotIgnoreArmor(String key) {
+        Zombie target = zombie(0.5, 3);
+        platform.lookedAt = target;
+        platform.attackStrength = 1;
+        double[] piercing = countPiercing(target);
+        hold(key);
+        player.setSneaking(key.equals("leviathan"));
+        rightClick();
+        for (int i = 0; i < 4; i++) {
+            target.setNoDamageTicks(0);
+            swing(target, 10);
+            seconds(1);
+        }
+        assertTrue(lost(target) > 45, key + " " + lost(target));
+        assertEquals(0, piercing[0]);
+    }
+
+    @Test
+    void theSecondCutFollowsTheFirst() {
+        Zombie target = zombie(0.5, 3);
+        platform.attackStrength = 1;
+        target.setRotation(180, 0);
+        hold("duskbringer");
+        swing(target, 10);
+        seconds(0.4);
+        assertEquals(10, lost(target));
+        seconds(0.3);
+        assertEquals(10 + 15, lost(target));
+    }
+
+    /** Dusk Step leads there. */
+    @ParameterizedTest
+    @CsvSource({"0, 16", "60, 16", "-60, 16", "90, 0", "180, 0", "-120, 0"})
+    void hitsFromBehindAreStronger(float yaw, double more) {
+        Zombie target = zombie(0.5, 3);
+        target.setRotation(yaw, 30);
+        platform.attackStrength = 1;
+        hold("duskbringer");
+        swing(target, 10);
+        assertEquals(10 + more, lost(target));
+    }
+
+    @Test
+    void duskStepEndsBehindTheTarget() {
+        Zombie target = zombie(0.5, 5);
+        target.setRotation(180, 0);
+        platform.attackStrength = 1;
+        hold("duskbringer");
+        rightClick();
+        seconds(0.6);
+        assertEquals(22, lost(target));
+        swing(target, 10);
+        assertEquals(22 + 10 + 16, lost(target));
+    }
+
+    @Test
+    void bothBladesGoAround() {
+        Zombie target = zombie(0.5, 3);
+        Zombie beside = zombie(2.5, 3);
+        Zombie far = zombie(8, 3);
+        platform.attackStrength = 1;
+        hold("eclipse_twinblade");
+        swing(target, 10);
+        seconds(0.1);
+        assertEquals(10, lost(target));
+        assertEquals(6, lost(beside));
+        seconds(0.4);
+        assertEquals(10 + 16, lost(target));
+        assertEquals(6 + 6, lost(beside));
+        assertEquals(0, lost(far));
+    }
+
+    @Test
+    void theSecondBladeAlsoGoesAroundADeadTarget() {
+        Zombie target = zombie(0.5, 3);
+        Zombie beside = zombie(2.5, 3);
+        target.setHealth(5);
+        platform.attackStrength = 1;
+        hold("eclipse_twinblade");
+        swing(target, 10);
+        seconds(0.5);
+        assertTrue(target.isDead());
+        assertEquals(12, lost(beside));
+    }
+
+    /** The mocked target stays safe after a hit until somebody changes that. */
+    private void strikeAgain(Zombie target) {
+        target.setNoDamageTicks(0);
+        swing(target, 10);
+    }
+
+    /** What the eclipse leaves behind, for eight seconds. */
+    @Test
+    void theShadowStaysInBothBlades() {
+        Zombie target = zombie(0.5, 3);
+        platform.attackStrength = 1;
+        hold("eclipse_twinblade");
+        rightClick();
+        strikeAgain(target);
+        assertEquals(10, lost(target), "not before the eclipse");
+        seconds(3.5);
+        double before = lost(target);
+        assertEquals(10 + 16 + 8 * 5 + 28, before);
+        strikeAgain(target);
+        seconds(0.5);
+        assertEquals(before + 10 + 8 + 16 + 8, lost(target));
+        seconds(7);
+        before = lost(target);
+        strikeAgain(target);
+        seconds(0.5);
+        assertEquals(before + 10 + 16, lost(target), "it is over");
+    }
+
+    @Test
+    void theShadowIsForgottenWithThePlayer() {
+        hold("eclipse_twinblade");
+        rightClick();
+        seconds(4);
+        player.disconnect();
+        player.reconnect();
+        Zombie target = zombie(0.5, 3);
+        platform.attackStrength = 1;
+        swing(target, 10);
+        assertEquals(10, lost(target));
     }
 
     /** The owner of the weapon leaves or dies in the middle of it. */
@@ -120,7 +251,7 @@ class ScytheAndAxeTest extends PluginTestBase {
         assertEquals(9.5, player.getLocation().getZ(), 1e-6);
         assertEquals(0, lost(passed));
         seconds(0.6);
-        assertEquals(15, lost(passed));
+        assertEquals(22, lost(passed));
         assertTrue(passed.hasPotionEffect(PotionEffectType.DARKNESS));
         assertEquals(0, lost(beyond));
     }

@@ -11,6 +11,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
 /** The abilities of the swords. The numbers here only apply when weapons.yml leaves them out. */
@@ -75,9 +76,10 @@ final class SwordAbilities {
             });
         }
         // Every cry has one saber more, side by side.
+        ItemStack saber = moves.held(player);
         for (int i = 0; i <= number; i++) {
             double offset = (i - number / 2.0) * 1.5;
-            cast.effects().props().thrown(moves.held(player), 2.4f, mouth.clone().add(side.clone().multiply(offset)),
+            cast.effects().props().thrown(saber, 2.4f, mouth.clone().add(side.clone().multiply(offset)),
                     direction, range, (float) (number * 0.9 + i), 1, (int) range);
         }
         moves.wave(cast, direction, range, cast.number("width", 4.5), 1.1, target -> {
@@ -126,6 +128,7 @@ final class SwordAbilities {
         cast.effects().props().core(center, Material.CRYING_OBSIDIAN, 1.2f, end);
         cast.effects().rune(cast.weapon(), ground, radius, 8, 0);
         cast.effects().swirl(cast.weapon(), ground, radius, 1.2, end);
+        ItemStack sword = moves.held(player);
         for (int i = 0; i < rifts; i++) {
             // One after another on opposite sides.
             double angle = 2 * Math.PI * (i / 2 + (i % 2 == 0 ? 0 : (rifts + 1) / 2)) / rifts;
@@ -133,14 +136,18 @@ final class SwordAbilities {
             Vector way = center.toVector().subtract(rift.toVector()).normalize();
             int number = i;
             timeline.later(player, 1 + i / 2, () -> cast.effects().props().rift(rift, way, 2.6f, end));
-            timeline.later(player, opening + i * interval, () -> blade(cast, center, radius, rift, way, number));
+            timeline.later(player, opening + i * interval, () -> blade(cast, sword, center, radius, rift, way, number));
         }
         // Whether the first small hit went through decides if the target may be pulled.
         Map<UUID, Boolean> caught = new HashMap<>();
         timeline.repeat(player, 0, 2, end / 2, step -> {
             for (LivingEntity target : combat.around(player, center, radius)) {
-                if (caught.computeIfAbsent(target.getUniqueId(),
-                        id -> combat.hit(player, target, cast.number("pull-damage", 1)))) {
+                Boolean before = caught.putIfAbsent(target.getUniqueId(), false);
+                if (before == null && combat.hit(player, target, cast.number("pull-damage", 1))) {
+                    caught.put(target.getUniqueId(), true);
+                    combat.denyHealing(target, cast.ticks("no-heal", 6));
+                }
+                if (caught.get(target.getUniqueId())) {
                     combat.pull(target, center, cast.number("pull", 0.4));
                 }
             }
@@ -149,15 +156,15 @@ final class SwordAbilities {
             cast.effects().nova(cast.weapon(), center, radius);
             cast.effects().shockwave(cast.weapon(), ground, radius * 1.4);
             cast.effects().pillar(cast.weapon(), ground, 9);
-            moves.explode(cast, center, radius, cast.number("collapse-damage", 10), target ->
-                    combat.pierce(player, target, cast.number("collapse-piercing-damage", 4)));
+            moves.explode(cast, center, radius, cast.number("collapse-damage", 10), target -> { });
         });
         return null;
     }
 
     /** One blade that flies out of a rift and through the middle to the other side. */
-    private void blade(Cast cast, Location center, double radius, Location rift, Vector way, int number) {
-        cast.effects().props().thrown(moves.held(cast.player()), 2.6f, rift, way, radius * 2, number * 0.8f, 1, 5);
+    private void blade(Cast cast, ItemStack sword, Location center, double radius, Location rift, Vector way,
+                       int number) {
+        cast.effects().props().thrown(sword, 2.6f, rift, way, radius * 2, number * 0.8f, 1, 5);
         cast.visuals().sound(rift, "minecraft:item.trident.throw", 1, 0.6f + number * 0.06f);
         cast.visuals().draw(cast.weapon(), rift, Shapes.ring(way, 0.9, 14, 0), 1.6, 5);
         timeline.later(cast.player(), 4, () -> {
@@ -166,7 +173,7 @@ final class SwordAbilities {
             int shown = 0;
             for (LivingEntity target : combat.around(cast.player(), center, radius)) {
                 // In a crowd the cuts on the nearest ones are enough to see.
-                if (combat.pierce(cast.player(), target, cast.number("damage", 2)) && shown++ < 6) {
+                if (combat.strike(cast.player(), target, cast.number("damage", 2)) && shown++ < 6) {
                     cast.effects().cross(cast.weapon(), Cast.middle(target), way, 0.8);
                 }
             }
@@ -212,10 +219,8 @@ final class SwordAbilities {
     private void drink(Cast cast, LivingEntity target, double dealt, int shieldTicks) {
         Player player = cast.player();
         double most = cast.number("max-absorption", 12);
-        double piercing = cast.number("piercing-damage", 6);
-        double blood = dealt + (combat.pierce(player, target, piercing) ? piercing : 0);
         Combat.healOrShield(player, Math.min(cast.number("max-heal", 12), cast.number("heal", 4)
-                + blood * cast.number("lifesteal-percent", 60) / 100), most, shieldTicks);
+                + dealt * cast.number("lifesteal-percent", 60) / 100), most, shieldTicks);
         Location middle = Cast.middle(target);
         cast.impactSound(middle);
         cast.burst(middle, 0.4);
@@ -226,7 +231,7 @@ final class SwordAbilities {
         double radius = cast.number("drain-radius", 5);
         cast.effects().shockwave(cast.weapon(), target.getLocation(), radius);
         for (LivingEntity other : combat.around(player, target.getLocation(), radius)) {
-            if (!other.equals(target) && combat.pierce(player, other, cast.number("drain-damage", 4))) {
+            if (!other.equals(target) && combat.strike(player, other, cast.number("drain-damage", 4))) {
                 moves.flyHome(cast, Cast.middle(other), () ->
                         Combat.healOrShield(player, cast.number("drain-heal", 1.5), most, shieldTicks));
             }
@@ -246,7 +251,7 @@ final class SwordAbilities {
         }
         cast.useSound();
         // Whether the chains go through decides if the target may be moved.
-        if (!combat.pierce(player, target, cast.number("chain-damage", 3))) {
+        if (!combat.strike(player, target, cast.number("chain-damage", 3))) {
             return null;
         }
         int ticks = Math.max(DRAG_TICKS + 5, cast.ticks("duration", 3));
@@ -328,7 +333,7 @@ final class SwordAbilities {
         Location ground = target.getLocation();
         Location middle = Cast.middle(target);
         boolean weak = Combat.healthPercent(target) < cast.number("execute-percent", 50);
-        combat.pierce(player, target, cast.number("verdict-damage", 16) + (weak ? cast.number("execute-damage", 6) : 0));
+        combat.strike(player, target, cast.number("verdict-damage", 16) + (weak ? cast.number("execute-damage", 6) : 0));
         cast.impactSound(middle);
         cast.burst(middle, 0.5);
         cast.effects().props().fallingSword(ground, moves.held(player), 6, 0, 3, 18);
@@ -339,7 +344,7 @@ final class SwordAbilities {
         cast.effects().shockwave(cast.weapon(), ground, radius);
         cast.effects().spikes(ground, radius * 0.6, Material.SCULK, 0.35f, 2, 22);
         for (LivingEntity other : combat.around(player, ground.clone().add(0, 0.5, 0), radius)) {
-            if (!other.equals(target) && combat.pierce(player, other, cast.number("shock-damage", 6))) {
+            if (!other.equals(target) && combat.strike(player, other, cast.number("shock-damage", 6))) {
                 cast.effects().cross(cast.weapon(), Cast.middle(other), SharedMoves.flatDirection(player), 0.9);
             }
         }

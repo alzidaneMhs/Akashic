@@ -7,9 +7,10 @@ Mythical weapons with special abilities for Paper and Purpur servers.
 > **Status: in testing.** The first build was tried on a Paper 1.21.11 server. What changed since then is
 > only covered by automated tests on a simulated server. Use a test server first.
 
-- 39 weapons: 13 swords, 5 scythes, 3 great axes, 2 axes, 3 spears, a trident, 6 bows and 6 pickaxes. Each has
+- 40 weapons: 14 swords, 5 scythes, 3 great axes, 2 axes, 3 spears, a trident, 6 bows and 6 pickaxes. Each has
   its own ability, animated texture and recipe. Spears need Minecraft 1.21.11 or later.
 - All except the pickaxes also have their own effect on ordinary hits and give their owner a title.
+- Gemini is a pair, with a sword in each hand. The left one follows every hit by itself.
 - Axes and great axes fell whole trees.
 - Swords, scythes, axes, spears and bows exist once per server. The first player who crafts one owns it, everybody
   hears about it, and nobody else can take, use or craft it. `/ak owners` shows who has what.

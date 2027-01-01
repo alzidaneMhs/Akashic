@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.EnumMap;
+import java.util.Map;
+import org.bukkit.block.BlockFace;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Arrow;
@@ -11,10 +14,11 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.block.BlockFace;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,10 +47,10 @@ class BasicAttackTest extends PluginTestBase {
         hitWith("sunbreaker");
         assertEquals(10, lost(target));
         assertTrue(target.getFireTicks() > 70);
-        assertEquals(3, lost(beside));
+        assertEquals(4, lost(beside));
         assertTrue(beside.getFireTicks() > 70);
-        seconds(0.3);
-        assertEquals(15.5, lost(target), "sunlight");
+        hitWith("sunbreaker");
+        assertEquals(10 + 10 + 9, lost(target), "burning by now");
     }
 
     @Test
@@ -66,11 +70,107 @@ class BasicAttackTest extends PluginTestBase {
         assertEquals(13, lost(target));
     }
 
+    /** The last three hits are as strong as each other. */
+    @Test
+    void thornsMakeTheNextHitsStronger() {
+        Zombie other = zombie(3, 2.5);
+        double expected = 0;
+        for (int thorns : new int[] {0, 1, 2, 3, 4, 5, 5}) {
+            hitWith("thornfang");
+            expected += 10 + 3 * thorns;
+            assertEquals(expected, lost(target));
+        }
+        swing(other, 10);
+        assertEquals(10, lost(other), "only in the one that was hit");
+        seconds(6.2);
+        hitWith("thornfang");
+        assertEquals(expected + 10, lost(target), "they fall out");
+    }
+
     @Test
     void bleedingEnds() {
-        hitWith("thornfang");
+        hitWith("crimson_moon");
         seconds(5);
-        assertEquals(10 + 2 * 2.5, lost(target));
+        assertEquals(10 + 4, lost(target));
+    }
+
+    @Test
+    void frozenEnemiesTakeMoreAndSwingSlower() {
+        hitWith("glacial_edge");
+        assertEquals(10, lost(target));
+        assertEquals(0, target.getPotionEffect(PotionEffectType.MINING_FATIGUE).getAmplifier());
+        hitWith("glacial_edge");
+        assertEquals(20 + 3, lost(target));
+    }
+
+    @Test
+    void venomSpreadsAndMakesHitsStronger() {
+        Zombie beside = zombie(1.5, 2.5);
+        Zombie far = zombie(6, 2.5);
+        hitWith("verdant_fang");
+        assertEquals(10, lost(target));
+        assertEquals(3, lost(beside));
+        assertTrue(beside.hasPotionEffect(PotionEffectType.POISON));
+        assertFalse(far.hasPotionEffect(PotionEffectType.POISON));
+        hitWith("verdant_fang");
+        assertEquals(20 + 4, lost(target));
+    }
+
+    @Test
+    void theMoreEnemiesTheHarderAstralDevourerHits() {
+        hitWith("astral_devourer");
+        assertEquals(10 + 6, lost(target), "the target alone");
+        zombie(1.5, 2.5);
+        hitWith("astral_devourer");
+        assertEquals(16 + 10 + 12, lost(target));
+        for (int i = 0; i < 5; i++) {
+            zombie(1.5, 2.5);
+        }
+        hitWith("astral_devourer");
+        assertEquals(38 + 10 + 18, lost(target), "up to a limit");
+    }
+
+    @Test
+    void everySecondHitOfTidecallerIsAHighWave() {
+        Zombie beside = zombie(1.5, 2.5);
+        player.setHealth(5);
+        hitWith("tidecaller");
+        assertEquals(10, lost(target));
+        assertEquals(6, lost(beside));
+        assertEquals(5.5, player.getHealth());
+        hitWith("tidecaller");
+        assertEquals(20 + 9, lost(target));
+        assertEquals(5.5 + 0.5 + 1, player.getHealth());
+        hitWith("tidecaller");
+        assertEquals(30 + 9, lost(target));
+    }
+
+    @Test
+    void nobodyHealsAfterAHitWithVoidReaver() {
+        hitWith("void_reaver");
+        seconds(3.5);
+        assertFalse(new EntityRegainHealthEvent(target, 1, EntityRegainHealthEvent.RegainReason.REGEN).callEvent());
+        seconds(0.6);
+        assertTrue(new EntityRegainHealthEvent(target, 1, EntityRegainHealthEvent.RegainReason.REGEN).callEvent());
+    }
+
+    /** A hit of 20 of which the armor keeps 12 away. */
+    @Test
+    @SuppressWarnings({"UnstableApiUsage", "removal", "deprecation"})
+    void theEchoIsLouderTheThickerTheArmorIs() {
+        hold("echo_saber");
+        Map<DamageModifier, Double> parts = new EnumMap<>(DamageModifier.class);
+        parts.put(DamageModifier.BASE, 20.0);
+        parts.put(DamageModifier.ARMOR, -12.0);
+        Map<DamageModifier, com.google.common.base.Function<? super Double, Double>> functions =
+                new EnumMap<>(DamageModifier.class);
+        functions.put(DamageModifier.BASE, value -> -0.0);
+        functions.put(DamageModifier.ARMOR, value -> -0.6 * value);
+        assertTrue(new EntityDamageByEntityEvent(player, target, DamageCause.ENTITY_ATTACK,
+                DamageSource.builder(DamageType.PLAYER_ATTACK).withCausingEntity(player).withDirectEntity(player)
+                        .build(), parts, functions, false).callEvent());
+        seconds(1);
+        assertEquals(3 + 12 * 0.3, lost(target), 1e-9, "the echo alone");
     }
 
     @Test
@@ -78,7 +178,8 @@ class BasicAttackTest extends PluginTestBase {
         hitWith("void_reaver");
         assertTrue(target.hasPotionEffect(PotionEffectType.WITHER));
         assertTrue(target.getVelocity().getZ() < 0, "pulled");
-        hitWith("tidecaller");
+        target.setVelocity(new org.bukkit.util.Vector());
+        hitWith("leviathan");
         assertTrue(target.getVelocity().getZ() > 0, "pushed");
         hitWith("glacial_edge");
         assertTrue(target.hasPotionEffect(PotionEffectType.SLOWNESS));
@@ -92,7 +193,8 @@ class BasicAttackTest extends PluginTestBase {
     void bloodOathHeals() {
         player.setHealth(10);
         hitWith("blood_oath");
-        assertEquals(10 + 0.25 + 3, player.getHealth(), 1e-6);
+        assertEquals(10 + 4, lost(target), "half of the health is gone");
+        assertEquals(10 + 4, player.getHealth(), 1e-6, "not more with one hit");
         assertEquals(0, player.getAbsorptionAmount());
     }
 
@@ -101,7 +203,7 @@ class BasicAttackTest extends PluginTestBase {
         player.setHealth(18);
         hitWith("blood_oath");
         assertEquals(20, player.getHealth());
-        assertEquals(1.25, player.getAbsorptionAmount(), 1e-6);
+        assertEquals(4 - 2, player.getAbsorptionAmount(), 1e-6);
         assertTrue(player.hasPotionEffect(PotionEffectType.ABSORPTION), "otherwise the game allows no golden hearts");
         hitWith("blood_oath");
         hitWith("blood_oath");
@@ -118,22 +220,21 @@ class BasicAttackTest extends PluginTestBase {
         hitWith("paradox");
         assertEquals(20, lost(target));
         hitWith("paradox");
-        assertEquals(30 + 9, lost(target));
+        assertEquals(30 + 16, lost(target));
         hitWith("paradox");
         hitWith("paradox");
-        assertEquals(50 + 9, lost(target), "starts again");
+        assertEquals(50 + 16, lost(target), "starts again");
         platform.damage(other, 10, player, false);
         seconds(0.1);
         hitWith("paradox");
-        assertEquals(60 + 9, lost(target), "must be in a row");
+        assertEquals(60 + 16, lost(target), "must be in a row");
     }
 
     @Test
     void seraphimHatesTheUndead() {
         hitWith("seraphim");
-        assertEquals(15, lost(target));
-        seconds(0.5);
-        assertEquals(16.5, lost(target), "light that ignores armor");
+        assertEquals(18, lost(target));
+        assertTrue(player.hasPotionEffect(PotionEffectType.REGENERATION));
     }
 
     @Test
@@ -142,21 +243,16 @@ class BasicAttackTest extends PluginTestBase {
         assertEquals(10, lost(target));
         target.setHealth(60);
         hitWith("abyssal_verdict");
-        assertEquals(60 - 15, target.getHealth());
+        assertEquals(60 - 24, target.getHealth());
     }
 
     @Test
-    void stormcallerSometimesChains() {
+    void lightningOfStormcallerAlwaysJumps() {
         Zombie beside = zombie(2, 2.5);
-        int chained = 0;
-        for (int i = 0; i < 100; i++) {
-            double before = lost(beside);
+        for (int i = 1; i <= 5; i++) {
             hitWith("stormcaller");
-            chained += lost(beside) > before ? 1 : 0;
-            target.setHealth(200);
-            beside.setHealth(200);
+            assertEquals(7 * i, lost(beside));
         }
-        assertTrue(chained > 35 && chained < 85, "60 of 100 expected, not " + chained);
     }
 
     @Test

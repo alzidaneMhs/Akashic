@@ -27,11 +27,16 @@ public void onAbility(WeaponAbilityEvent event) {
 ```
 
 Damage of abilities arrives as an ordinary `EntityDamageByEntityEvent` with the player as the damager.
+Its cause is `ENTITY_ATTACK`, or `MAGIC` if it ignores armor, as Echo Strike does.
 Cancelling it also prevents fire, slowness and knockback. Magma Impact and felled trees
 call `BlockBreakEvent`.
 
 Items carry the string `akashic:weapon` in their persistent data, for example `akashic:echo_saber`. Name
 and lore do not matter.
+
+The left blade of a pair carries `akashic:left_of` instead, and the API does not see it as a weapon. Plugins that save or
+move the whole inventory of a player should leave it out. If they do not, it falls apart by itself. Its strike arrives as
+damage of an ability.
 
 ## Together with BurCore
 

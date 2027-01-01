@@ -53,6 +53,7 @@ public final class AbilityService implements Listener {
     private final Combat combat;
     private final Timeline timeline;
     private final Mining mining;
+    private final Workload workload;
     private final Visuals visuals;
     private final Effects effects;
     private final BasicAttacks basic;
@@ -71,9 +72,11 @@ public final class AbilityService implements Listener {
         this.platform = platform;
         this.cooldowns = cooldowns;
         this.owns = owns;
-        this.timeline = new Timeline(plugin);
-        this.visuals = new Visuals(platform, configuration::settings);
-        this.effects = new Effects(plugin, visuals, new Props(plugin, () -> configuration.settings().displays()), random);
+        this.workload = new Workload(plugin.getLogger());
+        this.timeline = new Timeline(plugin, workload);
+        this.visuals = new Visuals(platform, configuration::settings, workload::share);
+        this.effects = new Effects(plugin, visuals, new Props(plugin, () -> configuration.settings().displays(), workload),
+                random, workload);
         this.combat = new Combat(platform, timeline, configuration::settings);
         this.basic = new BasicAttacks(combat, timeline, platform, this::basicAttack, random);
         this.combat.heldWeapon(AbilityService::held);
@@ -86,10 +89,11 @@ public final class AbilityService implements Listener {
         active.putAll(new LightAbilities(combat, timeline, moves).all());
         active.putAll(new ElementAbilities(combat, timeline, platform, moves).all());
         active.putAll(new SkyAbilities(combat, timeline, platform, moves).all());
-        active.putAll(new ScytheAbilities(combat, timeline, platform, moves).all());
+        active.putAll(new PairAbilities(combat, timeline, moves).all());
+        active.putAll(new ScytheAbilities(combat, timeline, platform, moves, basic).all());
         active.putAll(new AxeAbilities(combat, timeline, platform, moves).all());
         active.putAll(new TridentAbilities(combat, timeline, platform, moves).all());
-        this.spears = new SpearAbilities(combat, timeline, platform, moves);
+        this.spears = new SpearAbilities(combat, timeline, platform, moves, basic);
         active.putAll(spears.all());
         active.putAll(mining.all());
         this.timber = new Timber(combat, timeline, platform, configuration::settings, this::basicAttack);
@@ -101,7 +105,7 @@ public final class AbilityService implements Listener {
         Map<String, WeaponType> types = new HashMap<>();
         Map.of(WeaponType.SWORD, List.of("echo_strike", "solar_burst", "thorn_prison", "tidal_wave", "void_collapse",
                         "absolute_zero", "blood_pact", "divine_judgment", "natures_wrath", "thunderclap",
-                        "execution_mark", "event_horizon", "time_stop"),
+                        "execution_mark", "event_horizon", "time_stop", "binary_star"),
                 WeaponType.SCYTHE, List.of("soul_harvest", "blood_moon", "dusk_step", "autumn_tempest",
                         "eclipse_waltz"),
                 WeaponType.GREAT_AXE, List.of("world_rend", "twin_wyrms", "rain_of_axes"),
@@ -118,7 +122,8 @@ public final class AbilityService implements Listener {
 
     /** Must be called in every tick. */
     public void nextTick() {
-        visuals.nextTick();
+        workload.nextTick();
+        effects.nextTick();
         combat.nextTick();
         basic.nextTick(plugin.getServer().getOnlinePlayers());
     }
@@ -131,9 +136,13 @@ public final class AbilityService implements Listener {
         return effects;
     }
 
+    public Workload workload() {
+        return workload;
+    }
+
     /** Everything that needs to receive events. */
     public Listener[] listeners() {
-        return new Listener[] {this, combat, mining, basic, timber, spears};
+        return new Listener[] {this, workload, combat, mining, basic, timber, spears};
     }
 
     private static String held(Player player) {
@@ -252,14 +261,14 @@ public final class AbilityService implements Listener {
         if (!new WeaponAbilityEvent(player, weapon.id(), weapon.ability()).callEvent()) {
             return;
         }
-        String problem;
+        String[] answer = {null};
         try {
-            problem = ability.use(cast(player, weapon));
+            workload.measure(weapon.key(), () -> answer[0] = ability.use(cast(player, weapon)));
         } catch (RuntimeException | LinkageError error) {
             // Start the cooldown anyway, so that a broken ability cannot fill the log.
             plugin.getLogger().log(Level.SEVERE, "The ability of " + weapon.key() + " failed.", error);
-            problem = null;
         }
+        String problem = answer[0];
         if (problem != null) {
             platform.hint(player, messages.text(problem));
             return;

@@ -25,8 +25,10 @@ final class ScytheAbilities {
     private final Timeline timeline;
     private final Platform platform;
     private final SharedMoves moves;
+    private final BasicAttacks basic;
 
-    ScytheAbilities(Combat combat, Timeline timeline, Platform platform, SharedMoves moves) {
+    ScytheAbilities(Combat combat, Timeline timeline, Platform platform, SharedMoves moves, BasicAttacks basic) {
+        this.basic = basic;
         this.combat = combat;
         this.timeline = timeline;
         this.platform = platform;
@@ -204,7 +206,7 @@ final class ScytheAbilities {
                 cast.visuals().draw(cast.weapon(), middle, Shapes.line(cut.clone().multiply(-1), cut, 0.3), 1.7, 6);
             }
             for (LivingEntity target : targets) {
-                if (combat.hit(player, target, cast.number("damage", 14))) {
+                if (combat.hit(player, target, cast.number("damage", 22))) {
                     cast.effects().cross(cast.weapon(), Cast.middle(target), way, 1.9);
                     cast.burst(Cast.middle(target), 0.5);
                     target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, cast.ticks("darkness", 3), 0));
@@ -265,6 +267,9 @@ final class ScytheAbilities {
             if (step % interval == 0) {
                 cast.impactSound(eye[0]);
             }
+            if (step % 3 != 0 && step % interval != 0) {
+                return true;
+            }
             for (LivingEntity target : combat.around(player, eye[0].clone().add(0, 1, 0), radius)) {
                 boolean first = !caught.containsKey(target.getUniqueId());
                 if (first || step % interval == 0) {
@@ -316,7 +321,8 @@ final class ScytheAbilities {
             }
             if (step % interval == 0) {
                 for (LivingEntity target : combat.around(player, cast.body(), radius)) {
-                    if (combat.hit(player, target, cast.number("damage", 1.5))) {
+                    // The many cuts must not push anybody out of the dance.
+                    if (combat.strike(player, target, cast.number("damage", 5))) {
                         cast.impactSound(target.getLocation());
                         cast.burst(Cast.middle(target), 0.3);
                     }
@@ -351,9 +357,11 @@ final class ScytheAbilities {
             cast.effects().nova(cast.weapon(), center, radius);
             cast.effects().shockwave(cast.weapon(), player.getLocation(), radius * 1.3);
             cast.effects().pillar(cast.weapon(), player.getLocation(), 8);
-            moves.explode(cast, center, radius, cast.number("eclipse-damage", 9),
+            moves.explode(cast, center, radius, cast.number("eclipse-damage", 28),
                     target -> combat.push(target, target.getLocation().toVector().subtract(center.toVector())
-                            .add(new Vector(0.01, 0, 0)), cast.number("knockback", 0.8)));
+                            .add(new Vector(0.01, 0, 0)), cast.number("knockback", 0.5)));
+            // The shadow stays in both blades.
+            basic.sharpen(cast, cast.ticks("umbra", 0), cast.number("umbra-damage", 0));
         });
     }
 }

@@ -48,10 +48,10 @@ class CatalogTest extends PluginTestBase {
         CatalogLoader loader = new CatalogLoader(AbilityService.types());
         Catalog catalog = included(loader);
         assertEquals(List.of(), loader.problems());
-        assertEquals("{SWORD=13, SCYTHE=5, GREAT_AXE=3, AXE=2, BOW=6, TRIDENT=1, PICKAXE=6}", catalog.all().stream().collect(Collectors.groupingBy(
+        assertEquals("{SWORD=14, SCYTHE=5, GREAT_AXE=3, AXE=2, BOW=6, TRIDENT=1, PICKAXE=6}", catalog.all().stream().collect(Collectors.groupingBy(
                 Weapon::type, java.util.TreeMap::new, Collectors.counting())).toString());
-        assertEquals(36, catalog.all().stream().map(Weapon::ability).distinct().count());
-        assertEquals(36, catalog.all().stream().map(Weapon::recipe).distinct().count());
+        assertEquals(37, catalog.all().stream().map(Weapon::ability).distinct().count());
+        assertEquals(37, catalog.all().stream().map(Weapon::recipe).distinct().count());
         for (Weapon weapon : catalog.all()) {
             assertFalse(weapon.sounds().isEmpty(), weapon.key());
             assertEquals(3, weapon.particles().size(), weapon.key());
@@ -132,7 +132,7 @@ class CatalogTest extends PluginTestBase {
         change("weapons.yml", "minecraft:sonic_boom", "minecraft:nothing");
         player.setOp(true);
         String answer = run("ak reload");
-        assertTrue(answer.contains("35 weapons") && answer.contains("problems"), answer);
+        assertTrue(answer.contains("36 weapons") && answer.contains("problems"), answer);
     }
 
     @Test
@@ -141,7 +141,7 @@ class CatalogTest extends PluginTestBase {
         player.setOp(true);
         assertTrue(run("ak reload").contains("Reload failed"));
         severe.clear();
-        assertEquals(36, server.getServicesManager().load(AkashicApi.class).weapons().size());
+        assertEquals(37, server.getServicesManager().load(AkashicApi.class).weapons().size());
     }
 
     @Test
@@ -152,16 +152,16 @@ class CatalogTest extends PluginTestBase {
         assertEquals("echo_saber", WeaponItems.key(player.getInventory().getItem(0)));
         assertTrue(run("ak give " + player.getName() + " nothing").contains("Unknown weapon"));
         player.setGameMode(GameMode.CREATIVE);
-        assertTrue(run("ak give " + player.getName() + " all").contains("36"));
+        assertTrue(run("ak give " + player.getName() + " all").contains("37"));
     }
 
     @Test
     void menuShowsEverythingButGivesNothingWithoutPermission() {
         run("ak menu");
         Inventory menu = player.getOpenInventory().getTopInventory();
-        assertEquals(23, shownWeapons(), "close weapons");
+        assertEquals(24, shownWeapons(), "close weapons");
         assertEquals("soulreaper", WeaponItems.key(menu.getItem(18)), "each type starts a row");
-        for (int[] tab : new int[][] {{46, 6}, {47, 1}, {48, 6}, {45, 23}}) {
+        for (int[] tab : new int[][] {{46, 6}, {47, 1}, {48, 6}, {45, 24}}) {
             click(tab[0], ClickType.LEFT);
             assertEquals(tab[1], shownWeapons(), "tab " + tab[0]);
         }
@@ -227,8 +227,8 @@ class CatalogTest extends PluginTestBase {
     void weaponsHaveATitleAndTheirOwnHits() {
         List<Weapon> weapons = included(new CatalogLoader(AbilityService.types())).all().stream()
                 .filter(weapon -> weapon.type() != WeaponType.PICKAXE).toList();
-        assertEquals(30, weapons.stream().map(Weapon::title).distinct().filter(java.util.Objects::nonNull).count());
-        assertEquals(30, weapons.stream().map(weapon -> weapon.type() + weapon.attack().params().numbers().toString())
+        assertEquals(31, weapons.stream().map(Weapon::title).distinct().filter(java.util.Objects::nonNull).count());
+        assertEquals(31, weapons.stream().map(weapon -> weapon.type() + weapon.attack().params().numbers().toString())
                 .distinct().count());
         weapons.forEach(weapon -> assertTrue(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
                 .stripTags(weapon.title()).matches("[A-Z][a-z]{2,4}"), "in front of names, so short: " + weapon.title()));
@@ -237,7 +237,7 @@ class CatalogTest extends PluginTestBase {
 
     @Test
     void unknownHitEffectsAreReported() throws IOException {
-        change("weapons.yml", "undead-damage: 5", "undead-dmg: 5");
+        change("weapons.yml", "undead-damage: 8", "undead-dmg: 8");
         player.setOp(true);
         assertTrue(run("ak reload").contains("1 problems"));
     }
@@ -256,7 +256,7 @@ class CatalogTest extends PluginTestBase {
                 """);
         Files.writeString(file("weapons.yml"), "weapons: {}\n");
         player.setOp(true);
-        assertTrue(run("ak reload").contains("36 weapons"));
+        assertTrue(run("ak reload").contains("37 weapons"));
         YamlConfiguration updated = YamlConfiguration.loadConfiguration(file("config.yml").toFile());
         assertEquals(5, updated.getInt("abilities.max-targets"));
         assertEquals("https://example.org/pack.zip", updated.getString("resource-pack.url"));
@@ -290,7 +290,7 @@ class CatalogTest extends PluginTestBase {
         weapons.save(file("weapons.yml").toFile());
         player.setOp(true);
         String answer = run("ak reload");
-        assertTrue(answer.contains("36 weapons"), answer);
+        assertTrue(answer.contains("37 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         YamlConfiguration updated = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         assertEquals(77, updated.getInt("weapons.echo_saber.attack-damage"));
@@ -335,10 +335,10 @@ class CatalogTest extends PluginTestBase {
 
         player.setOp(true);
         String answer = run("ak reload");
-        assertTrue(answer.contains("35 weapons"), answer);
+        assertTrue(answer.contains("36 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(12, weapons.getInt("version"));
+        assertEquals(16, weapons.getInt("version"));
         assertEquals("time_stop", weapons.getString("weapons.paradox.ability.id"));
         assertEquals(8, weapons.getInt("weapons.void_reaver.ability.rifts"));
         assertFalse(weapons.contains("weapons.void_reaver.ability.duration"), "no longer has a meaning");
@@ -388,7 +388,7 @@ class CatalogTest extends PluginTestBase {
 
         player.setOp(true);
         String answer = run("ak reload");
-        assertTrue(answer.contains("36 weapons"), answer);
+        assertTrue(answer.contains("37 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         assertEquals(3, weapons.getInt("weapons.echo_saber.ability.waves"));
@@ -435,10 +435,10 @@ class CatalogTest extends PluginTestBase {
 
         player.setOp(true);
         String answer = run("ak reload");
-        assertTrue(answer.contains("35 weapons"), "this server is older than spears: " + answer);
+        assertTrue(answer.contains("36 weapons"), "this server is older than spears: " + answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(12, weapons.getInt("version"));
+        assertEquals(16, weapons.getInt("version"));
         assertEquals("sky_dive", weapons.getString("weapons.skypiercer.ability.id"));
         assertEquals("phoenix_flight", weapons.getString("weapons.phoenix_lance.ability.id"));
         assertEquals("moonfall", weapons.getString("weapons.lunaris.ability.id"));
@@ -446,7 +446,7 @@ class CatalogTest extends PluginTestBase {
         assertEquals(3, weapons.getInt("weapons.void_reaver.ability.rifts"), "changed by the owner");
         assertEquals("DIRT", weapons.getString("weapons.leviathan.recipe.ingredients.T"), "changed by the owner");
         config = YamlConfiguration.loadConfiguration(file("config.yml").toFile());
-        assertEquals(4, config.getInt("version"));
+        assertEquals(5, config.getInt("version"));
         assertEquals(3, config.getInt("ownership.close"), "changed by the owner");
         assertFalse(config.getBoolean("ownership.enabled"), "changed by the owner");
         assertTrue(config.getStringList("announcements.types").contains("SPEAR"));
@@ -475,7 +475,7 @@ class CatalogTest extends PluginTestBase {
         player.setOp(true);
         assertFalse(run("ak reload").contains("problems"));
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(12, weapons.getInt("version"));
+        assertEquals(16, weapons.getInt("version"));
         assertTrue(weapons.getString("weapons.leviathan.title").contains(">Deep<"));
         assertTrue(weapons.getString("weapons.winters_grasp.title").contains(">Snow<"));
         assertTrue(weapons.getString("weapons.skypiercer.title").contains(">Sky<"));
@@ -493,14 +493,15 @@ class CatalogTest extends PluginTestBase {
         assertFalse(Files.exists(file("messages-old-2.yml")), "only once");
     }
 
-    /** Versions 8 to 11 had swords that could not keep up. */
+    /** Versions 8 to 15 had weapons that could not keep up, and up to version 14 others than Echo Saber ignored armor. */
     @ParameterizedTest
-    @ValueSource(ints = {8, 9, 10, 11})
-    void weakSwordsBecomeStrongerUnlessSomebodyChangedThem(int version) throws IOException {
+    @ValueSource(ints = {8, 9, 10, 11, 12, 13, 14, 15})
+    void weakWeaponsBecomeStrongerUnlessSomebodyChangedThem(int version) throws IOException {
         YamlConfiguration weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         YamlConfiguration included = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         java.util.Set<String> changed = new java.util.TreeSet<>();
-        for (int next = 12; next > version; next--) {
+        // Version 13 only added a sword.
+        for (int next : List.of(16, 15, 14, 12, 11, 10, 9).stream().filter(next -> next > version).toList()) {
             YamlConfiguration before = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
                     plugin.getResource("weapons-before-" + next + ".yml"), java.nio.charset.StandardCharsets.UTF_8));
             for (String key : before.getConfigurationSection("weapons").getKeys(false)) {
@@ -514,24 +515,50 @@ class CatalogTest extends PluginTestBase {
         weapons.set("version", version);
         weapons.set("weapons.sunbreaker.ability.damage", 77);
         weapons.set("weapons.thornfang.attack-damage", 12);
+        weapons.set("weapons.stormcaller.attack-speed", null);
         weapons.set("weapons.astral_devourer.attack", null);
         weapons.save(file("weapons.yml").toFile());
         player.setOp(true);
         assertFalse(run("ak reload").contains("problems"));
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         assertEquals(77, weapons.getInt("weapons.sunbreaker.ability.damage"), "changed by the owner");
-        assertFalse(weapons.contains("weapons.sunbreaker.ability.flares"), "changed by the owner");
         assertFalse(weapons.contains("weapons.astral_devourer.attack"), "removed by the owner");
         assertEquals(12, weapons.getInt("weapons.thornfang.attack-damage"), "changed by the owner");
-        changed.removeAll(List.of("weapons.sunbreaker.ability", "weapons.astral_devourer.attack"));
+        assertEquals(2.3, weapons.getDouble("weapons.stormcaller.attack-speed"));
+        changed.removeAll(List.of("weapons.sunbreaker.ability", "weapons.astral_devourer.attack",
+                "weapons.thornfang.attack-damage"));
         for (String path : changed) {
-            if (path.endsWith("description")) {
-                assertEquals(included.getStringList(path), weapons.getStringList(path), path);
+            if (!included.isConfigurationSection(path)) {
+                assertEquals(included.get(path), weapons.get(path), path);
             } else {
                 assertEquals(included.getConfigurationSection(path).getValues(true),
                         weapons.getConfigurationSection(path).getValues(true), path);
             }
         }
+        run("ak reload");
+        assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
+    }
+
+    @Test
+    void filesOfVersionTwelveOnlyGetThePair() throws IOException {
+        YamlConfiguration before = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        YamlConfiguration weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        weapons.set("version", 12);
+        weapons.set("weapons.gemini", null);
+        weapons.set("weapons.echo_saber.ability.damage", 77);
+        weapons.set("weapons.sunbreaker", null);
+        weapons.save(file("weapons.yml").toFile());
+        player.setOp(true);
+        String answer = run("ak reload");
+        assertTrue(answer.contains("36 weapons") && !answer.contains("problems"), answer);
+        weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
+        assertEquals(before.getConfigurationSection("weapons.gemini").getValues(true).toString(),
+                weapons.getConfigurationSection("weapons.gemini").getValues(true).toString());
+        assertEquals(77, weapons.getInt("weapons.echo_saber.ability.damage"), "changed by the owner");
+        assertFalse(weapons.contains("weapons.sunbreaker"), "removed by the owner");
+        player.getInventory().setItemInMainHand(weapon("gemini"));
+        seconds(0.1);
+        assertEquals("gemini", WeaponItems.pairOf(player.getInventory().getItemInOffHand()));
         run("ak reload");
         assertFalse(Files.exists(file("weapons-old-2.yml")), "only once");
     }

@@ -1,0 +1,60 @@
+# What version 15 of weapons.yml changed, as it was before. The update only replaces what is still the same.
+weapons:
+  echo_saber:
+    attack:
+      text: An echo follows every hit through armor. The thicker the armor, the louder the echo.
+      delayed-damage: 3
+      echo-percent: 30
+      delay: 0.4
+  skypiercer:
+    attack:
+      text: Wind follows every stab and pierces whoever stands behind.
+      delayed-damage: 5
+      delay: 0.1
+      lance-damage: 6
+      lance-length: 6
+    ability:
+      id: sky_dive
+      name: Sky Dive
+      cooldown: 15
+      height: 8
+      dive-speed: 2.2
+      radius: 5
+      damage: 12
+      piercing-damage: 10
+      fling: 1.4
+  phoenix_lance:
+    ability:
+      id: phoenix_flight
+      name: Phoenix Flight
+      cooldown: 15
+      range: 13
+      speed: 1.5
+      width: 4.4
+      damage: 11
+      piercing-damage: 8
+      burn: 5
+      trail-duration: 3
+      trail-damage: 1
+  lunaris:
+    attack:
+      text: Hits mark an enemy. The next one ignores its armor.
+      mark: 6
+      mark-damage: 3
+    ability:
+      id: moonfall
+      name: Moonfall
+      cooldown: 16
+      range: 14
+      spears: 5
+      damage: 4
+      slow: 1.5
+      radius: 4.5
+      final-damage: 10
+      final-piercing-damage: 8
+  phantom_string:
+    attack:
+      text: Arrows are followed by a phantom that ignores armor.
+      delayed-damage: 3
+      delay: 0.3
+      darkness: 2

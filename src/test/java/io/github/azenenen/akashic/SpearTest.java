@@ -93,7 +93,7 @@ class SpearTest extends PluginTestBase {
         change("weapons.yml", "NETHERITE_SPEAR", STAND_IN.name());
         player.setOp(true);
         String answer = run("ak reload");
-        assertTrue(answer.contains("39 weapons"), answer);
+        assertTrue(answer.contains("40 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         player.setOp(false);
     }
@@ -128,7 +128,7 @@ class SpearTest extends PluginTestBase {
             most = Math.max(most, displays());
             seconds(0.05);
         }
-        assertTrue(lost(target) >= 18 && lost(target) <= 27, key + " " + lost(target));
+        assertTrue(lost(target) >= 19 && lost(target) <= 40, key + " " + lost(target));
         assertTrue(platform.particles > 500, key + " " + platform.particles);
         assertTrue(most > 0, key);
         seconds(4);
@@ -172,7 +172,7 @@ class SpearTest extends PluginTestBase {
         assertEquals(0, lost(near), "still in the air");
         player.setLocation(new Location(player.getWorld(), 9.5, 5, 11.5, -45, 60));
         seconds(0.3);
-        assertEquals(12 + 10, lost(near));
+        assertEquals(28, lost(near));
         assertTrue(near.getVelocity().getZ() > 0.5 && near.getVelocity().getY() > 0.3, "flung away");
         assertEquals(0, lost(start), "too far away");
         assertFalse(fall(5), "no damage from the own dive");
@@ -210,13 +210,13 @@ class SpearTest extends PluginTestBase {
             seconds(0.05);
         }
         double rushed = lost(inTheWay);
-        assertTrue(rushed >= 11 + 8 && rushed <= 11 + 8 + 1, "hit once " + rushed);
+        assertTrue(rushed >= 19 && rushed <= 19 + 2, "hit once " + rushed);
         assertTrue(inTheWay.getFireTicks() > 60, "burns " + inTheWay.getFireTicks());
         seconds(1.5);
-        assertTrue(lost(inTheWay) >= rushed + 2, "still in the flames " + lost(inTheWay));
+        assertTrue(lost(inTheWay) >= rushed + 4, "still in the flames " + lost(inTheWay));
         seconds(3);
         double end = lost(inTheWay);
-        assertTrue(end <= rushed + 7, "the trail burnt too long " + end);
+        assertTrue(end <= rushed + 14, "the trail burnt too long " + end);
         seconds(2);
         assertEquals(end, lost(inTheWay));
         assertEquals(0, lost(beside));
@@ -241,12 +241,26 @@ class SpearTest extends PluginTestBase {
         seconds(0.4);
         assertEquals(0, lost(onTheWay));
         seconds(0.9);
-        assertTrue(lost(onTheWay) >= 4 && lost(onTheWay) <= 8, "small spears " + lost(onTheWay));
-        assertTrue(lost(target) <= 8, "not yet " + lost(target));
+        assertTrue(lost(onTheWay) >= 7 && lost(onTheWay) <= 14, "small spears " + lost(onTheWay));
+        assertTrue(lost(target) <= 14, "not yet " + lost(target));
         seconds(2);
-        assertTrue(lost(target) >= 10 + 8, "the last one " + lost(target));
+        assertTrue(lost(target) >= 26, "the last one " + lost(target));
         assertEquals(0, lost(behind));
-        assertTrue(lost(onTheWay) <= 8);
+        assertTrue(lost(onTheWay) <= 14);
+        // The last one leaves a mark, which the next stab uses up.
+        double before = lost(target);
+        stab(target);
+        assertEquals(before + 10 + 22, lost(target));
+        before = lost(onTheWay);
+        stab(onTheWay);
+        assertEquals(before + 10, lost(onTheWay), "no mark from the small ones");
+    }
+
+    @Test
+    void thePhoenixIsReborn() {
+        player.setHealth(5);
+        use("phoenix_lance");
+        assertEquals(5 + 6, player.getHealth());
     }
 
     @Test
@@ -258,16 +272,16 @@ class SpearTest extends PluginTestBase {
         Zombie beside = zombie(4, 7);
         stab(first);
         seconds(0.3);
-        assertEquals(10 + 5, lost(first));
-        assertEquals(6, lost(second));
+        assertEquals(10 + 16, lost(first));
+        assertEquals(14, lost(second));
         assertEquals(0, lost(third), "too far away");
         assertEquals(0, lost(beside));
         seconds(1);
         // Whoever the spear itself has hit does not feel the wind as well.
         stab(first, second);
         seconds(0.3);
-        assertEquals(2 * (10 + 5), lost(first));
-        assertEquals(6 + 10 + 5, lost(second));
+        assertEquals(2 * (10 + 16), lost(first));
+        assertEquals(14 + 10 + 16, lost(second));
     }
 
     /** In a charge the game hurts the same target again after half a second. */
@@ -279,15 +293,15 @@ class SpearTest extends PluginTestBase {
         seconds(0.5);
         stab(target);
         seconds(0.4);
-        assertEquals(10 + 5 + 10, lost(target));
+        assertEquals(10 + 16 + 10, lost(target));
         stab(target);
         seconds(0.4);
-        assertEquals(3 * 10 + 2 * 5, lost(target));
+        assertEquals(3 * 10 + 2 * 16, lost(target));
     }
 
     @Test
     void fasterSpearsLoseNoEffects() throws IOException {
-        change("weapons.yml", "    attack-damage: 13\n    attack-speed: 1.1", "    attack-damage: 13\n    attack-speed: 2");
+        change("weapons.yml", "    attack-damage: 17\n    attack-speed: 1.2", "    attack-damage: 17\n    attack-speed: 2");
         player.setOp(true);
         run("ak reload");
         hold("skypiercer");
@@ -295,7 +309,7 @@ class SpearTest extends PluginTestBase {
         for (int stabs = 1; stabs <= 4; stabs++) {
             stab(target);
             seconds(0.5);
-            assertEquals(stabs * (10 + 5), lost(target));
+            assertEquals(stabs * (10 + 16), lost(target));
         }
     }
 
@@ -337,7 +351,7 @@ class SpearTest extends PluginTestBase {
         }
         stab(target);
         seconds(0.2);
-        assertEquals(2 * 10 + 5 * 0.8, lost(target), 0.01, "5 blocks per second");
+        assertEquals(2 * 10 + 5 * 2.5, lost(target), 0.01, "5 blocks per second");
         seconds(1);
         for (int tick = 0; tick < 6; tick++) {
             player.setLocation(new Location(player.getWorld(), 0.5, 5, -6 + tick, 0, 0));
@@ -345,14 +359,14 @@ class SpearTest extends PluginTestBase {
         }
         stab(target);
         seconds(0.2);
-        assertEquals(3 * 10 + 4 + 7, lost(target), 0.01, "not more than the limit");
+        assertEquals(3 * 10 + 12.5 + 16, lost(target), 0.01, "not more than the limit");
         player.setLocation(new Location(player.getWorld(), 300, 5, 0.5, 0, 0));
         seconds(1);
         player.setLocation(new Location(player.getWorld(), 0.5, 5, 0.5, 0, 0));
         seconds(0.05);
         stab(target);
         seconds(0.2);
-        assertEquals(4 * 10 + 4 + 7, lost(target), 0.01, "being teleported is not speed");
+        assertEquals(4 * 10 + 12.5 + 16, lost(target), 0.01, "being teleported is not speed");
     }
 
     /** A hit of 10 of which the armor keeps 8 away. */
@@ -372,22 +386,40 @@ class SpearTest extends PluginTestBase {
         target.setHealth(target.getHealth() - event.getFinalDamage());
     }
 
+    /** The armor works against the whole stab, also against what the mark adds. */
     @Test
-    void theMarkedTargetHasNoArmor() {
+    void theMarkedTargetIsHitHarder() {
         hold("lunaris");
         Zombie target = zombie(0.5, 3.5);
         stabArmor(target);
         seconds(1);
-        assertEquals(2, lost(target), "only marked");
+        assertEquals(2, lost(target), 1e-9, "only marked");
         stabArmor(target);
+        assertEquals(2 + (10 + 22) * 0.2, lost(target), 1e-9);
         seconds(1);
-        assertEquals(2 + 10 + 3, lost(target), 1e-9);
+        assertEquals(8.4, lost(target), 1e-9);
         stabArmor(target);
         seconds(7);
-        assertEquals(2 + 10 + 3 + 2, lost(target), 1e-9, "marked again");
+        assertEquals(8.4 + 2, lost(target), 1e-9, "marked again");
         stabArmor(target);
         seconds(1);
-        assertEquals(2 + 10 + 3 + 2 + 2, lost(target), 1e-9, "the mark was gone");
+        assertEquals(8.4 + 2 + 2, lost(target), 1e-9, "the mark was gone");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"skypiercer", "phoenix_lance", "lunaris"})
+    void spearsDoNotIgnoreArmor(String key) {
+        Zombie target = zombie(0.5, 2.5);
+        platform.lookedAt = target;
+        double[] piercing = countPiercing(target);
+        use(key);
+        for (int i = 0; i < 4; i++) {
+            seconds(1);
+            stab(target);
+        }
+        seconds(2);
+        assertTrue(lost(target) >= 40 + 18, key + " " + lost(target));
+        assertEquals(0, piercing[0]);
     }
 
     @Test
@@ -397,7 +429,7 @@ class SpearTest extends PluginTestBase {
         ItemStack spear = weapon("skypiercer");
         double damage = spear.getItemMeta().getAttributeModifiers(Attribute.GENERIC_ATTACK_DAMAGE).stream()
                 .mapToDouble(modifier -> modifier.getAmount()).sum();
-        assertEquals(13, 1 + damage);
+        assertEquals(17, 1 + damage);
         player.setOp(true);
         assertTrue(run("ak give Tester echo_saber").contains("Gave"));
         assertTrue(run("ak give Tester lunaris").contains("already owns enough"));
@@ -409,7 +441,7 @@ class SpearTest extends PluginTestBase {
         Inventory menu = player.getOpenInventory().getTopInventory();
         assertEquals(List.of("echo_saber", "soulreaper", "worldsplitter", "elderwood", "skypiercer"), java.util.stream.Stream
                 .of(0, 18, 27, 31, 36).map(slot -> WeaponItems.key(menu.getItem(slot))).toList());
-        for (int empty : new int[] {13, 23, 30, 33, 39}) {
+        for (int empty : new int[] {14, 23, 30, 33, 39}) {
             assertEquals(null, menu.getItem(empty), "slot " + empty);
         }
         assertEquals("phoenix_lance", WeaponItems.key(menu.getItem(37)));
@@ -442,8 +474,8 @@ class SpearTest extends PluginTestBase {
         }
         List<Weapon> all = List.copyOf(new CatalogLoader(AbilityService.types()).load(
                 YamlConfiguration.loadConfiguration(file("weapons.yml").toFile())).all());
-        assertEquals(39, all.stream().map(Weapon::ability).distinct().count());
-        assertEquals(39, all.stream().map(Weapon::recipe).distinct().count());
-        assertEquals(33, all.stream().map(Weapon::title).filter(java.util.Objects::nonNull).distinct().count());
+        assertEquals(40, all.stream().map(Weapon::ability).distinct().count());
+        assertEquals(40, all.stream().map(Weapon::recipe).distinct().count());
+        assertEquals(34, all.stream().map(Weapon::title).filter(java.util.Objects::nonNull).distinct().count());
     }
 }

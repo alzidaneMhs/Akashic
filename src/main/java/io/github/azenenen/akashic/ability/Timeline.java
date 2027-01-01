@@ -10,9 +10,11 @@ import org.bukkit.scheduler.BukkitRunnable;
 public final class Timeline {
 
     private final Plugin plugin;
+    private final Workload workload;
 
-    public Timeline(Plugin plugin) {
+    public Timeline(Plugin plugin, Workload workload) {
         this.plugin = plugin;
+        this.workload = workload;
     }
 
     public void later(Player player, int ticks, Runnable action) {
@@ -27,6 +29,7 @@ public final class Timeline {
      */
     public void repeat(Player player, int delay, int period, int steps, IntPredicate step, Runnable end) {
         World world = player.getWorld();
+        String part = workload.part();
         new BukkitRunnable() {
             private int count;
 
@@ -36,11 +39,13 @@ public final class Timeline {
                     cancel();
                     return;
                 }
-                boolean more = step.test(count++);
-                if (!more || count >= steps) {
-                    cancel();
-                    end.run();
-                }
+                workload.measure(part, () -> {
+                    boolean more = step.test(count++);
+                    if (!more || count >= steps) {
+                        cancel();
+                        end.run();
+                    }
+                });
             }
         }.runTaskTimer(plugin, delay, period);
     }

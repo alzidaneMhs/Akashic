@@ -2,7 +2,7 @@
 # Apply changes with /ak reload. If a file cannot be read, nothing changes.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 4
+version: 5
 
 abilities:
   # Worlds in which abilities do nothing.
@@ -30,10 +30,11 @@ crowd-control-resistance:
 particles:
   # Lower this to send fewer particles, from 0.0 to 1.0.
   density: 1.0
-  # Above this number of particle effects in one tick (a twentieth of a second),
-  # all abilities together only show every fourth, and above twice the number
-  # even fewer. Keeps big fights smooth.
-  max-per-tick: 2500
+  # All abilities together never send a player more particle effects than this in one
+  # tick (a twentieth of a second). Up to a third of it everything is shown, above that
+  # all effects get thinner together. Lower it if abilities make your server lag. While
+  # the server needs more than 35 ms per tick, the plugin lowers it by itself.
+  max-per-tick: 400
   # Ice spikes, thorns, falling swords and black holes. They are display entities:
   # they do not change the world and disappear by themselves.
   displays: true

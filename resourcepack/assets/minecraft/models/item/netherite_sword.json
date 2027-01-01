@@ -84,6 +84,12 @@
     },
     {
       "predicate": {
+        "custom_model_data": 7014
+      },
+      "model": "akashic:item/gemini"
+    },
+    {
+      "predicate": {
         "custom_model_data": 7301
       },
       "model": "akashic:item/soulreaper"
@@ -111,6 +117,12 @@
         "custom_model_data": 7305
       },
       "model": "akashic:item/eclipse_twinblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7514
+      },
+      "model": "akashic:item/gemini_left"
     }
   ]
 }

@@ -8,33 +8,49 @@
 #   attack-speed    swings per second at full strength, 1.6 if left out
 #   enchantments    what the weapon has from the beginning, for example loyalty: 3
 #   model-data      number of the model on Minecraft 1.21 and 1.21.1
+#   pair            true puts a second blade into the left hand while the weapon is held, if that
+#                   hand is empty. Only for swords, scythes and axes. The model of the left
+#                   blade has the ID of the weapon with _left, or model-data plus 500.
 #   title           what the owner of the weapon is called, see config.yml. Best one short
 #                   word, because it is in front of the name.
 #   colors          one or more, the effects run from the first to the last
 #   attack          what ordinary charged hits, or fully drawn arrows, do in
 #                   addition. Leave out what you do not want. Times are in
 #                   seconds, distances in blocks and damage in half hearts.
-#     chance          in percent, for everything below; 100 if left out
+#     chance          in percent, for everything that follows a hit; 100 if left out
 #     burn, freeze, glow, weakness, darkness, regeneration (yours)
 #     slow, poison, wither: with -level, for example poison-level
 #     knockback, pull: strength of a push away from you or towards you
 #     heal, lifesteal-percent, max-heal: health for you, the first one with every hit
 #     max-absorption: healing at full health becomes golden hearts, up to this total
-#     undead-damage
+#     numb, numb-level: slower swings, by a tenth for every level
+#     no-heal: the target cannot regain health
+#
+#     These make the hit itself stronger, so armor works against them as against the sword:
+#     undead-damage, burning-damage, frozen-damage, poisoned-damage: depends on the target
 #     execute-percent, execute-damage: only below that much health
-#     bleed-damage, bleed-piercing-damage, bleed-hits: every half second
-#     delayed-damage, delay: ignores armor
-#     combo, combo-damage: with every so many hits in a row on the same enemy, ignores
-#                     armor
+#     low-health-damage: up to this much, the less health you have left
+#     crowd-damage, max-crowd-damage: for everybody within splash-radius, also the target
+#     wounds, wound-damage, wound-time: every hit leaves a wound, up to so many, and each
+#                     of them strengthens your next hits on the same enemy
+#     combo, combo-damage, combo-heal: with every so many hits in a row on the same enemy
+#     mark, mark-damage: the next hit within that time, which uses the mark up
+#     speed-damage, max-speed-damage: for every block per second that you move
+#     behind-damage: only when you stand behind the target
+#
+#     These follow the hit:
+#     bleed-damage, bleed-piercing-damage, bleed-hits: every half second. The second one
+#                     ignores armor.
+#     delayed-damage, delay: a second cut
+#     echo-damage, echo-percent, delay: ignores armor. The second one is a share of
+#                     what the armor of the target held back.
 #     splash-damage, splash-radius: others beside the target
+#     delayed-splash-damage: the same once more, together with the second cut
 #     chain-damage, chain-radius, chain-targets: lightning
 #     lance-damage, lance-length: everybody in a line behind the target
-#     speed-damage, max-speed-damage: for every block per second that you move,
-#                     ignores armor
-#     mark, mark-damage: the next hit within that time also deals what the armor
-#                     of the target held back, and this much more
+#     left-damage, left-delay: the second blade of a pair, at least 0.25 seconds later
 #   ability         Times are in seconds, distances in blocks, and damage in half hearts.
-#                   Piercing damage ignores armor.
+#                   Only Echo Strike ignores armor.
 #   sounds          phase "cast": when the ability is used, "impact": when it takes effect
 #   particles       count: in a burst, trail: at every point of a line or ring
 #   recipe          remove it to make a weapon obtainable only with /ak give
@@ -42,7 +58,7 @@
 # "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 12
+version: 16
 
 weapons:
   echo_saber:
@@ -59,19 +75,20 @@ weapons:
     model-data: 7001
     attack-damage: 10
     attack:
-      text: "Every hit is followed by an echo of itself."
-      delayed-damage: 3
+      text: "An echo follows every hit through armor. The thicker the armor, the louder the echo."
+      echo-damage: 3
+      echo-percent: 30
       delay: 0.4
     ability:
       id: echo_strike
       name: "Echo Strike"
-      cooldown: 14
+      cooldown: 12
       waves: 3
       wave-delay: 0.35
       range: 14
       width: 4.5
-      damage: 4
-      echo-damage: 6
+      damage: 5
+      echo-damage: 8
       echo-delay: 0.3
       slow: 1.5
       slow-level: 2
@@ -98,16 +115,15 @@ weapons:
     colors: ["#ff5a1f", "#ffb02e", "#fff1a8"]
     description:
       - "A sun rises above you and goes where you go. It"
-      - "burns whoever you look at and everybody near you,"
-      - "through any armor. In the end it falls on them."
+      - "burns whoever you look at and everybody near you."
+      - "In the end it falls on them."
     model-data: 7002
     attack-damage: 10
     attack:
-      text: "Hits set enemies on fire, and sunlight burns through armor. The flames leap to others."
+      text: "Hits set enemies on fire and hurt burning ones far more. The flames leap to others."
       burn: 4
-      delayed-damage: 5.5
-      delay: 0.2
-      splash-damage: 3
+      burning-damage: 9
+      splash-damage: 4
       splash-radius: 2.5
     ability:
       id: solar_burst
@@ -116,14 +132,14 @@ weapons:
       range: 20
       radius: 7
       max-targets: 6
-      damage: 6
+      damage: 10
       burn: 4
       stun: 1.5
       flares: 8
       interval: 0.5
-      flare-damage: 2
+      flare-damage: 4
       final-radius: 6
-      final-damage: 12
+      final-damage: 26
       final-stun: 1
     sounds:
       - {id: "minecraft:item.firecharge.use", volume: 1, pitch: 0.8, phase: cast}
@@ -152,10 +168,11 @@ weapons:
     model-data: 7003
     attack-damage: 10
     attack:
-      text: "Hits leave thorns under the armor that make enemies bleed."
-      bleed-piercing-damage: 2.5
-      bleed-hits: 2
+      text: "Every hit leaves a thorn in the enemy. The more thorns, the harder you hit."
       slow: 1.5
+      wounds: 5
+      wound-damage: 3
+      wound-time: 6
     ability:
       id: thorn_prison
       name: "Thorn Prison"
@@ -165,10 +182,10 @@ weapons:
       root: 4
       duration: 4
       interval: 0.5
-      damage: 3
-      burst-damage: 8
+      damage: 5
+      burst-damage: 22
       armor: 6
-      armor-damage: 3
+      armor-damage: 12
     sounds:
       - {id: "minecraft:block.rooted_dirt.break", volume: 1, pitch: 0.8, phase: cast}
       - {id: "minecraft:block.cave_vines.break", volume: 1.2, pitch: 0.7, phase: impact}
@@ -195,14 +212,14 @@ weapons:
     model-data: 7004
     attack-damage: 10
     attack:
-      text: "Waves follow your hits through armor, wash over others and heal you."
-      knockback: 0.5
+      text: "Hits wash over everybody close. Every second one is a high wave that heals you."
       slow: 1.5
       heal: 0.5
-      delayed-damage: 4
-      delay: 0.3
-      splash-damage: 3
-      splash-radius: 2.5
+      combo: 2
+      combo-damage: 9
+      combo-heal: 1
+      splash-damage: 6
+      splash-radius: 3
     ability:
       id: tidal_wave
       name: "Tidal Wave"
@@ -210,12 +227,12 @@ weapons:
       range: 18
       width: 10
       height: 5
-      damage: 8
+      damage: 10
       knockback: 1.1
-      break-damage: 6
+      break-damage: 10
       launch: 0.5
-      ebb-damage: 6
-      return-damage: 10
+      ebb-damage: 10
+      return-damage: 24
       stun: 1.25
     sounds:
       - {id: "minecraft:item.trident.riptide_3", volume: 1.2, pitch: 0.7, phase: cast}
@@ -238,19 +255,18 @@ weapons:
     title: "<gradient:#b48dff:#8a4dff>Void</gradient>"
     colors: ["#b98aff", "#5a22b8", "#1d0b3a"]
     description:
-      - "Rifts open all around the place you look at."
-      - "The void holds everybody there, a blade shoots out"
-      - "of every rift, and then it all collapses."
+      - "Rifts open all around the place you look at. The"
+      - "void holds everybody there, a blade shoots out of"
+      - "every rift, and it collapses. Nobody there can heal."
     model-data: 7005
-    attack-damage: 12
+    attack-damage: 16
     attack-speed: 1.2
     attack:
-      text: "Hits wither, drag enemies closer and cut again out of the void."
+      text: "Heavy hits wither enemies and drag them closer. Whoever is hit cannot heal for a while."
       wither: 3
       wither-level: 2
       pull: 0.45
-      delayed-damage: 4
-      delay: 0.3
+      no-heal: 4
     ability:
       id: void_collapse
       name: "Void Collapse"
@@ -259,11 +275,11 @@ weapons:
       radius: 5
       rifts: 8
       interval: 0.15
-      damage: 2
+      damage: 5
       pull: 0.4
       pull-damage: 1
-      collapse-damage: 10
-      collapse-piercing-damage: 4
+      collapse-damage: 28
+      no-heal: 6
     sounds:
       - {id: "minecraft:entity.enderman.teleport", volume: 1, pitch: 0.6, phase: cast}
       - {id: "minecraft:entity.generic.explode", volume: 0.9, pitch: 0.7, phase: impact}
@@ -287,16 +303,17 @@ weapons:
     description:
       - "Everybody where you look freezes into a block of"
       - "ice and can hardly swing a weapon. In the end the"
-      - "ice shatters, through any armor."
+      - "ice shatters."
     model-data: 7006
     attack-damage: 10
     attack:
-      text: "Hits freeze and slow enemies. Frost bites through their armor."
+      text: "Hits freeze enemies and make their arms slow. Frozen ones take more damage."
       slow: 2
       slow-level: 2
       freeze: 3
-      delayed-damage: 4
-      delay: 0.5
+      numb: 2
+      numb-level: 1
+      frozen-damage: 3
     ability:
       id: absolute_zero
       name: "Absolute Zero"
@@ -306,9 +323,9 @@ weapons:
       freeze: 2.5
       interval: 0.5
       numb-level: 6
-      damage: 8
-      frost-damage: 1.5
-      shatter-damage: 12
+      damage: 10
+      frost-damage: 2
+      shatter-damage: 24
       slow: 2
       slow-level: 3
     sounds:
@@ -333,30 +350,28 @@ weapons:
     colors: ["#ff3b4e", "#7a0f1c"]
     description:
       - "Give a tenth of your health for golden hearts."
-      - "Your next hit bursts, ignores armor, and drinks"
-      - "the blood of everybody around its target."
+      - "Your next hit bursts and drinks the blood of"
+      - "everybody around its target."
     model-data: 7007
     attack-damage: 10
     attack:
-      text: "Hits drink blood. At full health it becomes golden hearts."
+      text: "Hits drink blood. The less health you have left, the harder you hit."
       heal: 0.25
-      lifesteal-percent: 30
+      lifesteal-percent: 35
       max-heal: 4
       max-absorption: 6
-      bleed-piercing-damage: 0.5
-      bleed-hits: 2
+      low-health-damage: 8
     ability:
       id: blood_pact
       name: "Blood Pact"
-      cooldown: 24
+      cooldown: 20
       health-cost-percent: 10
       min-health: 4
       absorption: 6
       absorption-time: 12
       duration: 8
-      damage: 12
-      piercing-damage: 4
-      heal: 1
+      damage: 18
+      heal: 2
       lifesteal-percent: 50
       max-heal: 12
       max-absorption: 10
@@ -386,16 +401,14 @@ weapons:
     description:
       - "Light holds everybody where you look, while blades"
       - "fall from the sky and a halo comes down. The ground"
-      - "stays holy. You get golden hearts."
+      - "stays holy. You get golden hearts and resistance."
     model-data: 7008
     attack-damage: 10
     attack:
-      text: "Light follows every hit through armor and heals you."
-      undead-damage: 5
+      text: "Every hit heals you. The undead suffer far more."
+      undead-damage: 8
       glow: 4
       regeneration: 2.5
-      delayed-damage: 1.5
-      delay: 0.25
     ability:
       id: divine_judgment
       name: "Divine Judgment"
@@ -403,18 +416,18 @@ weapons:
       range: 24
       radius: 6.5
       delay: 1.4
-      gather-damage: 1
+      gather-damage: 2
       lances: 6
-      lance-damage: 1
-      damage: 15
-      piercing-damage: 4
+      lance-damage: 2
+      damage: 26
       root: 1
-      absorption: 3
+      absorption: 4
       absorption-time: 6
       holy-duration: 5
       holy-interval: 0.5
-      holy-damage: 0.5
+      holy-damage: 1
       holy-heal: 0.25
+      resistance: 5
     sounds:
       - {id: "minecraft:block.beacon.activate", volume: 1, pitch: 1.4, phase: cast}
       - {id: "minecraft:entity.lightning_bolt.thunder", volume: 0.7, pitch: 1.5, phase: impact}
@@ -442,12 +455,13 @@ weapons:
     model-data: 7009
     attack-damage: 10
     attack:
-      text: "Hits poison enemies through armor and let you regenerate."
-      poison: 4
+      text: "Venom splashes over everybody close. Poisoned ones take more damage. You regenerate."
+      poison: 6
       poison-level: 2
-      delayed-damage: 1.5
-      delay: 0.3
+      poisoned-damage: 4
       regeneration: 2.5
+      splash-damage: 3
+      splash-radius: 3
     ability:
       id: natures_wrath
       name: "Nature's Wrath"
@@ -456,10 +470,9 @@ weapons:
       max-targets: 6
       root: 3.5
       interval: 0.5
-      damage: 8
-      piercing-damage: 4
-      venom-damage: 2
-      bite-damage: 8
+      damage: 16
+      venom-damage: 3
+      bite-damage: 18
       drain-heal: 0.25
       max-heal: 2
     sounds:
@@ -484,16 +497,14 @@ weapons:
     colors: ["#5ab8ff", "#ffffff", "#b57bff"]
     description:
       - "A thundercloud stuns your enemies, follows them"
-      - "and strikes seven times, through any armor. The"
-      - "storm makes you faster."
+      - "and strikes seven times. The storm makes you"
+      - "faster."
     model-data: 7010
     attack-damage: 10
+    attack-speed: 2.3
     attack:
-      text: "Most hits call lightning that ignores armor and jumps to others."
-      chance: 60
-      delayed-damage: 6
-      delay: 0.15
-      chain-damage: 4
+      text: "The fastest of all swords. Every hit calls lightning that jumps to others."
+      chain-damage: 7
       chain-radius: 5
       chain-targets: 3
     ability:
@@ -506,8 +517,8 @@ weapons:
       strikes: 7
       interval: 0.5
       follow: 0.25
-      damage: 3.5
-      final-damage: 12
+      damage: 8
+      final-damage: 24
       stun: 1.5
       speed: 4
       speed-level: 2
@@ -535,31 +546,29 @@ weapons:
       - "giant blade falls on it, sooner if you strike it."
       - "It is harder on the weak."
     model-data: 7011
-    attack-damage: 12
+    attack-damage: 13
     attack-speed: 1.2
     attack:
-      text: "Hits weaken enemies, and a shadow cuts through armor. The weak are executed."
+      text: "Hits weaken enemies. Whoever has less than half of their health left is executed."
       darkness: 3
       weakness: 3
-      delayed-damage: 5
-      delay: 0.3
-      execute-percent: 40
-      execute-damage: 5
+      execute-percent: 50
+      execute-damage: 14
     ability:
       id: execution_mark
       name: "Execution Mark"
       cooldown: 18
       range: 22
       aim-radius: 4
-      chain-damage: 3
+      chain-damage: 5
       duration: 3
       root: 2
-      damage: 8
-      verdict-damage: 16
+      damage: 12
+      verdict-damage: 28
       execute-percent: 50
-      execute-damage: 6
+      execute-damage: 12
       radius: 5
-      shock-damage: 6
+      shock-damage: 12
     sounds:
       - {id: "minecraft:block.sculk.charge", volume: 1.2, pitch: 0.8, phase: cast}
       - {id: "minecraft:entity.warden.sonic_boom", volume: 0.7, pitch: 1.3, phase: impact}
@@ -587,12 +596,12 @@ weapons:
     model-data: 7012
     attack-damage: 10
     attack:
-      text: "Hits burst like a small star, through armor, and pull others in."
-      delayed-damage: 4.5
-      delay: 0.4
-      splash-damage: 3
-      splash-radius: 3
+      text: "Hits pull enemies together. The more there are, the harder you hit all of them."
       pull: 0.3
+      crowd-damage: 6
+      max-crowd-damage: 18
+      splash-damage: 5
+      splash-radius: 3
     ability:
       id: event_horizon
       name: "Event Horizon"
@@ -602,12 +611,12 @@ weapons:
       duration: 2.5
       interval: 0.5
       pull: 0.5
-      pull-damage: 1.5
-      heal: 0.75
-      damage: 10
+      pull-damage: 4
+      heal: 1
+      damage: 24
       stun: 1.5
       stars: 6
-      star-damage: 2
+      star-damage: 5
     sounds:
       - {id: "minecraft:block.respawn_anchor.charge", volume: 1, pitch: 0.7, phase: cast}
       - {id: "minecraft:entity.generic.explode", volume: 1, pitch: 0.6, phase: impact}
@@ -635,9 +644,9 @@ weapons:
     model-data: 7013
     attack-damage: 10
     attack:
-      text: "Every third hit in a row strikes with all three, through armor."
+      text: "Every third hit in a row has the strength of all three."
       combo: 3
-      combo-damage: 9
+      combo-damage: 16
     ability:
       id: time_stop
       name: "Time Stop"
@@ -645,9 +654,10 @@ weapons:
       radius: 6.5
       duration: 2
       cuts: 6
-      damage: 2
-      final-damage: 6
+      damage: 3
+      final-damage: 18
       rewind-max: 8
+      numb-level: 5
     sounds:
       - {id: "minecraft:block.beacon.deactivate", volume: 1.4, pitch: 1.4, phase: cast}
       - {id: "minecraft:block.bell.use", volume: 1.4, pitch: 0.5, phase: cast}
@@ -662,6 +672,57 @@ weapons:
     recipe:
       shape: ["ATB", "NWN", "BZA"]
       ingredients: {T: RECOVERY_COMPASS, A: SNIFFER_EGG, B: TOTEM_OF_UNDYING, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
+
+  gemini:
+    enabled: true
+    type: SWORD
+    pair: true
+    rarity: MYTHICAL
+    name: "<gradient:#ff8a3d:#5ac8ff>Gemini</gradient>"
+    title: "<gradient:#ff8a3d:#5ac8ff>Twin</gradient>"
+    colors: ["#ffc24a", "#ff5a1f", "#3fa9ff", "#c8f2ff"]
+    description:
+      - "Both blades fly to where you look and circle"
+      - "everybody there like two stars, one of fire and one"
+      - "of ice. Then they cross, and everything bursts."
+    model-data: 7014
+    attack-damage: 10
+    attack:
+      text: "The left blade follows by itself. One burns, the other one slows."
+      burn: 3
+      slow: 1.5
+      left-damage: 12
+      left-delay: 0.25
+    ability:
+      id: binary_star
+      name: "Binary Star"
+      cooldown: 18
+      range: 20
+      radius: 6
+      max-targets: 6
+      damage: 10
+      cuts: 4
+      interval: 0.5
+      cut-damage: 7
+      final-damage: 26
+      stun: 0.5
+      burn: 3
+      slow: 2
+      slow-level: 2
+    sounds:
+      - {id: "minecraft:item.trident.throw", volume: 1.4, pitch: 0.8, phase: cast}
+      - {id: "minecraft:item.firecharge.use", volume: 1, pitch: 1.2, phase: cast}
+      - {id: "minecraft:block.glass.break", volume: 1, pitch: 0.8, phase: cast}
+      - {id: "minecraft:entity.generic.explode", volume: 1.1, pitch: 1.3, phase: impact}
+      - {id: "minecraft:block.fire.extinguish", volume: 1, pitch: 0.9, phase: impact}
+      - {id: "minecraft:block.amethyst_block.resonate", volume: 1.4, pitch: 1.5, phase: impact}
+    particles:
+      - {id: "minecraft:flame", count: 24, trail: 1, speed: 0.06}
+      - {id: "minecraft:end_rod", count: 10, trail: 0, speed: 0.12}
+      - {id: "minecraft:snowflake", count: 24, trail: 1, speed: 0.06}
+    recipe:
+      shape: ["ATB", "NWN", "BZA"]
+      ingredients: {T: NETHERITE_SWORD, A: ANCIENT_DEBRIS, B: HEART_OF_THE_SEA, W: NETHERITE_SWORD, N: NETHER_STAR, Z: NETHERITE_BLOCK}
 
   soulreaper:
     enabled: true
@@ -758,25 +819,26 @@ weapons:
     title: "<gradient:#aea3ff:#7c6bff>Dusk</gradient>"
     colors: ["#d9d2ff", "#7c6bff", "#1a1338"]
     description:
-      - "You step through the dusk, past everybody in"
-      - "your way. A moment later all cuts open at once"
-      - "and the light leaves their eyes."
+      - "You step through the dusk and stand behind"
+      - "everybody in your way. A moment later all cuts"
+      - "open at once and the light leaves their eyes."
     model-data: 7303
-    attack-damage: 11
+    attack-damage: 14
     attack-speed: 1.5
     attack:
-      text: "Hits bring darkness, and a second cut out of it."
+      text: "A second cut follows out of the dark. Hits from behind are deadly."
       darkness: 3
-      delayed-damage: 3
-      delay: 0.5
+      behind-damage: 16
+      delayed-damage: 15
+      delay: 0.4
     ability:
       id: dusk_step
       name: "Dusk Step"
-      cooldown: 12
+      cooldown: 10
       range: 9
       radius: 2.2
       delay: 0.5
-      damage: 15
+      damage: 22
       darkness: 3
     sounds:
       - {id: "minecraft:entity.enderman.teleport", volume: 0.9, pitch: 0.6, phase: cast}
@@ -844,30 +906,33 @@ weapons:
     title: "<gradient:#ffd86b:#8c6d96>Umbra</gradient>"
     colors: ["#fff2b8", "#ffb52e", "#6a3fd1", "#17102e"]
     description:
-      - "Sun and moon, one blade at each end. They dance"
-      - "around you and cut everybody nearby, until they"
-      - "meet and the eclipse falls on your enemies."
+      - "Sun and moon dance around you, until they meet"
+      - "and the eclipse falls on your enemies. Its shadow"
+      - "stays in both blades and makes them stronger."
     model-data: 7305
-    attack-damage: 13
-    attack-speed: 1.3
+    attack-damage: 16
+    attack-speed: 1.5
     attack:
-      text: "Both blades cut, one right after the other."
-      delayed-damage: 4
+      text: "Both blades cut everybody around you, and the second one as deep as the first."
+      delayed-damage: 16
       delay: 0.25
-      splash-damage: 2
-      splash-radius: 2.5
+      splash-damage: 6
+      delayed-splash-damage: 6
+      splash-radius: 3
     ability:
       id: eclipse_waltz
       name: "Eclipse Waltz"
-      cooldown: 24
-      radius: 3.6
-      duration: 3.2
-      interval: 0.4
-      damage: 1.5
+      cooldown: 18
+      radius: 4.5
+      duration: 2.4
+      interval: 0.3
+      damage: 5
       speed-level: 2
-      eclipse-radius: 5.5
-      eclipse-damage: 10
-      knockback: 0.8
+      eclipse-radius: 7
+      eclipse-damage: 28
+      knockback: 0.5
+      umbra: 8
+      umbra-damage: 8
     sounds:
       - {id: "minecraft:block.beacon.activate", volume: 1.2, pitch: 0.7, phase: cast}
       - {id: "minecraft:entity.player.attack.sweep", volume: 1.2, pitch: 0.7, phase: cast}
@@ -1109,23 +1174,22 @@ weapons:
       - "you dive where you look, and the ground breaks"
       - "under you. Everybody around it is flung away."
     model-data: 7601
-    attack-damage: 13
-    attack-speed: 1.1
+    attack-damage: 17
+    attack-speed: 1.2
     attack:
-      text: "Wind follows every stab and pierces whoever stands behind."
-      delayed-damage: 5
+      text: "Wind follows every stab and cuts whoever stands behind."
+      delayed-damage: 16
       delay: 0.1
-      lance-damage: 6
+      lance-damage: 14
       lance-length: 6
     ability:
       id: sky_dive
       name: "Sky Dive"
-      cooldown: 15
+      cooldown: 12
       height: 8
       dive-speed: 2.2
       radius: 5
-      damage: 12
-      piercing-damage: 10
+      damage: 28
       fling: 1.4
     sounds:
       - {id: "minecraft:entity.breeze.jump", volume: 1.4, pitch: 0.8, phase: cast}
@@ -1149,16 +1213,17 @@ weapons:
     title: "<gradient:#ffe08a:#ff4a1c>Ember</gradient>"
     colors: ["#fff3b0", "#ffab2e", "#f0421a"]
     description:
-      - "You become the phoenix and rush through everybody"
-      - "in your way. Behind you the air keeps burning."
+      - "You become the phoenix. Reborn from the flames, you"
+      - "rush through everybody in your way. Behind you the"
+      - "air keeps burning."
     model-data: 7602
-    attack-damage: 12
+    attack-damage: 14
     attack-speed: 1.1
     attack:
-      text: "Hits burn, and hurt more the faster you move."
+      text: "Hits burn. The faster you move, the harder you hit."
       burn: 4
-      speed-damage: 0.8
-      max-speed-damage: 7
+      speed-damage: 2.5
+      max-speed-damage: 16
     ability:
       id: phoenix_flight
       name: "Phoenix Flight"
@@ -1166,11 +1231,11 @@ weapons:
       range: 13
       speed: 1.5
       width: 4.4
-      damage: 11
-      piercing-damage: 8
+      damage: 19
+      heal: 6
       burn: 5
       trail-duration: 3
-      trail-damage: 1
+      trail-damage: 2
     sounds:
       - {id: "minecraft:entity.ender_dragon.flap", volume: 1.2, pitch: 1.4, phase: cast}
       - {id: "minecraft:item.firecharge.use", volume: 1.3, pitch: 0.7, phase: cast}
@@ -1194,26 +1259,26 @@ weapons:
     colors: ["#ffffff", "#cfd2ff", "#8580f0"]
     description:
       - "The moon rises where you look. Spears of its light"
-      - "fall in a line towards it, one after another, and"
-      - "the last one is as large as a tree."
+      - "fall in a line towards it. The last one is as large"
+      - "as a tree and marks everybody it hits."
     model-data: 7603
-    attack-damage: 12
+    attack-damage: 15
     attack-speed: 1.1
     attack:
-      text: "Hits mark an enemy. The next one ignores its armor."
+      text: "Hits mark an enemy. The next one is much stronger."
       mark: 6
-      mark-damage: 3
+      mark-damage: 22
     ability:
       id: moonfall
       name: "Moonfall"
       cooldown: 16
       range: 14
       spears: 5
-      damage: 4
+      damage: 7
       slow: 1.5
       radius: 4.5
-      final-damage: 10
-      final-piercing-damage: 8
+      final-damage: 26
+      mark: 6
     sounds:
       - {id: "minecraft:block.amethyst_block.resonate", volume: 1.4, pitch: 0.6, phase: cast}
       - {id: "minecraft:block.beacon.power_select", volume: 1, pitch: 1.5, phase: cast}
@@ -1271,21 +1336,21 @@ weapons:
     title: "<gradient:#8a4dff:#c9b3ff>Ghost</gradient>"
     colors: ["#8a4dff", "#c9b3ff"]
     description:
-      - "The arrow flies through up to four enemies"
-      - "and loses strength with each."
+      - "The arrow flies through up to five enemies"
+      - "and hardly loses any strength."
     model-data: 7102
     attack:
-      text: "Arrows are followed by a phantom that ignores armor."
-      delayed-damage: 3
+      text: "A phantom follows every arrow and strikes a second time."
+      delayed-damage: 9
       delay: 0.3
       darkness: 2
     ability:
       id: phantom_shot
       name: "Phantom Shot"
       cooldown: 16
-      max-targets: 4
-      damage: 7
-      loss-percent: 25
+      max-targets: 5
+      damage: 12
+      loss-percent: 10
     sounds:
       - {id: "minecraft:entity.arrow.shoot", volume: 1, pitch: 1, phase: cast}
       - {id: "minecraft:entity.enderman.teleport", volume: 0.6, pitch: 1.5, phase: impact}

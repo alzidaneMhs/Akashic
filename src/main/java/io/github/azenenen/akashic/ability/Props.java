@@ -1,12 +1,15 @@
 package io.github.azenenen.akashic.ability;
 
+import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.IntToDoubleFunction;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -28,17 +31,50 @@ import org.joml.Vector3f;
 final class Props {
 
     private static final int MAX_ALIVE = 150;
+    /** Making one and telling everybody about it takes long, so a whole circle of them appears over some ticks. */
+    private static final int MAX_BORN = 20;
     /** The client needs a moment to know the entity before it can animate it. */
     private static final int START_DELAY = 2;
     private static final Display.Brightness BRIGHT = new Display.Brightness(15, 15);
 
     private final Plugin plugin;
     private final BooleanSupplier enabled;
+    private final Workload workload;
     private final Set<Display> alive = new HashSet<>();
+    private final Queue<Runnable> waiting = new ArrayDeque<>();
+    private int born;
 
-    Props(Plugin plugin, BooleanSupplier enabled) {
+    Props(Plugin plugin, BooleanSupplier enabled, Workload workload) {
         this.plugin = plugin;
         this.enabled = enabled;
+        this.workload = workload;
+    }
+
+    /** Must be called in every tick. */
+    void nextTick() {
+        born = 0;
+        while (!waiting.isEmpty() && mayBeBorn()) {
+            born++;
+            waiting.poll().run();
+        }
+    }
+
+    private boolean mayBeBorn() {
+        return born < Math.ceil(MAX_BORN * workload.share());
+    }
+
+    /** Now, or in one of the next ticks. */
+    private void bear(Runnable birth) {
+        if (!enabled.getAsBoolean() || alive.size() + waiting.size() >= MAX_ALIVE * workload.share()) {
+            return;
+        }
+        if (waiting.isEmpty() && mayBeBorn()) {
+            born++;
+            birth.run();
+        } else {
+            String part = workload.part();
+            waiting.add(() -> workload.measure(part, birth));
+        }
     }
 
     /**
@@ -114,20 +150,36 @@ final class Props {
 
     /** A block that is carried along, for example as part of a wave. */
     void carried(Material material, Vector3f scale, Quaternionf rotation, int life, IntFunction<Location> place) {
+        carried(material, scale, rotation, life, stride(), place);
+    }
+
+    /** The same for something slow, such as a cloud, which needs half as many steps. */
+    void drifting(Material material, Vector3f scale, Quaternionf rotation, int life, IntFunction<Location> place) {
+        carried(material, scale, rotation, life, 2, place);
+    }
+
+    private void carried(Material material, Vector3f scale, Quaternionf rotation, int life, int stride,
+                         IntFunction<Location> place) {
         Location start = place.apply(0);
         if (start != null) {
             block(start, material, bottom(rotation, new Vector3f(scale.x, 0.05f, scale.z)), display ->
-                    move(display, 1, life / 2, place, step -> bottom(rotation, scale)), life + 4);
+                    move(display, 1, life / 2, step -> stride, place, step -> bottom(rotation, scale)), life + 4);
         }
     }
 
     /** A small block that tumbles through the air. */
     void debris(Material material, float size, int life, IntFunction<Location> place) {
+        int stride = stride();
         Location start = place.apply(0);
         if (start != null) {
-            block(start, material, middle(new Quaternionf(), 0.05f), display -> move(display, 1, life / 2, place,
+            block(start, material, middle(new Quaternionf(), 0.05f), display -> move(display, 1, life / 2, step -> stride, place,
                     step -> middle(new Quaternionf().rotateY(step * 0.9f).rotateX(step * 0.6f), size)), life + 4);
         }
+    }
+
+    /** While the server is slow, small things move in longer steps. */
+    private int stride() {
+        return workload.share() < 1 ? 2 : 1;
     }
 
     /** Blocks that turn inside each other, the next one always a little larger. */
@@ -148,22 +200,35 @@ final class Props {
 
     private void move(Display display, int step, int steps, IntFunction<Location> place,
                       IntFunction<Transformation> look) {
-        move(display, step, steps, 1, place, look);
+        move(display, step, steps, now -> 1, place, look);
     }
 
-    /** @param stride how many steps at once; the client fills the gap, and the server sends less */
-    private void move(Display display, int step, int steps, int stride, IntFunction<Location> place,
+    private void move(Display display, int step, int steps, IntUnaryOperator stride, IntFunction<Location> place,
                       IntFunction<Transformation> look) {
+        move(display, step, steps, stride, place, look, null);
+    }
+
+    /**
+     * @param stride how many steps at once from a step on; the client fills the gap, and the server sends less
+     * @param before how it looked in the last step, or {@code null}
+     */
+    private void move(Display display, int step, int steps, IntUnaryOperator stride, IntFunction<Location> place,
+                      IntFunction<Transformation> look, Transformation before) {
         Location next = step > steps ? null : place.apply(step);
         if (next == null || next.getWorld() != display.getWorld()) {
             remove(display);
             return;
         }
-        int ticks = stride * 2;
+        int together = stride.applyAsInt(step);
+        int ticks = together * 2;
         display.setTeleportDuration(ticks);
         display.teleport(upright(next));
-        change(display, ticks, look.apply(step));
-        later(ticks, display, () -> move(display, step + stride, steps, stride, place, look));
+        // Many only move and do not turn. Telling everybody about the same shape again would double what is sent.
+        Transformation shape = look.apply(step);
+        if (!shape.equals(before)) {
+            change(display, ticks, shape);
+        }
+        later(ticks, display, () -> move(display, step + together, steps, stride, place, look, shape));
     }
 
     private static Transformation turned(Quaternionf plane, float angle, float size) {
@@ -245,8 +310,12 @@ final class Props {
         return new Transformation(stem, rotation, new Vector3f(width, height, width), new Quaternionf());
     }
 
-    /** A ring that lies in the air and turns. */
-    void halo(Material material, double radius, int parts, int life, IntFunction<Location> center) {
+    /**
+     * A ring that lies in the air and turns slowly.
+     *
+     * @param still from so many times two ticks on, its center does not move anymore
+     */
+    void halo(Material material, double radius, int parts, int life, int still, IntFunction<Location> center) {
         Vector3f size = new Vector3f((float) (2 * Math.PI * radius / parts * 0.6), 0.18f, 0.3f);
         for (int i = 0; i < parts; i++) {
             double start = 2 * Math.PI * i / parts;
@@ -254,7 +323,8 @@ final class Props {
                 double angle = start + step * 0.06;
                 return center.apply(step).clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
             };
-            block(place.apply(0), material, middle(new Quaternionf(), 0.01f), display -> move(display, 2, life / 2, 2, place,
+            block(place.apply(0), material, middle(new Quaternionf(), 0.01f), display -> move(display, 2, life / 2,
+                            step -> step < still ? 2 : 4, place,
                     step -> middle(new Quaternionf().rotateY((float) (-start - step * 0.06 - Math.PI / 2)), size)),
                     life + 4);
         }
@@ -349,26 +419,20 @@ final class Props {
 
     private void block(Location location, Material material, Transformation start,
                        Consumer<Display> animation, int life) {
-        if (canShow()) {
-            show(location.getWorld().spawn(upright(location), BlockDisplay.class, display -> {
-                display.setBlock(material.createBlockData());
-                prepare(display, start);
-            }), animation, life);
-        }
+        Location place = upright(location);
+        bear(() -> show(place.getWorld().spawn(place, BlockDisplay.class, display -> {
+            display.setBlock(material.createBlockData());
+            prepare(display, start);
+        }), animation, life));
     }
 
     private void item(Location location, ItemStack item, Transformation start,
                       Consumer<Display> animation, int life) {
-        if (canShow()) {
-            show(location.getWorld().spawn(upright(location), ItemDisplay.class, display -> {
-                display.setItemStack(item);
-                prepare(display, start);
-            }), animation, life);
-        }
-    }
-
-    private boolean canShow() {
-        return enabled.getAsBoolean() && alive.size() < MAX_ALIVE;
+        Location place = upright(location);
+        bear(() -> show(place.getWorld().spawn(place, ItemDisplay.class, display -> {
+            display.setItemStack(item);
+            prepare(display, start);
+        }), animation, life));
     }
 
     /** The direction of the location would turn the display as well. */
@@ -389,9 +453,10 @@ final class Props {
     }
 
     private void later(int ticks, Display display, Runnable action) {
+        String part = workload.part();
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (alive.contains(display) && display.isValid()) {
-                action.run();
+                workload.measure(part, action);
             }
         }, Math.max(0, ticks));
     }
@@ -409,6 +474,7 @@ final class Props {
     }
 
     void clear() {
+        waiting.clear();
         List.copyOf(alive).forEach(this::remove);
     }
 }

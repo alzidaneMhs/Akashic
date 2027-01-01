@@ -6,6 +6,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.FluidCollisionMode;
@@ -13,6 +14,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.Tag;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -66,9 +68,10 @@ public final class PaperPlatform implements Platform {
     }
 
     @Override
-    public void particle(ParticleSpec particle, Location location, int count, double spread) {
-        location.getWorld().spawnParticle(particle.particle(), location, count, spread, spread, spread,
-                particle.speed(), particle.data());
+    public void particle(ParticleSpec particle, List<Player> viewers, World world, double x, double y, double z,
+                         int count, double spread) {
+        world.spawnParticle(particle.particle(), viewers, null, x, y, z, count, spread, spread, spread,
+                particle.speed(), particle.data(), true);
     }
 
     @Override

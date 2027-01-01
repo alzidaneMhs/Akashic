@@ -97,6 +97,12 @@ ownership:
   recall-cooldown: "<red>You can recall your weapons again in <seconds>s.</red>"
   worn-out: "<red>This weapon is worn out. Repair it in an anvil.</red>"
 
+# Weapons with a blade for each hand.
+pair:
+  hand-full: "<yellow>Empty your left hand to draw the second blade.</yellow>"
+  fixed: "<yellow>The left blade stays in your hand while you hold the right one.</yellow>"
+  needs-both: "<red>This needs both blades. Empty your left hand.</red>"
+
 category:
   close: "close weapon"
   range: "range weapon"
@@ -119,6 +125,8 @@ item:
   attack: "<gray>Every hit:</gray>"
   rarity: "<rarity> <type>"
   owner: "<gray>Belongs to</gray> <gold><owner></gold>"
+  pair: "<gray>A pair:</gray> <dark_gray>the second blade appears in your empty left hand</dark_gray>"
+  left-blade: "<dark_gray>The left blade. It comes and goes with the right one.</dark_gray>"
   tree-felling: "<gray>Fells whole trees</gray> <dark_gray>(sneak to break one log)</dark_gray>"
   activation-sword: "right-click"
   activation-scythe: "right-click"

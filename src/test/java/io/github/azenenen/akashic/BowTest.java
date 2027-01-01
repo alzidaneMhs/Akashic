@@ -16,6 +16,8 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** MockBukkit has no arrow physics, so the tests fire the events of a hit themselves. */
 class BowTest extends PluginTestBase {
@@ -64,10 +66,26 @@ class BowTest extends PluginTestBase {
     @Test
     void phantomShotLosesStrength() {
         Arrow arrow = shoot("phantom_string", true, true);
-        assertEquals(3, arrow.getPierceLevel());
-        assertEquals(17, hit(arrow, zombie(0.5, 5)), 1e-9);
-        assertEquals(12.75, hit(arrow, zombie(0.5, 6)), 1e-9);
-        assertEquals(9.5625, hit(arrow, zombie(0.5, 7)), 1e-9);
+        assertEquals(4, arrow.getPierceLevel());
+        assertEquals(22, hit(arrow, zombie(0.5, 5)), 1e-9);
+        assertEquals(19.8, hit(arrow, zombie(0.5, 6)), 1e-9);
+        assertEquals(17.82, hit(arrow, zombie(0.5, 7)), 1e-9);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"solstice_bow", "phantom_string", "wildheart_longbow", "winters_grasp", "bloodstring",
+            "tempest_arc"})
+    void arrowsDoNotIgnoreArmor(String key) {
+        Zombie target = zombie(0.5, 5);
+        double[] piercing = countPiercing(target);
+        hit(shoot(key, false, true), target);
+        seconds(2);
+        if (key.equals("phantom_string")) {
+            assertEquals(9, lost(target), "the phantom");
+        }
+        hit(shoot(key, true, true), target);
+        seconds(4);
+        assertEquals(0, piercing[0]);
     }
 
     @Test

@@ -115,7 +115,7 @@ final class SkyAbilities {
         int shown = 0;
         for (LivingEntity target : targets) {
             // Whether this hit goes through decides if the target may be held and burned.
-            if (!combat.pierce(player, target, damage)) {
+            if (!combat.strike(player, target, damage)) {
                 continue;
             }
             combat.ignite(target, cast.ticks("burn", 4));
@@ -183,7 +183,7 @@ final class SkyAbilities {
                     Math.sin(angle) * radius * 0.6), 5);
         }
         for (LivingEntity target : combat.around(player, middle, radius)) {
-            if (combat.pierce(player, target, cast.number("final-damage", 12))) {
+            if (combat.strike(player, target, cast.number("final-damage", 12))) {
                 combat.ignite(target, cast.ticks("burn", 4));
                 combat.bind(player, target, cast.ticks("final-stun", 1));
             }
@@ -220,7 +220,7 @@ final class SkyAbilities {
         for (LivingEntity target : combat.around(player, middle, radius)) {
             boolean isNew = !caught.containsKey(target.getUniqueId());
             if (bites || isNew) {
-                boolean hit = combat.pierce(player, target, cast.number("pull-damage", 1.5));
+                boolean hit = combat.strike(player, target, cast.number("pull-damage", 1.5));
                 caught.put(target.getUniqueId(), hit);
                 if (hit) {
                     combat.tether(target, left + 5);
@@ -245,8 +245,8 @@ final class SkyAbilities {
         Location center = ground.clone().add(0, 2.4, 0);
         cast.effects().props().orb(List.of(Material.BLACK_CONCRETE, Material.BLACK_STAINED_GLASS,
                 Material.PURPLE_STAINED_GLASS), 2, ticks + 2, step -> center);
-        cast.effects().props().halo(Material.PEARLESCENT_FROGLIGHT, 2.8, 14, ticks + 2, step -> center);
-        cast.effects().props().halo(Material.CRYING_OBSIDIAN, 3.8, 12, ticks + 2, step -> center);
+        cast.effects().props().halo(Material.PEARLESCENT_FROGLIGHT, 2.8, 14, ticks + 2, 0, step -> center);
+        cast.effects().props().halo(Material.CRYING_OBSIDIAN, 3.8, 12, ticks + 2, 0, step -> center);
         Vector tilt = new Vector(0.5, 1, 0.2).normalize();
         cast.effects().animate(2, ticks / 2, step -> {
             cast.visuals().draw(cast.weapon(), center, Shapes.ring(tilt, 3.3, 34, step * 0.3), 1.7, 8);
@@ -273,7 +273,7 @@ final class SkyAbilities {
         int stars = Math.clamp(cast.params().integer("stars", 6), 0, 20);
         int pause = 4;
         for (LivingEntity target : combat.around(player, middle, radius)) {
-            if (combat.pierce(player, target, cast.number("damage", 10))) {
+            if (combat.strike(player, target, cast.number("damage", 10))) {
                 combat.bind(player, target, cast.ticks("stun", 1.5));
                 left.add(target);
             }
@@ -309,7 +309,7 @@ final class SkyAbilities {
             cast.effects().nova(cast.weapon(), impact.clone().add(0, 1, 0), 1.6);
             cast.visuals().sound(impact, "minecraft:block.amethyst_block.break", 1, 0.8f + number * 0.1f);
             if (hits) {
-                combat.pierce(player, target, cast.number("star-damage", 2));
+                combat.strike(player, target, cast.number("star-damage", 2));
             }
         });
     }

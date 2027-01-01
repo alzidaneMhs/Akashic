@@ -25,23 +25,33 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 final class FileUpdate {
 
-    /** Version 3 brought the ownership of weapons, version 4 only announces spears as well. */
-    private static final int CONFIG_VERSION = 4;
+    /**
+     * Version 3 brought the ownership of weapons, version 4 only announces spears as well, and version 5 sends fewer
+     * particles.
+     */
+    private static final int CONFIG_VERSION = 5;
+    private static final String PARTICLES = "particles.max-per-tick";
+    /** What {@link #PARTICLES} was up to version 4. Most servers could not keep up with that. */
+    private static final int FIRST_PARTICLES = 2500;
     /**
      * Version 2 changed almost every number, versions 3 and 4 the recipes, version 4 also the rarity. Version 5
      * added types of weapons and remade two abilities, version 6 added a sword and remade three. Version 7 added spears,
      * version 8 made the titles short, version 9 made three swords stronger, version 10 remade their
-     * abilities, and versions 11 and 12 did both for six more.
+     * abilities, and versions 11 and 12 did both for six more. Version 13 added a pair of swords, and version 14 gave
+     * every sword a strength of its own instead of letting all of them ignore armor. Since version 15 the other weapons
+     * do not ignore it either, only Echo Saber does, and version 16 made those stronger by what is special about them.
      */
-    private static final int WEAPONS_VERSION = 12;
+    private static final int WEAPONS_VERSION = 16;
     /** The files with what a version replaced, unless somebody had changed it. */
     private static final List<String> REPLACED =
             List.of("weapons-before-9.yml", "weapons-before-10.yml", "weapons-before-11.yml",
-                    "weapons-before-12.yml");
+                    "weapons-before-12.yml", "weapons-before-14.yml", "weapons-before-15.yml",
+                    "weapons-before-16.yml");
     private static final Set<String> TYPES_OF_VERSION_5 = Set.of("SCYTHE", "GREAT_AXE", "AXE", "TRIDENT");
     private static final Set<String> TYPES_OF_VERSION_7 = Set.of("SPEAR");
     private static final List<String> REMADE_IN_VERSION_5 = List.of("echo_saber", "tidecaller");
     private static final List<String> ADDED_IN_VERSION_6 = List.of("paradox");
+    private static final List<String> ADDED_IN_VERSION_13 = List.of("gemini");
     private static final List<String> REMADE_IN_VERSION_6 = List.of("blood_oath", "void_reaver", "seraphim");
     private static final Set<String> TITLES_BEFORE_VERSION_8 = Set.of("Voice of Echoes", "Sunlord", "Warden of Thorns",
             "Tidelord", "Herald of the Void", "Frost Sovereign", "Bloodsworn", "Archangel", "Keeper of the Grove",
@@ -99,6 +109,9 @@ final class FileUpdate {
         if (FIRST_ANNOUNCED.contains(old.getStringList(ANNOUNCED))) {
             updated.set(ANNOUNCED, included(plugin, "config.yml").getStringList(ANNOUNCED));
         }
+        if (old.getInt(PARTICLES) == FIRST_PARTICLES) {
+            updated.set(PARTICLES, included(plugin, "config.yml").getInt(PARTICLES));
+        }
         updated.set("version", CONFIG_VERSION);
         Path backup = backUp(file);
         updated.save(file);
@@ -140,6 +153,7 @@ final class FileUpdate {
             remade.addAll(REMADE_IN_VERSION_6);
         }
         addTypes(old, included, TYPES_OF_VERSION_7);
+        add(old, included, ADDED_IN_VERSION_13::contains);
         shortenTitles(old, included);
         List<YamlConfiguration> replaced = new ArrayList<>();
         for (String name : REPLACED) {
@@ -172,10 +186,13 @@ final class FileUpdate {
             if (!weapons.isConfigurationSection("weapons." + key)) {
                 continue;
             }
-            for (String part : List.of("description", "attack", "ability")) {
+            for (String part : List.of("description", "attack", "ability", "attack-damage", "attack-speed")) {
                 String path = "weapons." + key + "." + part;
                 Object now = content(weapons, path);
-                if (now != null && before.stream().anyMatch(earlier -> now.equals(content(earlier, path)))) {
+                // Most swords had no speed of their own.
+                boolean unchanged = now == null ? part.equals("attack-speed")
+                        : before.stream().anyMatch(earlier -> now.equals(content(earlier, path)));
+                if (unchanged) {
                     weapons.set(path, included.get(path));
                 } else if (!Objects.equals(content(included, path), now)) {
                     kept.add(key + "." + part);

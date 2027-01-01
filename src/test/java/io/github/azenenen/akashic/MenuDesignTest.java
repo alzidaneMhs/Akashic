@@ -258,7 +258,7 @@ class MenuDesignTest extends PluginTestBase {
         run("ak recipe echo_saber");
         models.add(model(23));
         List<String> used = models.stream().filter(java.util.Objects::nonNull).distinct().toList();
-        assertEquals(23 + 36 + 10, used.size(), used.toString());
+        assertEquals(24 + 37 + 10, used.size(), used.toString());
         for (String model : used) {
             String name = model.substring("akashic:".length());
             assertTrue(Files.exists(PACK.resolve("models/item/" + name + ".json")), name);

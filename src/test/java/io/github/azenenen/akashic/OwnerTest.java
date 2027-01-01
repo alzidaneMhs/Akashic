@@ -25,6 +25,8 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Zombie;
@@ -47,6 +49,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.scoreboard.Team;
 import org.junit.jupiter.api.Test;
@@ -575,6 +578,51 @@ class OwnerTest extends PluginTestBase {
         player.disconnect();
         seconds(1);
         assertEquals(0, server.getScoreboardManager().getMainScoreboard().getTeams().size());
+    }
+
+    /** As somebody has it in a chest since an earlier version, with an enchantment of BurEnchant. */
+    @Test
+    void olderWeaponsGetTheTextAndValuesOfThisVersion() {
+        ItemStack old = weapon("void_reaver");
+        List<String> expected = lines(old);
+        ItemMeta meta = old.getItemMeta();
+        meta.getPersistentDataContainer().remove(new NamespacedKey("akashic", "look"));
+        meta.displayName(Component.text("Mine"));
+        meta.addEnchant(Enchantment.SHARPNESS, 5, true);
+        ((Damageable) meta).setDamage(100);
+        meta.lore(List.of(Component.text("Frostbite II").insertion("burenchant:lore"), Component.empty(),
+                Component.text("An old ability"), Component.text("through armor"), Component.empty(),
+                Component.text(expected.getLast()), Component.text("of another plugin")));
+        AttributeModifier before = damage(meta);
+        meta.removeAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, before);
+        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, new AttributeModifier(before.getKey(), 11,
+                before.getOperation(), before.getSlotGroup()));
+        old.setItemMeta(meta);
+
+        player.getInventory().setItem(5, old);
+        seconds(1.5);
+        ItemStack now = player.getInventory().getItem(5);
+        List<String> lines = new ArrayList<>(List.of("Frostbite II"));
+        lines.addAll(expected);
+        lines.add("of another plugin");
+        assertEquals(lines, lines(now).subList(0, lines.size()));
+        assertEquals(lines.size() + 1, lines(now).size(), "and the owner");
+        assertEquals(15, damage(now.getItemMeta()).getAmount());
+        assertEquals(1, now.getItemMeta().getAttributeModifiers(Attribute.GENERIC_ATTACK_DAMAGE).size());
+        assertEquals("Mine", plain(now.getItemMeta().displayName()));
+        assertEquals(5, now.getEnchantmentLevel(Enchantment.SHARPNESS));
+        assertEquals(100, ((Damageable) now.getItemMeta()).getDamage());
+        assertEquals("Tester", owner("void_reaver"));
+        seconds(3);
+        assertEquals(now, player.getInventory().getItem(5), "only once");
+    }
+
+    private static List<String> lines(ItemStack item) {
+        return item.getItemMeta().lore().stream().map(OwnerTest::plain).toList();
+    }
+
+    private static AttributeModifier damage(ItemMeta meta) {
+        return meta.getAttributeModifiers(Attribute.GENERIC_ATTACK_DAMAGE).iterator().next();
     }
 
     @Test

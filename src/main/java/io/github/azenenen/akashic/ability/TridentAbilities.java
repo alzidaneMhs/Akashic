@@ -43,15 +43,13 @@ final class TridentAbilities {
                 new Vector(0, -1, 0), 11, 0, 1, 6);
         cast.effects().jaws(center, radius, Material.PRISMARINE_BRICKS, 12, duration, duration + 24);
         cast.effects().jaws(center, radius * 0.6, Material.DARK_PRISMARINE, 8, duration, duration + 24);
-        timeline.repeat(cast.player(), 0, 1, duration, step -> {
-            if (step % 2 == 0) {
-                cast.visuals().draw(cast.weapon(), center.clone().add(0, 0.15, 0),
-                        Shapes.whirlpool(radius, 1.4, 5, 60, step * 0.35), 1.7, 6);
-            }
+        timeline.repeat(cast.player(), 0, 2, duration / 2, step -> {
+            cast.visuals().draw(cast.weapon(), center.clone().add(0, 0.15, 0),
+                    Shapes.whirlpool(radius, 1.4, 5, 60, step * 0.7), 1.7, 6);
             for (LivingEntity target : combat.around(cast.player(), center.clone().add(0, 0.5, 0), radius)) {
                 boolean free = caught.computeIfAbsent(target.getUniqueId(),
                         id -> combat.hit(cast.player(), target, cast.number("pull-damage", 2)));
-                if (free && step % 2 == 0) {
+                if (free) {
                     combat.pull(target, center, cast.number("pull", 0.35));
                 }
             }

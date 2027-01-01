@@ -17,6 +17,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
@@ -45,6 +46,9 @@ public final class FakePlatform implements Platform {
     float attackStrength;
     final List<Arrow> arrows = new ArrayList<>();
     int particles;
+    /** Each of them is sent on its own, however many particles it has. */
+    int packets;
+    List<Player> lastViewers = List.of();
     String hint = "";
     final List<Location> lightning = new ArrayList<>();
     final Map<UUID, Double> miningSpeed = new HashMap<>();
@@ -59,8 +63,11 @@ public final class FakePlatform implements Platform {
     }
 
     @Override
-    public void particle(ParticleSpec particle, Location location, int count, double spread) {
+    public void particle(ParticleSpec particle, List<Player> viewers, World world, double x, double y, double z,
+                         int count, double spread) {
+        lastViewers = viewers;
         particles += count;
+        packets++;
     }
 
     @Override
@@ -90,7 +97,7 @@ public final class FakePlatform implements Platform {
 
     @Override
     public LivingEntity targetEntity(Player player, double range, Predicate<LivingEntity> filter) {
-        return lookedAt != null && filter.test(lookedAt)
+        return lookedAt != null && lookedAt.getWorld() == player.getWorld() && filter.test(lookedAt)
                 && lookedAt.getLocation().distance(player.getLocation()) <= range ? lookedAt : null;
     }
 

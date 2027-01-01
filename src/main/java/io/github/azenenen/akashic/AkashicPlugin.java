@@ -14,6 +14,7 @@ import io.github.azenenen.akashic.item.Announcements;
 import io.github.azenenen.akashic.item.ApiImplementation;
 import io.github.azenenen.akashic.item.Binding;
 import io.github.azenenen.akashic.item.Owners;
+import io.github.azenenen.akashic.item.PairedBlades;
 import io.github.azenenen.akashic.item.Recipes;
 import io.github.azenenen.akashic.item.ResourcePack;
 import io.github.azenenen.akashic.item.Titles;
@@ -40,6 +41,7 @@ public class AkashicPlugin extends JavaPlugin {
     private Recipes recipes;
     private Titles titles;
     private Owners owners;
+    private PairedBlades pairs;
     private int tick;
 
     /** Tests replace this, because their simulated server lacks some functions. */
@@ -61,6 +63,7 @@ public class AkashicPlugin extends JavaPlugin {
         owners = new Owners(getDataFolder().toPath().resolve("owners.yml"), platform, getLogger());
         owners.load();
         Binding binding = new Binding(configuration, platform, items, owners);
+        pairs = new PairedBlades(configuration, platform, items, binding);
         CatalogMenu menu = new CatalogMenu(this, configuration, items, binding);
         ResourcePack pack = new ResourcePack(this, configuration);
         recipes = new Recipes(getServer(), platform, configuration, items);
@@ -73,7 +76,7 @@ public class AkashicPlugin extends JavaPlugin {
         listen(abilities.listeners());
         Announcements announcements = new Announcements(this, platform, configuration, abilities.effects(), titles,
                 binding);
-        listen(new WeaponProtection(), menu, recipes, pack, binding, titles, announcements);
+        listen(new WeaponProtection(), menu, recipes, pack, binding, pairs, titles, announcements);
         getServer().getScheduler().runTaskTimer(this, () -> tick(binding), 1, 1);
         recipes.update();
         pack.extract();
@@ -99,14 +102,23 @@ public class AkashicPlugin extends JavaPlugin {
     private void tick(Binding binding) {
         tick++;
         abilities.nextTick();
+        abilities.workload().measure("inventories", () -> checkPlayers(binding));
+        if (tick % SAVE_TICKS == 0) {
+            owners.saveIfChanged();
+        }
+    }
+
+    private void checkPlayers(Binding binding) {
         for (Player player : getServer().getOnlinePlayers()) {
-            if (Math.floorMod(player.getEntityId() + tick, CHECK_TICKS) == 0 && !player.isDead()) {
+            if (player.isDead()) {
+                continue;
+            }
+            if (Math.floorMod(player.getEntityId() + tick, CHECK_TICKS) == 0) {
+                pairs.sweep(player);
                 binding.check(player);
                 titles.check(player);
             }
-        }
-        if (tick % SAVE_TICKS == 0) {
-            owners.saveIfChanged();
+            pairs.check(player);
         }
     }
 
@@ -144,6 +156,7 @@ public class AkashicPlugin extends JavaPlugin {
             abilities.stop(getServer().getOnlinePlayers());
             recipes.clear();
             titles.clear();
+            pairs.clear(getServer().getOnlinePlayers());
             owners.saveIfChanged();
             CatalogMenu.closeAll(getServer().getOnlinePlayers());
         }

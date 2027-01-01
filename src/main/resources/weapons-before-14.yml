@@ -1,0 +1,387 @@
+# What version 14 of weapons.yml changed, as it was before. The update only replaces what is still the same.
+weapons:
+  echo_saber:
+    description:
+      - "Three cries fly forward with shadows of the saber."
+      - "They ignore armor. In the end everyone they touched"
+      - "resonates and bursts with sound."
+    attack-damage: 10
+    attack:
+      text: "Every hit is followed by an echo of itself."
+      delayed-damage: 3
+      delay: 0.4
+    ability:
+      id: echo_strike
+      name: "Echo Strike"
+      cooldown: 14
+      waves: 3
+      wave-delay: 0.35
+      range: 14
+      width: 4.5
+      damage: 4
+      echo-damage: 6
+      echo-delay: 0.3
+      slow: 1.5
+      slow-level: 2
+  sunbreaker:
+    description:
+      - "A sun rises above you and goes where you go. It"
+      - "burns whoever you look at and everybody near you,"
+      - "through any armor. In the end it falls on them."
+    attack-damage: 10
+    attack:
+      text: "Hits set enemies on fire, and sunlight burns through armor. The flames leap to others."
+      burn: 4
+      delayed-damage: 5.5
+      delay: 0.2
+      splash-damage: 3
+      splash-radius: 2.5
+    ability:
+      id: solar_burst
+      name: "Solar Burst"
+      cooldown: 18
+      range: 20
+      radius: 7
+      max-targets: 6
+      damage: 6
+      burn: 4
+      stun: 1.5
+      flares: 8
+      interval: 0.5
+      flare-damage: 2
+      final-radius: 6
+      final-damage: 12
+      final-stun: 1
+  thornfang:
+    description:
+      - "A cage of briars grows where you look. Nobody"
+      - "leaves it or teleports away. In the end a huge"
+      - "flower opens. Thorns guard you in the meantime."
+    attack-damage: 10
+    attack:
+      text: "Hits leave thorns under the armor that make enemies bleed."
+      bleed-piercing-damage: 2.5
+      bleed-hits: 2
+      slow: 1.5
+    ability:
+      id: thorn_prison
+      name: "Thorn Prison"
+      cooldown: 14
+      range: 18
+      radius: 6
+      root: 4
+      duration: 4
+      interval: 0.5
+      damage: 3
+      burst-damage: 8
+      armor: 6
+      armor-damage: 3
+  tidecaller:
+    description:
+      - "A wall of water rolls away with everybody in its"
+      - "way, breaks, and brings them back to you. Nobody"
+      - "stands up at once after that."
+    attack-damage: 10
+    attack:
+      text: "Waves follow your hits through armor, wash over others and heal you."
+      knockback: 0.5
+      slow: 1.5
+      heal: 0.5
+      delayed-damage: 4
+      delay: 0.3
+      splash-damage: 3
+      splash-radius: 2.5
+    ability:
+      id: tidal_wave
+      name: "Tidal Wave"
+      cooldown: 16
+      range: 18
+      width: 10
+      height: 5
+      damage: 8
+      knockback: 1.1
+      break-damage: 6
+      launch: 0.5
+      ebb-damage: 6
+      return-damage: 10
+      stun: 1.25
+  void_reaver:
+    description:
+      - "Rifts open all around the place you look at."
+      - "The void holds everybody there, a blade shoots out"
+      - "of every rift, and then it all collapses."
+    attack-damage: 12
+    attack-speed: 1.2
+    attack:
+      text: "Hits wither, drag enemies closer and cut again out of the void."
+      wither: 3
+      wither-level: 2
+      pull: 0.45
+      delayed-damage: 4
+      delay: 0.3
+    ability:
+      id: void_collapse
+      name: "Void Collapse"
+      cooldown: 18
+      range: 14
+      radius: 5
+      rifts: 8
+      interval: 0.15
+      damage: 2
+      pull: 0.4
+      pull-damage: 1
+      collapse-damage: 10
+      collapse-piercing-damage: 4
+  glacial_edge:
+    description:
+      - "Everybody where you look freezes into a block of"
+      - "ice and can hardly swing a weapon. In the end the"
+      - "ice shatters, through any armor."
+    attack-damage: 10
+    attack:
+      text: "Hits freeze and slow enemies. Frost bites through their armor."
+      slow: 2
+      slow-level: 2
+      freeze: 3
+      delayed-damage: 4
+      delay: 0.5
+    ability:
+      id: absolute_zero
+      name: "Absolute Zero"
+      cooldown: 18
+      range: 18
+      radius: 6.5
+      freeze: 2.5
+      interval: 0.5
+      numb-level: 6
+      damage: 8
+      frost-damage: 1.5
+      shatter-damage: 12
+      slow: 2
+      slow-level: 3
+  blood_oath:
+    description:
+      - "Give a tenth of your health for golden hearts."
+      - "Your next hit bursts, ignores armor, and drinks"
+      - "the blood of everybody around its target."
+    attack-damage: 10
+    attack:
+      text: "Hits drink blood. At full health it becomes golden hearts."
+      heal: 0.25
+      lifesteal-percent: 30
+      max-heal: 4
+      max-absorption: 6
+      bleed-piercing-damage: 0.5
+      bleed-hits: 2
+    ability:
+      id: blood_pact
+      name: "Blood Pact"
+      cooldown: 24
+      health-cost-percent: 10
+      min-health: 4
+      absorption: 6
+      absorption-time: 12
+      duration: 8
+      damage: 12
+      piercing-damage: 4
+      heal: 1
+      lifesteal-percent: 50
+      max-heal: 12
+      max-absorption: 10
+      drain-radius: 5
+      drain-damage: 4
+      drain-heal: 1.5
+  seraphim:
+    description:
+      - "Light holds everybody where you look, while blades"
+      - "fall from the sky and a halo comes down. The ground"
+      - "stays holy. You get golden hearts."
+    attack-damage: 10
+    attack:
+      text: "Light follows every hit through armor and heals you."
+      undead-damage: 5
+      glow: 4
+      regeneration: 2.5
+      delayed-damage: 1.5
+      delay: 0.25
+    ability:
+      id: divine_judgment
+      name: "Divine Judgment"
+      cooldown: 18
+      range: 24
+      radius: 6.5
+      delay: 1.4
+      gather-damage: 1
+      lances: 6
+      lance-damage: 1
+      damage: 15
+      piercing-damage: 4
+      root: 1
+      absorption: 3
+      absorption-time: 6
+      holy-duration: 5
+      holy-interval: 0.5
+      holy-damage: 0.5
+      holy-heal: 0.25
+  verdant_fang:
+    description:
+      - "Roots run far in all directions and seize up to"
+      - "six enemies. Venom brings you their health until"
+      - "fangs snap shut around them."
+    attack-damage: 10
+    attack:
+      text: "Hits poison enemies through armor and let you regenerate."
+      poison: 4
+      poison-level: 2
+      delayed-damage: 1.5
+      delay: 0.3
+      regeneration: 2.5
+    ability:
+      id: natures_wrath
+      name: "Nature's Wrath"
+      cooldown: 16
+      radius: 11
+      max-targets: 6
+      root: 3.5
+      interval: 0.5
+      damage: 8
+      piercing-damage: 4
+      venom-damage: 2
+      bite-damage: 8
+      drain-heal: 0.25
+      max-heal: 2
+  stormcaller:
+    description:
+      - "A thundercloud stuns your enemies, follows them"
+      - "and strikes seven times, through any armor. The"
+      - "storm makes you faster."
+    attack-damage: 10
+    attack:
+      text: "Most hits call lightning that ignores armor and jumps to others."
+      chance: 60
+      delayed-damage: 6
+      delay: 0.15
+      chain-damage: 4
+      chain-radius: 5
+      chain-targets: 3
+    ability:
+      id: thunderclap
+      name: "Thunderclap"
+      cooldown: 16
+      range: 20
+      radius: 6
+      max-targets: 6
+      strikes: 7
+      interval: 0.5
+      follow: 0.25
+      damage: 3.5
+      final-damage: 12
+      stun: 1.5
+      speed: 4
+      speed-level: 2
+  abyssal_verdict:
+    description:
+      - "Chains drag the enemy you look at to you. Then a"
+      - "giant blade falls on it, sooner if you strike it."
+      - "It is harder on the weak."
+    attack-damage: 12
+    attack-speed: 1.2
+    attack:
+      text: "Hits weaken enemies, and a shadow cuts through armor. The weak are executed."
+      darkness: 3
+      weakness: 3
+      delayed-damage: 5
+      delay: 0.3
+      execute-percent: 40
+      execute-damage: 5
+    ability:
+      id: execution_mark
+      name: "Execution Mark"
+      cooldown: 18
+      range: 22
+      aim-radius: 4
+      chain-damage: 3
+      duration: 3
+      root: 2
+      damage: 8
+      verdict-damage: 16
+      execute-percent: 50
+      execute-damage: 6
+      radius: 5
+      shock-damage: 6
+  astral_devourer:
+    description:
+      - "A black hole where you look pulls enemies in and"
+      - "feeds you their life. Then it collapses, and stars"
+      - "fall on everybody who is left."
+    attack-damage: 10
+    attack:
+      text: "Hits burst like a small star, through armor, and pull others in."
+      delayed-damage: 4.5
+      delay: 0.4
+      splash-damage: 3
+      splash-radius: 3
+      pull: 0.3
+    ability:
+      id: event_horizon
+      name: "Event Horizon"
+      cooldown: 20
+      range: 20
+      radius: 7
+      duration: 2.5
+      interval: 0.5
+      pull: 0.5
+      pull-damage: 1.5
+      heal: 0.75
+      damage: 10
+      stun: 1.5
+      stars: 6
+      star-damage: 2
+  paradox:
+    description:
+      - "Time stops for everybody around you, and blades"
+      - "gather in the air. They strike when it runs again."
+      - "What you lost in between never happened."
+    attack-damage: 10
+    attack:
+      text: "Every third hit in a row strikes with all three, through armor."
+      combo: 3
+      combo-damage: 9
+    ability:
+      id: time_stop
+      name: "Time Stop"
+      cooldown: 18
+      radius: 6.5
+      duration: 2
+      cuts: 6
+      damage: 2
+      final-damage: 6
+      rewind-max: 8
+  gemini:
+    description:
+      - "Both blades fly to where you look and circle"
+      - "everybody there like two stars, one of fire and one"
+      - "of ice. Then they cross, and everything bursts."
+    attack-damage: 10
+    attack:
+      text: "The left blade follows by itself, through armor. One burns, the other one slows."
+      burn: 3
+      slow: 1.5
+      left-damage: 6
+      left-delay: 0.25
+    ability:
+      id: binary_star
+      name: "Binary Star"
+      cooldown: 18
+      range: 20
+      radius: 6
+      max-targets: 6
+      damage: 6
+      cuts: 4
+      interval: 0.5
+      cut-damage: 3
+      final-damage: 12
+      stun: 0.5
+      burn: 3
+      slow: 2
+      slow-level: 2

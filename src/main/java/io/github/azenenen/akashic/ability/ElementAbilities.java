@@ -88,7 +88,7 @@ final class ElementAbilities {
         int shown = 0;
         for (LivingEntity target : combat.around(cast.player(), center, radius,
                 cast.params().integer("max-targets", 6))) {
-            if (!combat.pierce(cast.player(), target, last ? cast.number("final-damage", 12)
+            if (!combat.strike(cast.player(), target, last ? cast.number("final-damage", 12)
                     : cast.number("damage", 3.5))) {
                 continue;
             }
@@ -132,7 +132,7 @@ final class ElementAbilities {
             double far = 0.95 * Math.sqrt(i);
             float size = 3.2f - i * 0.16f;
             int number = i;
-            cast.effects().props().carried(shades[i % 3], new Vector3f(size, size * 0.45f, size),
+            cast.effects().props().drifting(shades[i % 3], new Vector3f(size, size * 0.45f, size),
                     new Quaternionf().rotateY(i * 0.7f), life, step -> center[0].clone().add(
                             Math.cos(angle + step * 0.04) * far, 8 + number % 3 * 0.5 + Math.sin(step * 0.3 + number) * 0.12,
                             Math.sin(angle + step * 0.04) * far));
@@ -158,7 +158,7 @@ final class ElementAbilities {
         List<LivingEntity> frozen = new ArrayList<>();
         for (LivingEntity target : combat.around(player, middle, radius)) {
             // Whether this hit goes through decides if the target may be held.
-            if (!combat.pierce(player, target, cast.number("damage", 8))) {
+            if (!combat.strike(player, target, cast.number("damage", 8))) {
                 continue;
             }
             combat.bind(player, target, end);
@@ -177,7 +177,7 @@ final class ElementAbilities {
                 LivingEntity target = frozen.get(i);
                 // Who was brought away, for example by another plugin, is free.
                 if (target.getWorld() != center.getWorld() || target.getLocation().distance(center) > radius * 1.5
-                        || !combat.pierce(player, target, last ? cast.number("shatter-damage", 12)
+                        || !combat.strike(player, target, last ? cast.number("shatter-damage", 12)
                                 : cast.number("frost-damage", 1.5))) {
                     continue;
                 }
@@ -299,7 +299,7 @@ final class ElementAbilities {
                 if (ahead < -1.8 || ahead > 2) {
                     continue;
                 }
-                if (caught.computeIfAbsent(target.getUniqueId(), id -> combat.pierce(player, target, damage))) {
+                if (caught.computeIfAbsent(target.getUniqueId(), id -> combat.strike(player, target, damage))) {
                     combat.carry(target, direction, cast.number("knockback", 1.1) * WAVE_SPEED);
                     // Nobody teleports out of the water either.
                     combat.tether(target, 12);
@@ -360,7 +360,7 @@ final class ElementAbilities {
         moves.scatter(cast, front, 12, radius,
                 List.of(Material.LIGHT_BLUE_STAINED_GLASS, Material.WHITE_STAINED_GLASS, Material.BLUE_STAINED_GLASS));
         for (LivingEntity target : combat.around(cast.player(), front.clone().add(0, 0.8, 0), radius)) {
-            if (combat.pierce(cast.player(), target, damage)) {
+            if (combat.strike(cast.player(), target, damage)) {
                 onHit.accept(target);
             }
         }
