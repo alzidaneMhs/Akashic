@@ -75,6 +75,13 @@ public interface Platform {
     /** Lets the target neither walk, jump nor fall by itself, or ends that. A crash cannot leave it behind. */
     void still(LivingEntity target, boolean still);
 
+    /**
+     * Lets the player see the sky of midnight, or ends that. Nothing changes for the world.
+     *
+     * @return whether that was possible; somebody with a time of their own, for example from a command, keeps it
+     */
+    boolean darkSky(Player player, boolean dark);
+
     /** Whether the block is part of a tree top that nobody placed. */
     boolean isNaturalLeaf(Block block);
 

@@ -53,6 +53,9 @@ public final class FakePlatform implements Platform {
     final List<Location> lightning = new ArrayList<>();
     final Map<UUID, Double> miningSpeed = new HashMap<>();
     final Set<UUID> still = new HashSet<>();
+    /** Who sees the sky of midnight. */
+    final Set<UUID> dark = new HashSet<>();
+    final Set<UUID> ownTime = new HashSet<>();
 
     @Override
     public void discover(Player player, Collection<NamespacedKey> recipes) {
@@ -149,6 +152,12 @@ public final class FakePlatform implements Platform {
     @Override
     public void miningSpeed(Player player, double bonus) {
         miningSpeed.put(player.getUniqueId(), bonus);
+    }
+
+    @Override
+    public boolean darkSky(Player player, boolean now) {
+        UUID id = player.getUniqueId();
+        return now ? !ownTime.contains(id) && dark.add(id) : dark.remove(id);
     }
 
     @Override

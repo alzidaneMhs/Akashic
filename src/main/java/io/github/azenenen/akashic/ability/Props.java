@@ -92,6 +92,20 @@ final class Props {
         }, life + 1);
     }
 
+    /**
+     * A thin beam that shoots out of a point, and gets thinner until it is gone. It stays where it is, so showing it
+     * takes hardly more than making it.
+     *
+     * @param direction must have length 1
+     */
+    void ray(Location start, Vector direction, Material material, float width, float length, int life) {
+        Quaternionf rotation = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), direction.toVector3f());
+        block(start, material, bottom(rotation, new Vector3f(width, 0.01f, width)), display -> {
+            change(display, 4, bottom(rotation, new Vector3f(width, length, width)));
+            later(life - 4, display, () -> change(display, 4, bottom(rotation, new Vector3f(0.01f, length, 0.01f))));
+        }, life + 1);
+    }
+
     /** A block that grows in the air while it spins, and collapses at the end. */
     void core(Location center, Material material, float size, int life) {
         int period = 5;
@@ -186,6 +200,11 @@ final class Props {
 
     /** Blocks that turn inside each other, the next one always a little larger. */
     void orb(List<Material> layers, float size, int life, IntFunction<Location> place) {
+        orb(layers, size, life, step -> 1, place);
+    }
+
+    /** @param stride how many steps at once from a step on, which are two ticks each */
+    void orb(List<Material> layers, float size, int life, IntUnaryOperator stride, IntFunction<Location> place) {
         Location start = place.apply(0);
         if (start == null) {
             return;
@@ -194,7 +213,8 @@ final class Props {
             int layer = i;
             float spin = i % 2 == 0 ? 0.3f : -0.22f;
             float full = size * (1 + i * 0.22f);
-            block(start, layers.get(i), middle(new Quaternionf(), 0.05f), display -> move(display, 1, life / 2, place,
+            block(start, layers.get(i), middle(new Quaternionf(), 0.05f), display -> move(display, 1, life / 2,
+                    stride, place,
                     step -> middle(new Quaternionf().rotateY(step * spin + layer).rotateX(layer * 0.8f + step * 0.12f),
                             full * Math.min(1, step / 5f))), life + 4);
         }
@@ -207,15 +227,16 @@ final class Props {
 
     private void move(Display display, int step, int steps, IntUnaryOperator stride, IntFunction<Location> place,
                       IntFunction<Transformation> look) {
-        move(display, step, steps, stride, place, look, null);
+        move(display, step, steps, stride, place, look, null, null);
     }
 
     /**
      * @param stride how many steps at once from a step on; the client fills the gap, and the server sends less
-     * @param before how it looked in the last step, or {@code null}
+     * @param was    where it was in the last step, or {@code null}
+     * @param before how it looked then, or {@code null}
      */
     private void move(Display display, int step, int steps, IntUnaryOperator stride, IntFunction<Location> place,
-                      IntFunction<Transformation> look, Transformation before) {
+                      IntFunction<Transformation> look, Location was, Transformation before) {
         Location next = step > steps ? null : place.apply(step);
         if (next == null || next.getWorld() != display.getWorld()) {
             remove(display);
@@ -223,14 +244,18 @@ final class Props {
         }
         int together = stride.applyAsInt(step);
         int ticks = together * 2;
-        display.setTeleportDuration(ticks);
-        display.teleport(upright(next));
-        // Many only move and do not turn. Telling everybody about the same shape again would double what is sent.
+        // Many only turn and do not move, or the other way round. Telling everybody the same again would double what is
+        // sent.
+        Location here = upright(next);
+        if (!here.equals(was)) {
+            display.setTeleportDuration(ticks);
+            display.teleport(here);
+        }
         Transformation shape = look.apply(step);
         if (!shape.equals(before)) {
             change(display, ticks, shape);
         }
-        later(ticks, display, () -> move(display, step + together, steps, stride, place, look, shape));
+        later(ticks, display, () -> move(display, step + together, steps, stride, place, look, here, shape));
     }
 
     private static Transformation turned(Quaternionf plane, float angle, float size) {

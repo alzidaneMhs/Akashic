@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -81,8 +82,12 @@ final class BasicAttacks implements Listener {
     private record Wounds(int count, int end) {
     }
 
-    /** What an ability adds to every hit with the same weapon, until the tick. */
-    private record Edge(String weapon, int end, double damage) {
+    /**
+     * What an ability adds to every hit with the same weapon, until the tick.
+     *
+     * @param swing gets to know about every charged swing, with whom it has hit or {@code null}
+     */
+    private record Edge(String weapon, int end, double damage, Consumer<LivingEntity> swing) {
     }
 
     /**
@@ -201,6 +206,7 @@ final class BasicAttacks implements Listener {
                 swings.put(event.getPlayer().getUniqueId(), cast);
             } else if (cast != null) {
                 slash(cast);
+                swung(cast, null);
             }
         }
     }
@@ -338,13 +344,17 @@ final class BasicAttacks implements Listener {
                 && way.normalize().dot(new Vector(-Math.sin(yaw), 0, Math.cos(yaw))) < BACK;
     }
 
-    /** Makes every hit with this weapon stronger for a while, also those of its second blade. */
-    void sharpen(Cast cast, int ticks, double damage) {
-        if (ticks <= 0 || damage <= 0) {
+    /**
+     * Makes every hit with this weapon stronger for a while, also those of its second blade.
+     *
+     * @param swing is called for every charged swing, with whom it has hit or {@code null}
+     */
+    void sharpen(Cast cast, int ticks, double damage, Consumer<LivingEntity> swing) {
+        if (ticks <= 0) {
             return;
         }
         Player player = cast.player();
-        Edge edge = new Edge(cast.weapon().key(), tick + ticks, damage);
+        Edge edge = new Edge(cast.weapon().key(), tick + ticks, damage, swing);
         edges.put(player.getUniqueId(), edge);
         timeline.repeat(player, 0, 6, Math.max(1, ticks / 6), step -> {
             if (edges.get(player.getUniqueId()) != edge) {
@@ -361,9 +371,26 @@ final class BasicAttacks implements Listener {
         }, () -> { });
     }
 
-    private double edge(Cast cast) {
+    /** What makes the weapon stronger right now, or {@code null}. */
+    private Edge sharpened(Cast cast) {
         Edge edge = edges.get(cast.player().getUniqueId());
-        return edge != null && edge.end() > tick && edge.weapon().equals(cast.weapon().key()) ? edge.damage() : 0;
+        return edge != null && edge.end() > tick && edge.weapon().equals(cast.weapon().key()) ? edge : null;
+    }
+
+    boolean isSharp(Cast cast) {
+        return sharpened(cast) != null;
+    }
+
+    private double edge(Cast cast) {
+        Edge edge = sharpened(cast);
+        return edge == null ? 0 : edge.damage();
+    }
+
+    private void swung(Cast cast, LivingEntity struck) {
+        Edge edge = sharpened(cast);
+        if (edge != null) {
+            edge.swing().accept(struck);
+        }
     }
 
     private static double rush(Params params, double speed) {
@@ -379,6 +406,7 @@ final class BasicAttacks implements Listener {
         Cast cast = attacking(event);
         if (cast != null && event.getDamager() instanceof Player) {
             slash(cast);
+            swung(cast, (LivingEntity) event.getEntity());
         }
         if (cast == null || !(event.getEntity() instanceof LivingEntity target) || cast.weapon().type() == WeaponType.SPEAR && !countsAsStab(cast, target)) {
             return;

@@ -338,7 +338,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("36 weapons"), answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(17, weapons.getInt("version"));
+        assertEquals(18, weapons.getInt("version"));
         assertEquals("time_stop", weapons.getString("weapons.paradox.ability.id"));
         assertEquals(8, weapons.getInt("weapons.void_reaver.ability.rifts"));
         assertFalse(weapons.contains("weapons.void_reaver.ability.duration"), "no longer has a meaning");
@@ -438,7 +438,7 @@ class CatalogTest extends PluginTestBase {
         assertTrue(answer.contains("36 weapons"), "this server is older than spears: " + answer);
         assertFalse(answer.contains("problems"), answer);
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(17, weapons.getInt("version"));
+        assertEquals(18, weapons.getInt("version"));
         assertEquals("sky_dive", weapons.getString("weapons.skypiercer.ability.id"));
         assertEquals("phoenix_flight", weapons.getString("weapons.phoenix_lance.ability.id"));
         assertEquals("moonfall", weapons.getString("weapons.lunaris.ability.id"));
@@ -475,7 +475,7 @@ class CatalogTest extends PluginTestBase {
         player.setOp(true);
         assertFalse(run("ak reload").contains("problems"));
         weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
-        assertEquals(17, weapons.getInt("version"));
+        assertEquals(18, weapons.getInt("version"));
         assertTrue(weapons.getString("weapons.leviathan.title").contains(">Deep<"));
         assertTrue(weapons.getString("weapons.winters_grasp.title").contains(">Snow<"));
         assertTrue(weapons.getString("weapons.skypiercer.title").contains(">Sky<"));
@@ -493,15 +493,15 @@ class CatalogTest extends PluginTestBase {
         assertFalse(Files.exists(file("messages-old-2.yml")), "only once");
     }
 
-    /** Versions 8 to 16 had weapons that could not keep up, and up to version 14 others than Echo Saber ignored armor. */
+    /** Versions 8 to 17 had weapons that could not keep up, and up to version 14 others than Echo Saber ignored armor. */
     @ParameterizedTest
-    @ValueSource(ints = {8, 9, 10, 11, 12, 13, 14, 15, 16})
+    @ValueSource(ints = {8, 9, 10, 11, 12, 13, 14, 15, 16, 17})
     void weakWeaponsBecomeStrongerUnlessSomebodyChangedThem(int version) throws IOException {
         YamlConfiguration weapons = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         YamlConfiguration included = YamlConfiguration.loadConfiguration(file("weapons.yml").toFile());
         java.util.Set<String> changed = new java.util.TreeSet<>();
         // Version 13 only added a sword.
-        for (int next : List.of(17, 16, 15, 14, 12, 11, 10, 9).stream().filter(next -> next > version).toList()) {
+        for (int next : List.of(18, 17, 16, 15, 14, 12, 11, 10, 9).stream().filter(next -> next > version).toList()) {
             YamlConfiguration before = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
                     plugin.getResource("weapons-before-" + next + ".yml"), java.nio.charset.StandardCharsets.UTF_8));
             for (String key : before.getConfigurationSection("weapons").getKeys(false)) {
@@ -511,7 +511,7 @@ class CatalogTest extends PluginTestBase {
                 }
             }
         }
-        assertTrue(changed.size() >= 6, changed.toString());
+        assertTrue(changed.size() >= 2, changed.toString());
         weapons.set("version", version);
         weapons.set("weapons.sunbreaker.ability.damage", 77);
         weapons.set("weapons.thornfang.attack-damage", 12);

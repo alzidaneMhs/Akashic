@@ -1,0 +1,21 @@
+# What version 18 replaced in weapons.yml. Only used to find out whether somebody had changed it.
+weapons:
+  eclipse_twinblade:
+    description:
+      - "Sun and moon dance around you, until they meet"
+      - "and the eclipse falls on your enemies. Its shadow"
+      - "stays in both blades and makes them stronger."
+    ability:
+      id: eclipse_waltz
+      name: "Eclipse Waltz"
+      cooldown: 18
+      radius: 4.5
+      duration: 2.4
+      interval: 0.3
+      damage: 5
+      speed-level: 2
+      eclipse-radius: 7
+      eclipse-damage: 28
+      knockback: 0.5
+      umbra: 8
+      umbra-damage: 8

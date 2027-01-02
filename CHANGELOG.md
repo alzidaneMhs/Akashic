@@ -12,6 +12,8 @@
   Lance heals and likes speed, and Moonfall leaves marks.
 - Soulreaper, Crimson Moon, Autumn's End, all axes and Leviathan can keep up as well. World Rend erupts below everybody
   it throws up, the wyrms burst around their prey, and the roots, axes and jaws no longer miss whoever walks on.
+- Eclipse Twinblade has a new ability, Total Eclipse. Sun and moon draw everybody in, meet, and fall on those who hang
+  below them under a dark sky. Afterwards every swing sends out a crescent of light.
 - Nobody escapes from Paradox any more. While time stands still, elytra shut and fireworks, horses and ender pearls are
   of no use, and the blades hang around their target wherever it is. They also hurt about twice as much. Other abilities
   that hold somebody shut elytra as well.
@@ -27,6 +29,7 @@
   server is slow. Before, a single ability could send more than 1700. What abilities do has not changed.
 - Swords and blocks that fly through the air send up to half as much, and small ones move in longer steps while the
   server is slow. Rings and clouds that turn slowly need half as many steps.
+- Blocks and blades that only turn no longer send their position again and again.
 - Abilities look for targets in a much smaller area, without missing anybody.
 - Crimson Moon no longer gets stuck when it is thrown against a wall.
 - The log tells when Akashic needed long for a tick, and how much of a slow tick it was.

@@ -35,6 +35,7 @@ import org.bukkit.util.Vector;
 /** The real server. */
 public final class PaperPlatform implements Platform {
 
+    private static final long MIDNIGHT = 18_000;
     private static final NamespacedKey STILL = new NamespacedKey(Weapon.NAMESPACE, "still");
     private static final NamespacedKey MINING_SPEED = new NamespacedKey(Weapon.NAMESPACE, "mining_speed");
     /** The game counts the way to the nearest log up to this number. */
@@ -168,6 +169,15 @@ public final class PaperPlatform implements Platform {
             speed.addTransientModifier(new AttributeModifier(MINING_SPEED, bonus,
                     AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
         }
+    }
+
+    @Override
+    public boolean darkSky(Player player, boolean dark) {
+        if (player.isPlayerTimeRelative() != dark || dark && player.getPlayerTimeOffset() != 0) {
+            return false;
+        }
+        player.setPlayerTime(dark ? MIDNIGHT : 0, !dark);
+        return true;
     }
 
     @Override

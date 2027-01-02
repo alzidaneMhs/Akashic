@@ -16,7 +16,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-/** The abilities of the five scythes. The numbers here only apply when weapons.yml leaves them out. */
+/** The abilities of the scythes, except for Eclipse Twinblade. The numbers here only apply when weapons.yml leaves them out. */
 final class ScytheAbilities {
 
     private static final int REAP_TICKS = 8;
@@ -25,10 +25,8 @@ final class ScytheAbilities {
     private final Timeline timeline;
     private final Platform platform;
     private final SharedMoves moves;
-    private final BasicAttacks basic;
 
-    ScytheAbilities(Combat combat, Timeline timeline, Platform platform, SharedMoves moves, BasicAttacks basic) {
-        this.basic = basic;
+    ScytheAbilities(Combat combat, Timeline timeline, Platform platform, SharedMoves moves) {
         this.combat = combat;
         this.timeline = timeline;
         this.platform = platform;
@@ -37,7 +35,7 @@ final class ScytheAbilities {
 
     Map<String, ActiveAbility> all() {
         return Map.of("soul_harvest", this::soulHarvest, "blood_moon", this::bloodMoon, "dusk_step", this::duskStep,
-                "autumn_tempest", this::autumnTempest, "eclipse_waltz", this::eclipseWaltz);
+                "autumn_tempest", this::autumnTempest);
     }
 
     /** A huge blade goes once around the player, and the souls of those it cuts fly back. */
@@ -294,77 +292,5 @@ final class ScytheAbilities {
                     target -> combat.launch(target, last, cast.number("launch", 0.8)));
         });
         return null;
-    }
-
-    /** Sun and moon dance around the player until they meet. */
-    private String eclipseWaltz(Cast cast) {
-        Player player = cast.player();
-        double radius = cast.number("radius", 3.6);
-        int duration = Math.max(10, cast.ticks("duration", 3.2));
-        int interval = Math.max(2, cast.ticks("interval", 0.4));
-        ItemStack blade = moves.held(player);
-        boolean[] dancing = {true};
-        cast.useSound();
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, duration + 20,
-                Math.max(0, cast.params().integer("speed-level", 2) - 1)));
-        for (int i = 0; i < 2; i++) {
-            double offset = i * Math.PI;
-            cast.effects().props().whirl(blade, 2.8f, Props.flat(i == 0 ? 0.2 : -0.2), i == 0 ? 1.7f : -1.7f,
-                    duration, step -> !dancing[0] || !player.isOnline() ? null
-                            : cast.body().add(orbit(radius * 0.72, offset + step * 0.55)));
-        }
-        timeline.repeat(player, 0, 1, duration, step -> {
-            double turn = step * 0.275;
-            for (int i = 0; i < 2; i++) {
-                cast.visuals().draw(cast.weapon(), cast.body(),
-                        Shapes.arc(radius * 0.95, turn + i * Math.PI - 1.1, turn + i * Math.PI, 9), 1.5, 4);
-            }
-            if (step % 5 == 0) {
-                cast.effects().rune(cast.weapon(), player.getLocation(), radius, 8, step * 0.05);
-            }
-            if (step % interval == 0) {
-                for (LivingEntity target : combat.around(player, cast.body(), radius)) {
-                    // The many cuts must not push anybody out of the dance.
-                    if (combat.strike(player, target, cast.number("damage", 5))) {
-                        cast.impactSound(target.getLocation());
-                        cast.burst(Cast.middle(target), 0.3);
-                    }
-                }
-            }
-            return true;
-        }, () -> {
-            dancing[0] = false;
-            eclipse(cast);
-        });
-        return null;
-    }
-
-    private static Vector orbit(double radius, double angle) {
-        return new Vector(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-    }
-
-    /** A black sun with a burning rim, which then falls on everybody. */
-    private void eclipse(Cast cast) {
-        Player player = cast.player();
-        double radius = cast.number("eclipse-radius", 5.5);
-        int delay = 10;
-        Vector side = SharedMoves.flatDirection(player);
-        cast.effects().props().core(player.getLocation().add(0, 4.2, 0), Material.BLACK_CONCRETE, 2f, delay + 6);
-        cast.effects().animate(2, delay / 2, step -> {
-            Location sun = player.getLocation().add(0, 4.2, 0);
-            cast.visuals().draw(cast.weapon(), sun, Shapes.ring(side, 1.9, 24, step * 0.2), 2, 4);
-            cast.visuals().draw(cast.weapon(), sun, Shapes.ring(side, 2.5 + step * 0.2, 12, -step * 0.3), 1.2, 0);
-        });
-        timeline.later(player, delay, () -> {
-            Location center = cast.body();
-            cast.effects().nova(cast.weapon(), center, radius);
-            cast.effects().shockwave(cast.weapon(), player.getLocation(), radius * 1.3);
-            cast.effects().pillar(cast.weapon(), player.getLocation(), 8);
-            moves.explode(cast, center, radius, cast.number("eclipse-damage", 28),
-                    target -> combat.push(target, target.getLocation().toVector().subtract(center.toVector())
-                            .add(new Vector(0.01, 0, 0)), cast.number("knockback", 0.5)));
-            // The shadow stays in both blades.
-            basic.sharpen(cast, cast.ticks("umbra", 0), cast.number("umbra-damage", 0));
-        });
     }
 }

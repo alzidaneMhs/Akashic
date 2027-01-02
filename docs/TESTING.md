@@ -133,8 +133,12 @@ Carry only one or two weapons, switch to survival mode (`/gamemode survival`) an
 - [ ] Duskbringer: you move past enemies without getting stuck in a wall, then the cuts open
 - [ ] Duskbringer: a hit in the back of an enemy hurts much more than one from the front, and looks different
 - [ ] Autumn's End: the leaf storm moves, pulls enemies in and throws them away
-- [ ] Eclipse Twinblade: two blades around you, then the eclipse. Afterwards two small moons go around you for eight
-      seconds, and your hits are stronger.
+- [ ] Eclipse Twinblade: sun and moon go around you, pull enemies in and meet above you. The sky turns dark for you and
+      everybody close, for at most about four seconds, and then it is day again. If you use `/ptime`, it does not change.
+- [ ] Eclipse Twinblade: enemies rise and hang below the black sun, each in a beam of light, also with elytra, until it
+      falls. Nobody is kicked for flying. In a cave the sun stays below the ceiling.
+- [ ] Eclipse Twinblade: for ten seconds after that, a small sun and moon go around you, your hits are stronger, and every
+      swing sends out a crescent, also when you hit nothing.
 - [ ] Eclipse Twinblade: every hit shows two cuts right after each other, and both hurt everybody close to the target
 
 **Great axes and axes: right-click**

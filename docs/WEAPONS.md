@@ -72,7 +72,7 @@ They swing more slowly than swords and hit harder. Eclipse Twinblade is the doub
 | Crimson Moon | `crimson_moon` | Blood Moon | 15 s | Throws the scythe under a red moon. It cuts everybody on its way out and back, and their blood heals you. |
 | Duskbringer | `duskbringer` | Dusk Step | 10 s | You step past everybody in front of you and stand behind them. A moment later all cuts open at once and bring darkness. |
 | Autumn's End | `autumns_end` | Autumn Tempest | 16 s | A storm of leaves wanders forward, pulls enemies in and throws them away when it tears apart. |
-| Eclipse Twinblade | `eclipse_twinblade` | Eclipse Waltz | 18 s | Both blades dance around you, then an eclipse falls on everybody nearby. For eight seconds its shadow makes both blades stronger. |
+| Eclipse Twinblade | `eclipse_twinblade` | Total Eclipse | 20 s | Sun and moon dance around you with your blades and draw everybody in. The sun burns, the moon heals you. Then they meet, the sky turns dark, and your enemies hang in the air below the black sun until it falls on them. For ten seconds both blades are stronger and every swing sends out a crescent that cuts everybody up to ten blocks ahead. |
 
 ## Great axes and axes
 

@@ -1,14 +1,19 @@
 package io.github.azenenen.akashic.ability;
 
+import io.github.azenenen.akashic.core.Platform;
 import io.github.azenenen.akashic.weapon.Weapon;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -20,15 +25,22 @@ import org.bukkit.util.Vector;
 public final class Effects {
 
     private static final Vector UP = new Vector(0, 1, 0);
+    /** Between these times of the day it is dark anyway. */
+    private static final long DUSK = 13_000;
+    private static final long DAWN = 23_000;
 
     private final Plugin plugin;
+    private final Platform platform;
     private final Visuals visuals;
     private final Props props;
     private final DoubleSupplier random;
     private final Workload workload;
+    /** Who sees a dark sky, and for how many more ticks. */
+    private final Map<UUID, Integer> darkened = new HashMap<>();
 
-    Effects(Plugin plugin, Visuals visuals, Props props, DoubleSupplier random, Workload workload) {
+    Effects(Plugin plugin, Platform platform, Visuals visuals, Props props, DoubleSupplier random, Workload workload) {
         this.plugin = plugin;
+        this.platform = platform;
         this.visuals = visuals;
         this.props = props;
         this.random = random;
@@ -40,6 +52,48 @@ public final class Effects {
         props.nextTick();
         if (!visuals.isEmpty()) {
             workload.measure("particles", visuals::nextTick);
+        }
+        if (!darkened.isEmpty()) {
+            darkened.replaceAll((id, left) -> left - 1);
+            List.copyOf(darkened.keySet()).stream().filter(id -> darkened.get(id) <= 0).forEach(this::brighten);
+        }
+    }
+
+    /**
+     * Lets the players around see the sky of midnight for a while. Only they do: for the world and its monsters it
+     * stays day. The server tells them the time once in a second, so it may take so long until they see it.
+     */
+    void darken(Location center, double range, int ticks) {
+        World world = center.getWorld();
+        long time = world.getTime();
+        if (range <= 0 || world.getEnvironment() != World.Environment.NORMAL || time > DUSK && time < DAWN) {
+            return;
+        }
+        for (Player player : world.getPlayers()) {
+            if (player.getLocation().distanceSquared(center) > range * range) {
+                continue;
+            }
+            if (darkened.containsKey(player.getUniqueId())) {
+                darkened.merge(player.getUniqueId(), ticks, Math::max);
+            } else if (platform.darkSky(player, true)) {
+                darkened.put(player.getUniqueId(), ticks);
+            }
+        }
+    }
+
+    private void brighten(UUID id) {
+        Player player = plugin.getServer().getPlayer(id);
+        if (player != null) {
+            forget(player);
+        } else {
+            darkened.remove(id);
+        }
+    }
+
+    /** Gives the player the sky back. */
+    void forget(Player player) {
+        if (darkened.remove(player.getUniqueId()) != null) {
+            platform.darkSky(player, false);
         }
     }
 
@@ -342,6 +396,7 @@ public final class Effects {
     }
 
     void clear() {
+        List.copyOf(darkened.keySet()).forEach(this::brighten);
         visuals.clear();
         props.clear();
     }

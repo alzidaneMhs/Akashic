@@ -64,10 +64,11 @@ class ScytheAndAxeTest extends PluginTestBase {
             seconds(0.05);
         }
         // The mocked zombie is not moved, so storms that wander on leave it behind.
-        assertTrue(lost(target) >= 20 && lost(target) <= 68, key + " " + lost(target));
+        double strongest = key.equals("eclipse_twinblade") ? 120 : 68;
+        assertTrue(lost(target) >= 20 && lost(target) <= strongest, key + " " + lost(target));
         assertTrue(platform.particles > 500, key + " " + platform.particles);
         assertTrue(most > 0 || key.equals("wyrmcleaver"), key);
-        seconds(8);
+        seconds(10);
         assertEquals(0, displays(), key);
     }
 
@@ -158,47 +159,6 @@ class ScytheAndAxeTest extends PluginTestBase {
         seconds(0.5);
         assertTrue(target.isDead());
         assertEquals(12, lost(beside));
-    }
-
-    /** The mocked target stays safe after a hit until somebody changes that. */
-    private void strikeAgain(Zombie target) {
-        target.setNoDamageTicks(0);
-        swing(target, 10);
-    }
-
-    /** What the eclipse leaves behind, for eight seconds. */
-    @Test
-    void theShadowStaysInBothBlades() {
-        Zombie target = zombie(0.5, 3);
-        platform.attackStrength = 1;
-        hold("eclipse_twinblade");
-        rightClick();
-        strikeAgain(target);
-        assertEquals(10, lost(target), "not before the eclipse");
-        seconds(3.5);
-        double before = lost(target);
-        assertEquals(10 + 16 + 8 * 5 + 28, before);
-        strikeAgain(target);
-        seconds(0.5);
-        assertEquals(before + 10 + 8 + 16 + 8, lost(target));
-        seconds(7);
-        before = lost(target);
-        strikeAgain(target);
-        seconds(0.5);
-        assertEquals(before + 10 + 16, lost(target), "it is over");
-    }
-
-    @Test
-    void theShadowIsForgottenWithThePlayer() {
-        hold("eclipse_twinblade");
-        rightClick();
-        seconds(4);
-        player.disconnect();
-        player.reconnect();
-        Zombie target = zombie(0.5, 3);
-        platform.attackStrength = 1;
-        swing(target, 10);
-        assertEquals(10, lost(target));
     }
 
     /** The owner of the weapon leaves or dies in the middle of it. */

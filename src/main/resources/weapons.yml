@@ -58,7 +58,7 @@
 # "enabled: false" turns a weapon off. Existing items then act like ordinary ones.
 
 # Do not change this. It tells the plugin which version the file is from.
-version: 17
+version: 18
 
 weapons:
   echo_saber:
@@ -912,9 +912,10 @@ weapons:
     title: "<gradient:#ffd86b:#8c6d96>Umbra</gradient>"
     colors: ["#fff2b8", "#ffb52e", "#6a3fd1", "#17102e"]
     description:
-      - "Sun and moon dance around you, until they meet"
-      - "and the eclipse falls on your enemies. Its shadow"
-      - "stays in both blades and makes them stronger."
+      - "Sun and moon dance around you until they meet and"
+      - "the sky turns dark. Your enemies hang below the"
+      - "black sun until it falls on them. Afterwards every"
+      - "swing sends out a crescent of its light."
     model-data: 7305
     attack-damage: 16
     attack-speed: 1.5
@@ -927,18 +928,27 @@ weapons:
       splash-radius: 3
     ability:
       id: eclipse_waltz
-      name: "Eclipse Waltz"
-      cooldown: 18
-      radius: 4.5
-      duration: 2.4
-      interval: 0.3
-      damage: 5
+      name: "Total Eclipse"
+      cooldown: 20
+      radius: 6
+      duration: 2
+      interval: 0.25
+      damage: 6
+      burn: 3
+      heal: 1
+      pull: 0.35
       speed-level: 2
-      eclipse-radius: 7
-      eclipse-damage: 28
-      knockback: 0.5
-      umbra: 8
+      sky-range: 48
+      totality: 1.5
+      beams: 3
+      beam-damage: 10
+      eclipse-radius: 8
+      eclipse-damage: 42
+      knockback: 0.7
+      umbra: 10
       umbra-damage: 8
+      crescent-damage: 12
+      crescent-range: 10
     sounds:
       - {id: "minecraft:block.beacon.activate", volume: 1.2, pitch: 0.7, phase: cast}
       - {id: "minecraft:entity.player.attack.sweep", volume: 1.2, pitch: 0.7, phase: cast}

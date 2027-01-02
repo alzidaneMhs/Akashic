@@ -75,8 +75,8 @@ public final class AbilityService implements Listener {
         this.workload = new Workload(plugin.getLogger());
         this.timeline = new Timeline(plugin, workload);
         this.visuals = new Visuals(platform, configuration::settings, workload::share);
-        this.effects = new Effects(plugin, visuals, new Props(plugin, () -> configuration.settings().displays(), workload),
-                random, workload);
+        Props props = new Props(plugin, () -> configuration.settings().displays(), workload);
+        this.effects = new Effects(plugin, platform, visuals, props, random, workload);
         this.combat = new Combat(platform, timeline, configuration::settings);
         this.basic = new BasicAttacks(combat, timeline, platform, this::basicAttack, random);
         this.combat.heldWeapon(AbilityService::held);
@@ -90,7 +90,8 @@ public final class AbilityService implements Listener {
         active.putAll(new ElementAbilities(combat, timeline, platform, moves).all());
         active.putAll(new SkyAbilities(combat, timeline, platform, moves).all());
         active.putAll(new PairAbilities(combat, timeline, moves).all());
-        active.putAll(new ScytheAbilities(combat, timeline, platform, moves, basic).all());
+        active.putAll(new ScytheAbilities(combat, timeline, platform, moves).all());
+        active.putAll(new EclipseAbility(combat, timeline, platform, moves, basic).all());
         active.putAll(new AxeAbilities(combat, timeline, platform, moves).all());
         active.putAll(new TridentAbilities(combat, timeline, platform, moves).all());
         this.spears = new SpearAbilities(combat, timeline, platform, moves, basic);
@@ -348,6 +349,7 @@ public final class AbilityService implements Listener {
         basic.forget(event.getPlayer());
         spears.forget(event.getPlayer());
         combat.forget(event.getPlayer());
+        effects.forget(event.getPlayer());
         cooldowns.forget(event.getPlayer());
         lastUse.remove(event.getPlayer().getUniqueId());
     }
